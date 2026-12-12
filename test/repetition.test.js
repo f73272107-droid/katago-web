@@ -28,7 +28,7 @@ test("professional triple-ko record replays without inventing a whole-board repe
   assert.equal(tree.sequence[0].RE[0], "Void");
 });
 
-test("three-ko whole-board repetition is rejected when the prior situation is present", () => {
+test("a repeated whole-board situation from a multi-ko cycle is rejected", () => {
   const board = Array(361).fill(EMPTY);
   board[at(3, 3)] = BLACK;
   board[at(15, 15)] = WHITE;
@@ -52,9 +52,9 @@ test("long-cycle repetition is detected across intervening moves, not just immed
   historicalBoard[at(12, 12)] = WHITE;
   // A long cycle may return to an old position many moves later. The history
   // set must retain earlier situations rather than checking only the last move.
-  game.history.add(situation(historicalBoard, WHITE));
+  game.history.add(situation(historicalBoard, BLACK));
   game = playMove(game, 4, 4);
-  assert.equal(game.history.has(situation(historicalBoard, WHITE)), true);
+  assert.equal(game.history.has(situation(historicalBoard, BLACK)), true);
   assert.equal(isLegalMove(game, 12, 12), false);
 });
 

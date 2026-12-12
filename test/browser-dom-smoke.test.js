@@ -12,8 +12,8 @@ class FakeElement {
     this.textContent = "";
     this.hidden = false;
   }
-  append(...items) { this.children.push(...items); }
-  replaceChildren(...items) { this.children = [...items]; }
+  append(...items) { for (const item of items) item.parent = this; this.children.push(...items); }
+  replaceChildren(...items) { this.children = [...items]; for (const item of items) item.parent = this; }
   setAttribute(name, value) { this.attributes[name] = value; }
   addEventListener(name, callback) { this.listeners[name] = callback; }
   closest(selector) {
@@ -21,7 +21,10 @@ class FakeElement {
     if (selector === "button[data-action]" && this.dataset.action !== undefined) return this;
     return null;
   }
-  click() { this.listeners.click?.({ target: this }); }
+  click() {
+    const event = { target: this };
+    for (let current = this; current; current = current.parent) current.listeners.click?.(event);
+  }
 }
 
 test("browser module mounts a 19x19 board and handles a real board click through the match API", async () => {

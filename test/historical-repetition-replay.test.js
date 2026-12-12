@@ -96,3 +96,45 @@ test("invalid coordinates and out-of-turn moves are explicitly reported", () => 
   assert.equal(replay.snapshots[0], replay.snapshots[1], "out-of-turn move must not change the board");
   assert.equal(replay.snapshots[1], replay.snapshots[2], "invalid-coordinate move must not change the board");
 });
+
+
+test("supports rectangular SGF boards and width-based coordinate indexing", () => {
+  const replay = replaySgf("(;GM[1]FF[4]SZ[3:5];B[cb])");
+  assert.equal(replay.width, 3);
+  assert.equal(replay.height, 5);
+  assert.equal(replay.snapshots[1].length, 15);
+  assert.equal(replay.snapshots[1][5], "B");
+  assert.deepEqual(replay.errors, []);
+});
+
+test("allows explicit selection of a non-first variation", () => {
+  const sgf = "(;SZ[5];B[aa](;W[bb])(;W[cc]))";
+  const replay = replaySgf(sgf, { variationPath: [1] });
+  assert.deepEqual(replay.moves.map((move) => move.coord), ["aa", "cc"]);
+  assert.deepEqual(replay.errors, []);
+});
+
+test("selects a requested game from an SGF collection", () => {
+  const sgf = "(;GM[1]SZ[5];B[aa])(;GM[1]SZ[3:5];B[cb])";
+  const replay = replaySgf(sgf, { gameIndex: 1 });
+  assert.equal(replay.gameIndex, 1);
+  assert.equal(replay.width, 3);
+  assert.equal(replay.height, 5);
+  assert.deepEqual(replay.moves.map((move) => move.coord), ["cb"]);
+});
+
+test("normalizes historical mixed-case SGF property identifiers", () => {
+  const replay = replaySgf("(;gAmE[1]sIzE[5];b[aa])");
+  assert.equal(replay.moveCount, 1);
+  assert.deepEqual(replay.errors, []);
+});
+
+test("recognizes legacy tt pass only for FF3, not FF4", () => {
+  const legacy = replaySgf("(;FF[3]SZ[19];B[tt])");
+  assert.equal(legacy.moves[0].pass, true);
+  assert.deepEqual(legacy.errors, []);
+
+  const modern = replaySgf("(;FF[4]SZ[19];B[tt])");
+  assert.equal(modern.moves[0].pass, false);
+  assert.deepEqual(modern.errors.map((error) => error.type), ["out-of-bounds"]);
+});

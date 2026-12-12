@@ -1,6 +1,6 @@
 import {
   BLACK, WHITE, KOMI, createGame, playMove, passTurn, adjudicateRepetition,
-  proposeDeadStones, resumePlayAfterDispute, scoreArea,
+  getMoveRejectionReason, proposeDeadStones, resumePlayAfterDispute, scoreArea,
 } from "./game.js";
 
 /**
@@ -27,6 +27,8 @@ export function createMatch({
       repetitionMode: "chinese-adjudication",
     }),
     repetitionOutcomes: [...repetitionOutcomes],
+    refereeEvents: [],
+    refereeWarnings: { [BLACK]: 0, [WHITE]: 0 },
   };
 }
 
@@ -39,6 +41,50 @@ function assertMatch(game) {
 export function playMatchMove(game, x, y) {
   assertMatch(game);
   return playMove(game, x, y);
+}
+
+/**
+ * Submit a move through the referee-aware match entrance.
+ * Article 18.3: immediate ko recapture is ineffective, loses the turn,
+ * and earns a warning. Article 19: suicide on a forbidden intersection is
+ * ineffective and loses the turn, without an automatic warning.
+ * Other malformed attempts are rejected without changing the match.
+ */
+export function attemptMatchMove(game, x, y) {
+  assertMatch(game);
+  const color = game.toPlay;
+  const reason = getMoveRejectionReason(game, x, y, color);
+  if (reason === null) {
+    return { game: playMove(game, x, y), accepted: true, event: null };
+  }
+  if (!["immediate-ko-recapture", "forbidden-intersection"].includes(reason)) {
+    throw new Error(`Move rejected: ${reason}.`);
+  }
+  const warningIssued = reason === "immediate-ko-recapture";
+  const event = {
+    type: reason,
+    color,
+    point: Number.isInteger(x) && Number.isInteger(y) &&
+      x >= 0 && y >= 0 && x < 19 && y < 19 ? y * 19 + x : null,
+    atMoveNumber: game.moveNumber + 1,
+    warningIssued,
+    turnForfeited: true,
+  };
+  return {
+    accepted: false,
+    event,
+    game: {
+      ...game,
+      toPlay: color === BLACK ? WHITE : BLACK,
+      moveNumber: game.moveNumber + 1,
+      consecutivePasses: 0,
+      refereeEvents: [...(game.refereeEvents ?? []), event],
+      refereeWarnings: {
+        ...game.refereeWarnings,
+        [color]: (game.refereeWarnings?.[color] ?? 0) + (warningIssued ? 1 : 0),
+      },
+    },
+  };
 }
 
 export function passMatchTurn(game) {

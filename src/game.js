@@ -242,6 +242,13 @@ export function classifyRepetitionCycle(cycleMoves, cycleLength = cycleMoves.len
   if (cycleLength === 4 && multiStoneRecapture) {
     kind = "two-stone-ko-candidate";
     confidence = "candidate";
+  } else if (cycleLength === 4 && koPoints.length === 2 && pairs.length === 2 &&
+      pairs[0].firstMove < pairs[1].firstMove &&
+      pairs[0].recaptureMove < pairs[1].recaptureMove) {
+    // Two separate single-stone ko exchanges that jointly restore the board
+    // after four alternating moves. This remains a candidate, not a ruling.
+    kind = "double-ko-candidate";
+    confidence = "candidate";
   } else if (cycleLength === 6 && koPoints.length === 3 && pairs.length >= 3) {
     kind = "triple-ko-candidate";
     confidence = "candidate";

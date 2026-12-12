@@ -24,14 +24,25 @@ function neighbors(index) {
   return result;
 }
 
+// Situational superko: both board position and player to move are significant.
 function positionKey(board, nextPlayer) {
   return board.join("") + ":" + nextPlayer;
 }
 
-export function createGame({ komi = KOMI, toPlay = BLACK } = {}) {
+function cloneSet(set) {
+  return new Set(set ?? []);
+}
+
+export function createGame({ komi = KOMI, toPlay = BLACK, board: setup } = {}) {
   assertColor(toPlay);
   if (!Number.isFinite(komi)) throw new TypeError("Komi must be a finite number.");
-  const board = Array(BOARD_SIZE * BOARD_SIZE).fill(EMPTY);
+  const board = setup === undefined
+    ? Array(BOARD_SIZE * BOARD_SIZE).fill(EMPTY)
+    : Array.from(setup);
+  if (board.length !== BOARD_SIZE * BOARD_SIZE ||
+      board.some((stone) => ![EMPTY, BLACK, WHITE].includes(stone))) {
+    throw new TypeError("Board setup must contain 361 points with values 0, 1, or 2.");
+  }
   return {
     board,
     toPlay,
@@ -39,7 +50,10 @@ export function createGame({ komi = KOMI, toPlay = BLACK } = {}) {
     captures: { [BLACK]: 0, [WHITE]: 0 },
     consecutivePasses: 0,
     moveNumber: 0,
+    phase: "playing",
     history: new Set([positionKey(board, toPlay)]),
+    deadStoneProposals: { [BLACK]: null, [WHITE]: null },
+    agreedDeadStones: new Set(),
   };
 }
 
@@ -69,61 +83,55 @@ export function getGroup(board, start) {
   return { color, stones, liberties };
 }
 
+function simulateMove(game, x, y, color) {
+  const point = pointIndex(x, y);
+  const board = game.board.slice();
+  board[point] = color;
+  const opponent = opponentOf(color);
+  let captured = 0;
+
+  // Each adjacent opposing group is visited once. Removing a captured group
+  // immediately also prevents counting it again through another neighbor.
+  for (const next of neighbors(point)) {
+    if (board[next] !== opponent) continue;
+    const group = getGroup(board, next);
+    if (group.liberties.size === 0) {
+      captured += group.stones.length;
+      for (const stone of group.stones) board[stone] = EMPTY;
+    }
+  }
+
+  if (getGroup(board, point).liberties.size === 0) return null;
+  return { board, captured };
+}
+
 export function isLegalMove(game, x, y, color = game.toPlay) {
   assertColor(color);
   if (!Number.isInteger(x) || !Number.isInteger(y) ||
       x < 0 || y < 0 || x >= BOARD_SIZE || y >= BOARD_SIZE) return false;
-  if (color !== game.toPlay || game.consecutivePasses >= 2) return false;
+  if (game.phase !== "playing" || color !== game.toPlay) return false;
   const point = pointIndex(x, y);
   if (game.board[point] !== EMPTY) return false;
 
-  const board = game.board.slice();
-  board[point] = color;
-  const opponent = opponentOf(color);
-
-  for (const next of neighbors(point)) {
-    if (board[next] === opponent) {
-      const group = getGroup(board, next);
-      if (group.liberties.size === 0) {
-        for (const stone of group.stones) board[stone] = EMPTY;
-      }
-    }
-  }
-
-  if (getGroup(board, point).liberties.size === 0) return false;
-  return !game.history.has(positionKey(board, opponent));
+  const result = simulateMove(game, x, y, color);
+  if (!result) return false;
+  return !game.history.has(positionKey(result.board, opponentOf(color)));
 }
 
 export function playMove(game, x, y) {
-  if (!isLegalMove(game, x, y)) {
-    throw new Error("Illegal move.");
-  }
+  if (!isLegalMove(game, x, y)) throw new Error("Illegal move.");
 
   const color = game.toPlay;
   const opponent = opponentOf(color);
-  const point = pointIndex(x, y);
-  const board = game.board.slice();
-  const captures = { ...game.captures };
-  board[point] = color;
-
-  for (const next of neighbors(point)) {
-    if (board[next] === opponent) {
-      const group = getGroup(board, next);
-      if (group.liberties.size === 0) {
-        captures[color] += group.stones.length;
-        for (const stone of group.stones) board[stone] = EMPTY;
-      }
-    }
-  }
-
-  const nextPlayer = opponent;
-  const history = new Set(game.history);
-  history.add(positionKey(board, nextPlayer));
+  const { board, captured } = simulateMove(game, x, y, color);
+  const captures = { ...game.captures, [color]: game.captures[color] + captured };
+  const history = cloneSet(game.history);
+  history.add(positionKey(board, opponent));
 
   return {
     ...game,
     board,
-    toPlay: nextPlayer,
+    toPlay: opponent,
     captures,
     consecutivePasses: 0,
     moveNumber: game.moveNumber + 1,
@@ -132,36 +140,103 @@ export function playMove(game, x, y) {
 }
 
 export function passTurn(game) {
+  if (game.phase !== "playing") throw new Error("The game is not in the playing phase.");
   if (game.consecutivePasses >= 2) throw new Error("The game has ended.");
   const nextPlayer = opponentOf(game.toPlay);
-  const history = new Set(game.history);
-  history.add(positionKey(game.board, nextPlayer));
+  // Passing is always permitted; pass positions are deliberately not added
+  // to the superko history.
   return {
     ...game,
     toPlay: nextPlayer,
     consecutivePasses: game.consecutivePasses + 1,
     moveNumber: game.moveNumber + 1,
-    history,
+    phase: game.consecutivePasses + 1 === 2 ? "scoring" : "playing",
+    deadStoneProposals: { [BLACK]: null, [WHITE]: null },
+    agreedDeadStones: new Set(),
   };
 }
 
 export function isGameOver(game) {
-  return game.consecutivePasses >= 2;
+  return game.phase === "finished";
+}
+
+function normalizeDeadStonePoints(board, points) {
+  if (!Array.isArray(points)) throw new TypeError("Dead-stone points must be an array.");
+  const dead = new Set();
+  for (const point of points) {
+    if (!Number.isInteger(point) || point < 0 || point >= board.length) {
+      throw new RangeError("Dead-stone point is outside the board.");
+    }
+    if (board[point] === EMPTY) throw new Error("An empty point cannot be marked dead.");
+    for (const stone of getGroup(board, point).stones) dead.add(stone);
+  }
+  return dead;
+}
+
+function sameSet(a, b) {
+  return a.size === b.size && [...a].every((value) => b.has(value));
 }
 
 /**
- * Chinese-style area count: stones plus single-color surrounded empty regions.
- * This function does not adjudicate dead stones; that requires an agreed
- * dead-stone confirmation phase before final scoring.
+ * During scoring, each player proposes dead groups using board-point indices.
+ * A proposal marks whole connected groups. Scoring is finalized only when
+ * both players submit identical proposals.
+ */
+export function proposeDeadStones(game, color, points) {
+  assertColor(color);
+  if (game.phase !== "scoring") throw new Error("Dead stones can only be proposed during scoring.");
+  const proposal = normalizeDeadStonePoints(game.board, points);
+  const proposals = {
+    ...game.deadStoneProposals,
+    [color]: proposal,
+  };
+  const bothSubmitted = proposals[BLACK] !== null && proposals[WHITE] !== null;
+  const agreed = bothSubmitted && sameSet(proposals[BLACK], proposals[WHITE]);
+
+  return {
+    ...game,
+    deadStoneProposals: proposals,
+    agreedDeadStones: agreed ? new Set(proposal) : new Set(),
+    phase: agreed ? "finished" : "scoring",
+  };
+}
+
+/**
+ * If players disagree about dead groups, resume play. The player who made
+ * the second pass gets the first move after resumption; callers may override
+ * this explicitly when applying a different dispute procedure.
+ */
+export function resumePlayAfterDispute(game, { toPlay = opponentOf(game.toPlay) } = {}) {
+  if (game.phase !== "scoring") throw new Error("Only a scoring game can resume after a dispute.");
+  assertColor(toPlay);
+  return {
+    ...game,
+    toPlay,
+    consecutivePasses: 0,
+    phase: "playing",
+    deadStoneProposals: { [BLACK]: null, [WHITE]: null },
+    agreedDeadStones: new Set(),
+  };
+}
+
+/**
+ * Chinese-style area count: surviving stones plus single-color surrounded
+ * empty regions. Requires agreement on dead stones before final scoring.
  */
 export function scoreArea(game) {
+  if (game.phase !== "finished") {
+    throw new Error("Final scoring requires both players to agree on dead stones.");
+  }
+
+  const board = game.board.slice();
+  for (const point of game.agreedDeadStones) board[point] = EMPTY;
+
   const visited = new Set();
-  let black = game.board.filter((stone) => stone === BLACK).length;
-  let white = game.board.filter((stone) => stone === WHITE).length;
+  let black = board.filter((stone) => stone === BLACK).length;
+  let white = board.filter((stone) => stone === WHITE).length;
 
-  for (let start = 0; start < game.board.length; start += 1) {
-    if (game.board[start] !== EMPTY || visited.has(start)) continue;
-
+  for (let start = 0; start < board.length; start += 1) {
+    if (board[start] !== EMPTY || visited.has(start)) continue;
     const region = [];
     const borderingColors = new Set();
     const stack = [start];
@@ -171,11 +246,11 @@ export function scoreArea(game) {
       const current = stack.pop();
       region.push(current);
       for (const next of neighbors(current)) {
-        if (game.board[next] === EMPTY && !visited.has(next)) {
+        if (board[next] === EMPTY && !visited.has(next)) {
           visited.add(next);
           stack.push(next);
-        } else if (game.board[next] !== EMPTY) {
-          borderingColors.add(game.board[next]);
+        } else if (board[next] !== EMPTY) {
+          borderingColors.add(board[next]);
         }
       }
     }
@@ -187,12 +262,13 @@ export function scoreArea(game) {
     }
   }
 
+  const blackMinusWhite = black - white - game.komi;
   return {
     black,
     white,
     komi: game.komi,
-    blackMinusWhite: black - white - game.komi,
-    winner: black - white - game.komi > 0 ? BLACK : WHITE,
+    blackMinusWhite,
+    winner: blackMinusWhite > 0 ? BLACK : WHITE,
   };
 }
 

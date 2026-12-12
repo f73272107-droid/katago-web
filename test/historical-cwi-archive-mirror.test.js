@@ -37,5 +37,12 @@ test("preserved 1993 SGF from CWI archive mirror retains exact extracted bytes a
   assert.equal(sha256(source), "5d69508ad74379d2622a16dee6099867518815f9f5eaf0a54eb9c91e053077bf");
   assert.equal(moveSequence(source).length, 333);
   assert.deepEqual(moveSequence(source), moveSequence(project));
+  const sourceReplay = replaySgf(source.toString("utf8"));
+  const projectReplay = replaySgf(project.toString("utf8"));
+  assert.deepEqual(sourceReplay.errors, []);
+  assert.deepEqual(projectReplay.errors, []);
+  assert.deepEqual(sourceReplay.moves.map(({ color, coord, captured }) => ({ color, coord, captured })), projectReplay.moves.map(({ color, coord, captured }) => ({ color, coord, captured })));
+  assert.deepEqual(sourceReplay.snapshots, projectReplay.snapshots);
+  assert.deepEqual(sourceReplay.repeats, projectReplay.repeats);
   assert.notDeepEqual(source, project);
 });

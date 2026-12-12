@@ -19,7 +19,7 @@ test("repetition audit separates false positives, false negatives, unclassified 
   assert.equal(report.independentlyReviewed, 3);
   assert.equal(report.unreviewed, 1);
   assert.equal(report.falsePositives, 1);
-  assert.equal(report.falseNegatives, 2);
+  assert.equal(report.falseNegatives, 1);
   assert.equal(report.unclassified, 1);
   assert.equal(report.correct, 1);
   assert.equal(report.reviewCoverage, 0.75);

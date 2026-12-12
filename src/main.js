@@ -18,10 +18,28 @@ const actionsElement = document.querySelector("#actions");
 const messageElement = document.querySelector("#message");
 const scoreElement = document.querySelector("#score-result");
 const refereeLogElement = document.querySelector("#referee-log");
+const undoButton = document.querySelector("#undo");
 
 let match = createMatch();
 let selectedDead = new Set();
 let lastMove = null;
+const undoHistory = [];
+
+function saveUndoState() {
+  undoHistory.push({ match, selectedDead: new Set(selectedDead), lastMove });
+  undoButton.disabled = false;
+}
+
+function undoMove() {
+  const previous = undoHistory.pop();
+  if (!previous) return;
+  match = previous.match;
+  selectedDead = new Set(previous.selectedDead);
+  lastMove = previous.lastMove;
+  messageElement.textContent = "已悔棋，恢复到上一步之前的局面。";
+  render();
+  undoButton.disabled = undoHistory.length === 0;
+}
 
 const colorName = (color) => color === BLACK ? "黑棋" : "白棋";
 const indexToPoint = (index) => ({ x: index % BOARD_SIZE, y: Math.floor(index / BOARD_SIZE) });
@@ -119,6 +137,7 @@ function render() {
     "replay-required": "需要加赛或重赛",
   })[match.phase] ?? match.phase;
   scoreElement.hidden = true;
+  undoButton.disabled = undoHistory.length === 0;
   refereeLogElement.textContent = [
     `警告：黑 ${match.refereeWarnings[BLACK] ?? 0} 次 · 白 ${match.refereeWarnings[WHITE] ?? 0} 次`,
     ...(match.refereeEvents ?? []).map((item) =>
@@ -171,6 +190,7 @@ boardElement.addEventListener("click", (event) => {
     const { x, y } = indexToPoint(index);
     try {
       const attempt = attemptMatchMove(match, x, y);
+      if (attempt.accepted) saveUndoState();
       match = attempt.game;
       if (attempt.accepted) {
         lastMove = index;
@@ -195,7 +215,7 @@ actionsElement.addEventListener("click", (event) => {
   const action = event.target.closest("button[data-action]")?.dataset.action;
   if (!action) return;
   try {
-    if (action === "pass") match = passMatchTurn(match);
+    if (action === "pass") { saveUndoState(); match = passMatchTurn(match); }
     else if (["draw", "no-result", "extra-game", "replay"].includes(action)) match = ruleOnMatchRepetition(match, action);
     else if (action === "black-proposal") match = submitDeadStoneProposal(match, BLACK, [...selectedDead]);
     else if (action === "white-proposal") match = submitDeadStoneProposal(match, WHITE, [...selectedDead]);
@@ -206,6 +226,7 @@ actionsElement.addEventListener("click", (event) => {
       scoreElement.hidden = false;
       scoreElement.textContent = `黑：${result.black} 目；白：${result.white} 目（贴目 ${result.komi}）；警告扣分：黑 ${result.warningPenalties[BLACK]}、白 ${result.warningPenalties[WHITE]}。 ${result.winner === BLACK ? "黑胜" : result.winner === WHITE ? "白胜" : "和棋"}。`;
     } else if (action === "new") {
+      undoHistory.length = 0;
       match = createMatch();
       selectedDead = new Set();
       lastMove = null;
@@ -222,7 +243,10 @@ actionsElement.addEventListener("click", (event) => {
   }
 });
 
+document.querySelector("#undo").addEventListener("click", undoMove);
+
 document.querySelector("#new-game").addEventListener("click", () => {
+  undoHistory.length = 0;
   match = createMatch();
   selectedDead = new Set();
   lastMove = null;

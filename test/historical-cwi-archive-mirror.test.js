@@ -10,8 +10,8 @@ const moveSequence = (data) => [...data.toString("utf8").matchAll(/;([BW])\[([a-
 
 test("preserved 1975 SGF from CWI archive mirror retains exact extracted bytes and 156-move sequence", async () => {
   const [source, project] = await Promise.all([
-    read("./fixtures/source-copies/cwi-archive-mirror/triple_ko_4.sgf"),
-    read("./fixtures/kato-masao-cho-chikun-triple-ko-1975.sgf"),
+    read("../test/fixtures/source-copies/cwi-archive-mirror/triple_ko_4.sgf"),
+    read("../test/fixtures/kato-masao-cho-chikun-triple-ko-1975.sgf"),
   ]);
   assert.equal(source.length, 1090);
   assert.equal(sha256(source), "b61ee2c43c9c008ed5a90b977683ef77cc355147b8ac8beaeb6adc0433981544");
@@ -22,8 +22,8 @@ test("preserved 1975 SGF from CWI archive mirror retains exact extracted bytes a
 
 test("preserved 1993 SGF from CWI archive mirror retains exact extracted bytes and 333-move sequence", async () => {
   const [source, project] = await Promise.all([
-    read("./fixtures/source-copies/cwi-archive-mirror/eternal_life_2.sgf"),
-    read("./fixtures/rin-kaiho-komatsu-hideki-eternal-ko-1993.sgf"),
+    read("../test/fixtures/source-copies/cwi-archive-mirror/eternal_life_2.sgf"),
+    read("../test/fixtures/rin-kaiho-komatsu-hideki-eternal-ko-1993.sgf"),
   ]);
   assert.equal(source.length, 2207);
   assert.equal(sha256(source), "5d69508ad74379d2622a16dee6099867518815f9f5eaf0a54eb9c91e053077bf");

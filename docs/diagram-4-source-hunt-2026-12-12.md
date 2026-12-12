@@ -46,7 +46,7 @@ The commentary identifies four active ko points:
 - S6
 
 It explains the strategic relation between these kos and the dead group at S10. The page links the historical SGF:
-https://homepages.cwi.nl/~aeb/go/rules/quadruple_ko_0.sgf
+https://homepages.cwi.nl/~aeb/go/rules/quadruple_ko_1.sgf
 
 Evidence status:
 - Historical game/date and four ko coordinates: sourced.
@@ -118,7 +118,16 @@ For each quadrant, a record can be promoted to verified only after all of the fo
 6. The replayed target position matches the corresponding printed quadrant under only a documented rotation/reflection.
 7. A source-backed label identifies the local shape. The label must not be inferred from the quadrant's location.
 
-## What remains unverified
+## Retrieval verification update — 2026-12-12
+
+The SGF anchors on the two CWI source pages were followed directly during this audit:
+- Triple-ko anchor resolves to https://homepages.cwi.nl/~aeb/go/rules/triple_ko_1.sgf
+- Quadruple-ko anchor resolves to https://homepages.cwi.nl/~aeb/go/rules/quadruple_ko_1.sgf
+
+The web retrieval service returned an inaccessible-resource error for both SGF URLs. A direct runtime fetch attempt also failed at DNS resolution. Thus the linked SGF resources are confirmed as page targets, but their file bytes were **not** retrieved. No claim of original-file verification or replay is made. Note the corrected quadruple-ko filename suffix: the actual page anchor is `quadruple_ko_1.sgf`, not `quadruple_ko_0.sgf`.
+
+A second coordinate reviewer is not available within this execution. The four-region ledger remains null by design; no coordinate list is marked independently reviewed. A repeat transcription by the same operator would not satisfy the independent second-person requirement.
+
 
 - No evidence yet ties any of the three candidate historical records to a particular quadrant of the 2002 Diagram 4.
 - The quadruple-ko and triple-ko candidate sequences have not yet been independently replayed from their original complete SGF records.

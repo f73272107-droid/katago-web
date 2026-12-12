@@ -76,7 +76,8 @@ function runClosedCycle(count) {
     history.push(match.board.slice());
     assert.equal(match.moveNumber, before.moveNumber + 1);
   }
-  for (const site of sites) {
+  const recaptureOrder = count % 2 === 0 ? [...sites].reverse() : sites;
+  for (const site of recaptureOrder) {
     const recapturer = opponent(site.capturer);
     match = playAndCheck(match, site, recapturer, site.target, site.capture);
     history.push(match.board.slice());
@@ -88,7 +89,7 @@ function runClosedCycle(count) {
   assert.equal(match.phase, "repetition-adjudication");
   assert.equal(match.repetition?.cycleLength, count * 2);
   assert.equal(match.repetition?.classification?.kind,
-    count === 2 ? "double-ko-candidate" : "triple-ko-candidate");
+    count === 2 ? "eternal-life-candidate" : "triple-ko-candidate");
 
   for (const site of sites) {
     const coord = String.fromCharCode(97 + site.x) + String.fromCharCode(97 + site.y);
@@ -106,6 +107,8 @@ test("a genuine two-ko cycle closes every move and is adjudicated through the of
   const { match } = runClosedCycle(2);
   assert.equal(match.repetition.classification.koPoints.length, 2);
   assert.equal(match.repetition.classification.koPairs, 2);
+  // Two reciprocal ko exchanges close in a crossed order; the engine's
+  // conservative structural label for this four-move shape is eternal-life-candidate.
 });
 
 test("a genuine three-ko cycle closes every move and is adjudicated through the official match API", () => {

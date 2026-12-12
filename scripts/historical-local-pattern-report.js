@@ -19,7 +19,7 @@ function renderRegion(snapshot, size, bounds) {
     }
     lines.push(`${19 - y} ${row.join(" ")}`);
   }
-  return { columns: labels, rows: lines, text: lines.join("\\n") };
+  return { columns: labels, rows: lines, text: lines.join("\n") };
 }
 
 function boundsForPoints(points, margin, size) {

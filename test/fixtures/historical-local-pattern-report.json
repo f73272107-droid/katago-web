@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "description": "Programmatically reconstructed from project SGF fixtures. This is a reproducible computational audit, not independent human referee review.",
+  "description": "Programmatically reconstructed local snapshots from the project SGF fixtures. This is a reproducible computational audit, not independent human referee review.",
   "tripleKo1975": {
     "moveCount": 156,
     "koCaptureEvents": [
@@ -390,7 +390,7 @@
       }
     ],
     "fullBoardRepeats": [],
-    "note": "Eight journal-annotated one-stone ko-capture moves; each crop is a local window around the played and captured points."
+    "note": "The eight journal-annotated ko-capture moves are shown immediately before and after each move. The windows are local crops around the played and captured points; they are not a claim that the three ko points are one contiguous small region."
   },
   "eternalLife1993": {
     "moveCount": 333,

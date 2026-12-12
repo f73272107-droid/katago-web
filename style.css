@@ -1,6 +1,6 @@
 :root{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#24211c;background:#f4f1e9;font-synthesis:none}
 *{box-sizing:border-box}body{margin:0}.app{max-width:1180px;margin:auto;padding:24px}
-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:20px}.header-actions{display:flex;gap:8px;flex-shrink:0}
 h1{font-size:clamp(25px,4vw,36px);margin:2px 0}.eyebrow{font-size:11px;letter-spacing:.14em;color:#756b5d;font-weight:700;margin:0}
 .game-layout{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:24px;align-items:start}
 .board-wrap{min-width:0}.board-frame{background:#d8b77d;padding:clamp(10px,2vw,24px);border-radius:8px;box-shadow:0 8px 28px #4a382522}

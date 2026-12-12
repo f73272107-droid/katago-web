@@ -64,7 +64,10 @@
         "thirdPartyArchiveExtractedGitBlobSha": "552afdad0905674c302bfce9d20c5381bf4d4e9c",
         "thirdPartyArchiveExtractedMoveCount": 156,
         "thirdPartyArchiveExtractedByteIdentityWithProjectFixture": false,
-        "thirdPartyArchiveExtractedMoveSequenceIdentityWithProjectFixture": true
+        "thirdPartyArchiveExtractedMoveSequenceIdentityWithProjectFixture": true,
+        "archiveMirrorCopyRetrieved": true,
+        "archiveMirrorCopyByteIdentityVerified": false,
+        "archiveMirrorCopyMoveSequenceIdentical": true
       },
       "independentRuling": {
         "status": "externally-corroborated-not-yet-formally-reviewed",
@@ -177,6 +180,17 @@
         "moveCount": 156,
         "projectFixtureByteIdentity": false,
         "moveSequenceIdenticalToProjectFixture": true
+      },
+      "archiveMirrorCopy": {
+        "path": "test/fixtures/source-copies/cwi-archive-mirror/triple_ko_4.sgf",
+        "commit": "f1a964c36634eb948ad27aaf11d93f8a4e728785",
+        "gitBlobSha": "552afdad0905674c302bfce9d20c5381bf4d4e9c",
+        "byteLength": 1090,
+        "sha256": "b61ee2c43c9c008ed5a90b977683ef77cc355147b8ac8beaeb6adc0433981544",
+        "moveCount": 156,
+        "byteIdenticalToProjectFixture": false,
+        "moveSequenceIdenticalToProjectFixture": true,
+        "attribution": "The Git commit title says this copy was extracted from a CWI archive mirror. The archive itself was not independently downloaded or hashed in this session; treat this as an attributed mirror copy, not verified CWI master bytes."
       }
     },
     {
@@ -240,7 +254,10 @@
         "thirdPartyArchiveExtractedGitBlobSha": "9f990d51c9e40da448e419c24005ba3d43c6c2ec",
         "thirdPartyArchiveExtractedMoveCount": 333,
         "thirdPartyArchiveExtractedByteIdentityWithProjectFixture": false,
-        "thirdPartyArchiveExtractedMoveSequenceIdentityWithProjectFixture": true
+        "thirdPartyArchiveExtractedMoveSequenceIdentityWithProjectFixture": true,
+        "archiveMirrorCopyRetrieved": true,
+        "archiveMirrorCopyByteIdentityVerified": false,
+        "archiveMirrorCopyMoveSequenceIdentical": true
       },
       "independentRuling": {
         "status": "official-historical-outcome-corroborated-move-level-referee-record-pending",
@@ -447,6 +464,17 @@
         "moveCount": 333,
         "projectFixtureByteIdentity": false,
         "moveSequenceIdenticalToProjectFixture": true
+      },
+      "archiveMirrorCopy": {
+        "path": "test/fixtures/source-copies/cwi-archive-mirror/eternal_life_2.sgf",
+        "commit": "d2c2ff3a63eefed30d42727d3abc35587fb55051",
+        "gitBlobSha": "9f990d51c9e40da448e419c24005ba3d43c6c2ec",
+        "byteLength": 2207,
+        "sha256": "5d69508ad74379d2622a16dee6099867518815f9f5eaf0a54eb9c91e053077bf",
+        "moveCount": 333,
+        "byteIdenticalToProjectFixture": false,
+        "moveSequenceIdenticalToProjectFixture": true,
+        "attribution": "The Git commit title says this copy was extracted from a CWI archive mirror. The archive itself was not independently downloaded or hashed in this session; treat this as an attributed mirror copy, not verified CWI master bytes."
       }
     },
     {
@@ -465,5 +493,16 @@
   "historicalLocalBoardAuditTests": "test/historical-local-board-audit.test.js",
   "auditNotes": [
     "A machine-generated local-board snapshot report was added for the eight British Go Journal annotated 1975 ko-capture moves and the six 1993 eternal-life cycle nodes. Snapshots are replay-derived, not independent referee annotations."
-  ]
+  ],
+  "archiveRetrieval": {
+    "cwiTgzUrl": "https://homepages.cwi.nl/~aeb/go/games/games.tgz",
+    "cwi7zUrl": "https://homepages.cwi.nl/~aeb/go/games/games.7z",
+    "archiveBytesRetrieved": false,
+    "attempts": [
+      "web binary open failed",
+      "container download of .tgz failed",
+      "container download of .7z failed"
+    ],
+    "note": "Two repository-preserved copies are labelled as extracted from a CWI archive mirror by their commit messages, but no independently retrieved archive bytes are available to authenticate that extraction."
+  }
 }

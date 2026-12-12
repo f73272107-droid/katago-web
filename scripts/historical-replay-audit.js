@@ -36,9 +36,10 @@ function parseCollection(source) {
         const properties = {};
         while (index < source.length) {
           skip();
-          const match = source.slice(index).match(/^([A-Z]+)(?=\s*\[)/);
+          const match = source.slice(index).match(/^([A-Za-z]+)(?=\s*\[)/);
           if (!match) break;
-          const name = match[1];
+          const name = match[1].replace(/[a-z]/g, "");
+          if (!name) throw new Error(`Invalid SGF property identifier at offset ${index}`);
           index += name.length;
           const values = [];
           skip();
@@ -68,23 +69,28 @@ function parseCollection(source) {
   return trees;
 }
 
-function mainLine(tree) {
+function mainLine(tree, variationPath = []) {
   const nodes = [...tree.nodes];
   let branch = tree;
+  let depth = 0;
   while (branch.variations.length) {
-    branch = branch.variations[0];
+    const selected = variationPath[depth] ?? 0;
+    if (!Number.isInteger(selected) || selected < 0 || selected >= branch.variations.length) throw new Error(`Variation index ${selected} is out of range at depth ${depth}`);
+    branch = branch.variations[selected];
     nodes.push(...branch.nodes);
+    depth += 1;
   }
+  if (depth < variationPath.length) throw new Error("Variation path continues beyond available branches");
   return nodes;
 }
 
-function expandSetupValue(value, size) {
+function expandSetupValue(value, width, height) {
   const [start, end] = value.split(":");
   const decode = (coord) => {
     if (!coord || coord.length !== 2) throw new Error(`Invalid setup coordinate: ${value}`);
     const x = COORDINATES.indexOf(coord[0]);
     const y = COORDINATES.indexOf(coord[1]);
-    if (x < 0 || y < 0 || x >= size || y >= size) throw new Error(`Setup coordinate out of bounds: ${coord}`);
+    if (x < 0 || y < 0 || x >= width || y >= height) throw new Error(`Setup coordinate out of bounds: ${coord}`);
     return { x, y };
   };
   const a = decode(start);
@@ -96,12 +102,20 @@ function expandSetupValue(value, size) {
   return points;
 }
 
-export function parseSgfMoves(sgf) {
-  const tree = parseCollection(sgf)[0];
-  const nodes = mainLine(tree);
+export function parseSgfMoves(sgf, options = {}) {
+  const trees = parseCollection(sgf);
+  const gameIndex = options.gameIndex ?? 0;
+  if (!Number.isInteger(gameIndex) || gameIndex < 0 || gameIndex >= trees.length) throw new Error(`Game index ${gameIndex} is out of range`);
+  const tree = trees[gameIndex];
+  const nodes = mainLine(tree, options.variationPath || []);
   const root = nodes[0] || {};
-  const size = Number(root.SZ?.[0] || 19);
-  if (!Number.isInteger(size) || size < 2 || size > 52) throw new Error("Unsupported board size");
+  if (root.GM?.[0] && root.GM[0] !== "1") throw new Error(`Unsupported SGF game type: ${root.GM[0]}`);
+  const sizeValue = root.SZ?.[0] || "19";
+  const sizeMatch = sizeValue.match(/^(\d+)(?::(\d+))?$/);
+  if (!sizeMatch) throw new Error(`Invalid SGF board size: ${sizeValue}`);
+  const width = Number(sizeMatch[1]);
+  const height = Number(sizeMatch[2] || sizeMatch[1]);
+  if (width < 2 || height < 2 || width > 52 || height > 52) throw new Error("Unsupported board size");
   const moves = [];
   for (let nodeIndex = 0; nodeIndex < nodes.length; nodeIndex += 1) {
     const node = nodes[nodeIndex];
@@ -113,22 +127,22 @@ export function parseSgfMoves(sgf) {
       moves.push({ color, coord, nodeIndex });
     }
   }
-  return { size, moves, nodes, root };
+  return { size: width, width, height, moves, nodes, root, gameIndex, selectedVariationPath: options.variationPath || [] };
 }
 
 export function replaySgf(sgf, options = {}) {
-  const { size, moves, nodes, root } = parseSgfMoves(sgf);
+  const { size, width, height, moves, nodes, root, gameIndex, selectedVariationPath } = parseSgfMoves(sgf, options);
   const stopOnError = options.stopOnError === true;
-  const board = Array(size * size).fill(".");
+  const board = Array(width * height).fill(".");
   const errors = [];
   const setupEvents = [];
   const neighbors = (point) => {
-    const x = point % size;
-    const y = Math.floor(point / size);
-    return [x > 0 ? point - 1 : -1, x + 1 < size ? point + 1 : -1,
-      y > 0 ? point - size : -1, y + 1 < size ? point + size : -1].filter((p) => p >= 0);
+    const x = point % width;
+    const y = Math.floor(point / width);
+    return [x > 0 ? point - 1 : -1, x + 1 < width ? point + 1 : -1,
+      y > 0 ? point - width : -1, y + 1 < height ? point + width : -1].filter((p) => p >= 0);
   };
-  const coordOf = (point) => COORDINATES[point % size] + COORDINATES[Math.floor(point / size)];
+  const coordOf = (point) => COORDINATES[point % width] + COORDINATES[Math.floor(point / width)];
   const groupAt = (start) => {
     const color = board[start];
     const stack = [start], stones = new Set([start]), liberties = new Set();
@@ -149,7 +163,7 @@ export function replaySgf(sgf, options = {}) {
     const assignments = [];
     for (const [property, color] of [["AE", "."], ["AB", "B"], ["AW", "W"]]) {
       for (const value of node[property] || []) {
-        for (const point of expandSetupValue(value, size)) assignments.push({ point, color, property });
+        for (const point of expandSetupValue(value, width, height)) assignments.push({ point, color, property });
       }
     }
     for (const item of assignments) board[item.point] = item.color;
@@ -159,7 +173,7 @@ export function replaySgf(sgf, options = {}) {
   for (const property of ["AE", "AB", "AW"]) {
     if (root[property]) applySetup({ [property]: root[property] }, 0);
   }
-  let nextColor = root.PL?.[0] === "W" ? "W" : "B";
+  let nextColor = ["W", "2", "White"].includes(root.PL?.[0]) ? "W" : "B";
   const snapshots = [board.join("")];
   const replayedMoves = [];
   let moveNumber = 0;
@@ -182,14 +196,15 @@ export function replaySgf(sgf, options = {}) {
     const moveErrors = [];
     if (color !== nextColor) moveErrors.push({ move: moveNumber, node: nodeIndex, type: "turn-order", expected: nextColor, actual: color });
     const captured = [];
-    let pass = coord === "" || (coord === "tt" && size <= 19);
+    const formatVersion = Number(root.FF?.[0] || 3);
+    let pass = coord === "" || (coord === "tt" && formatVersion <= 3 && width <= 19 && height <= 19);
     let point = -1;
     if (!pass) {
       if (coord.length !== 2) moveErrors.push({ move: moveNumber, node: nodeIndex, type: "invalid-coordinate", coord });
       else {
         const x = COORDINATES.indexOf(coord[0]), y = COORDINATES.indexOf(coord[1]);
-        if (x < 0 || y < 0 || x >= size || y >= size) moveErrors.push({ move: moveNumber, node: nodeIndex, type: "out-of-bounds", coord });
-        else point = y * size + x;
+        if (x < 0 || y < 0 || x >= width || y >= height) moveErrors.push({ move: moveNumber, node: nodeIndex, type: "out-of-bounds", coord });
+        else point = y * width + x;
       }
     }
     if (point >= 0 && !moveErrors.some((e) => ["out-of-bounds", "invalid-coordinate", "turn-order"].includes(e.type))) {
@@ -228,8 +243,8 @@ export function replaySgf(sgf, options = {}) {
       repeats.push({ priorMove, repeatAtMove: number, period: number - priorMove });
     } else firstSeen.set(state, number);
   }
-  return { size, moveCount: replayedMoves.length, errors, moves: replayedMoves, snapshots, repeats,
-    setupEvents, selectedVariation: "first", stoppedOnError: stopped, finalNextColor: nextColor };
+  return { size, width, height, gameIndex, moveCount: replayedMoves.length, errors, moves: replayedMoves, snapshots, repeats,
+    setupEvents, selectedVariation: selectedVariationPath.length ? selectedVariationPath : "first", stoppedOnError: stopped, finalNextColor: nextColor };
 }
 
 export function changedCoordinatesBetween(snapshots, fromMove, toMove, size) {

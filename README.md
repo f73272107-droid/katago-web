@@ -71,5 +71,8 @@ turn, warning) and Article 19 penalty for a forbidden intersection (invalid
 move, lost turn). See
 [the official special-cycle diagram catalogue](docs/special-cycle-diagram-catalogue.md)
 for the cited diagram inventory and the still-open professional-record
-annotation work. Cumulative warning consequences under Article 24 are not
-yet implemented.
+annotation work. Article 24 warning consequences are implemented for the configured 2002
+translation: one warning deducts one point from the offender's final count;
+two warnings forfeit the game. Referee events and warning totals are displayed
+in the browser. Automated DOM smoke tests cover board mounting and a board
+click; this is not a substitute for manual testing in a real mobile browser.

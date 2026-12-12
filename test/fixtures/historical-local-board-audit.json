@@ -269,7 +269,125 @@
         }
       }
     ],
-    "note": "These are mechanically reconstructed local windows from the project SGF, not a referee-authenticated classification of all three ko cycles."
+    "note": "These are mechanically reconstructed local windows from the project SGF, not a referee-authenticated classification of all three ko cycles.",
+    "preludeCaptures": {
+      "purpose": "Additional replay-derived captures immediately before the eight journal-annotated ko exchanges. Move 142 captures two stones at T16/T15; move 143 recaptures T17. Preserved for topology analysis; not independently classified as a third ko.",
+      "moves": [
+        {
+          "move": 142,
+          "color": "W",
+          "playedSgf": "sc",
+          "playedGo": "T17",
+          "capturedSgf": [
+            "sd",
+            "se"
+          ],
+          "capturedGo": [
+            "T16",
+            "T15"
+          ],
+          "localSnapshots": [
+            {
+              "capturedSgf": "sd",
+              "capturedGo": "T16",
+              "before": {
+                "origin": "Q19",
+                "rows": [
+                  ".BW.",
+                  "BBWB",
+                  "WBB.",
+                  "WBWB",
+                  "BBWB",
+                  "WBWW",
+                  "WW.W"
+                ]
+              },
+              "after": {
+                "origin": "Q19",
+                "rows": [
+                  ".BW.",
+                  "BBWB",
+                  "WBBW",
+                  "WBW.",
+                  "BBW.",
+                  "WBWW",
+                  "WW.W"
+                ]
+              }
+            },
+            {
+              "capturedSgf": "se",
+              "capturedGo": "T15",
+              "before": {
+                "origin": "Q18",
+                "rows": [
+                  "BBWB",
+                  "WBB.",
+                  "WBWB",
+                  "BBWB",
+                  "WBWW",
+                  "WW.W",
+                  ".WW."
+                ]
+              },
+              "after": {
+                "origin": "Q18",
+                "rows": [
+                  "BBWB",
+                  "WBBW",
+                  "WBW.",
+                  "BBW.",
+                  "WBWW",
+                  "WW.W",
+                  ".WW."
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "move": 143,
+          "color": "B",
+          "playedSgf": "sd",
+          "playedGo": "T16",
+          "capturedSgf": [
+            "sc"
+          ],
+          "capturedGo": [
+            "T17"
+          ],
+          "localSnapshots": [
+            {
+              "capturedSgf": "sc",
+              "capturedGo": "T17",
+              "before": {
+                "origin": "Q19",
+                "rows": [
+                  ".BW.",
+                  "BBWB",
+                  "WBBW",
+                  "WBW.",
+                  "BBW.",
+                  "WBWW"
+                ]
+              },
+              "after": {
+                "origin": "Q19",
+                "rows": [
+                  ".BW.",
+                  "BBWB",
+                  "WBB.",
+                  "WBWB",
+                  "BBW.",
+                  "WBWW"
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "status": "topology-review-pending"
+    }
   },
   "eternalLife1993": {
     "purpose": "Six distinct local and full-board states after moves 322-327, with exact full-board counterparts after moves 328-333.",

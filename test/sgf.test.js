@@ -50,12 +50,11 @@ test("rejects unsupported or malformed declared SGF character encodings", () => 
 });
 
 test("applies FF[4] Text and SimpleText whitespace and soft-linebreak semantics", () => {
-  const [tree] = parseSgfCollection(
-    "(;FF[4]SZ[19]PB[Alpha\\r\\nBeta\\\\\\nGamma]C[first\\tsecond\\r\\nthird\\\\\\nfourth])",
-  );
+  const sgf = "(;FF[4]SZ[19]PB[Alpha\r\nBeta\\\nGamma]C[first\tsecond\r\nthird\\\nfourth])";
+  const [tree] = parseSgfCollection(sgf);
   const root = tree.sequence[0];
   assert.equal(root.PB[0], "Alpha BetaGamma");
-  assert.equal(root.C[0], "first second\\nthirdfourth");
+  assert.equal(root.C[0], "first second\nthirdfourth");
 });
 
 test("normalizes historical mixed-case property identifiers without corrupting parser offsets", () => {

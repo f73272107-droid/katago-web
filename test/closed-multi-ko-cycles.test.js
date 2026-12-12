@@ -89,7 +89,7 @@ function runClosedCycle(count) {
   assert.equal(match.phase, "repetition-adjudication");
   assert.equal(match.repetition?.cycleLength, count * 2);
   assert.equal(match.repetition?.classification?.kind,
-    "triple-ko-candidate");
+    "unclassified-long-cycle");
 
   for (const site of sites) {
     const coord = String.fromCharCode(97 + site.x) + String.fromCharCode(97 + site.y);

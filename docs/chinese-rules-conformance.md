@@ -9,12 +9,12 @@ a source comparison, not a claim of tournament certification.
 | Topic | Rule text | Current implementation | Status |
 |---|---|---|---|
 | Board and liberties | 19x19; adjacent same-color stones form groups; groups without liberties are removed. | 361-point board, group/liberty traversal, capture and suicide tests. | Covered by engine tests. |
-| Ordinary ko | Article 20.1 forbids immediate recapture without a ko threat; the referee rule also specifies loss of turn and a warning. | The engine rejects immediate recapture; a ko recapture is legal after an intervening turn sequence. It does not yet model referee warnings or forfeited turns. | Board legality covered; tournament penalty workflow partial. |
-| Long cycles | Article 20.3 names triple ko, quadruple ko, eternal life and two-stone ko; tournament supplements may choose no-result, draw or additional competition. | The engine records move coordinates and exact captured intersections, then looks for reciprocal local ko exchanges in the repeated cycle. It emits conservative candidate labels for triple ko, quadruple ko, eternal life and two-stone ko; ambiguous cycles remain unclassified. | Candidate recognition tested with synthetic signatures; not yet a certified shape recognizer or independent reference-diagram suite. |
+| Ordinary ko | Article 20.1 forbids immediate recapture without a ko threat; Article 18.3 makes the attempted move ineffective, forfeits the turn and issues a warning. | The referee-aware match API records the attempted recapture, leaves the board unchanged, forfeits the turn and increments that player's warning count. | API and regression tests added; cumulative Article 24 consequences remain pending. |
+| Long cycles | Article 20.3 names triple ko, quadruple ko, eternal life and two-stone ko; tournament supplements may choose no-result, draw or additional competition. | The engine records move coordinates and exact captured intersections, then looks for reciprocal local ko exchanges in the repeated cycle. It emits conservative candidate labels; ambiguous cycles remain unclassified. | Official diagram source catalogue added; independent board transcriptions and referee-annotated SGF oracle remain outstanding. |
 | End of game | Both sides agree there are no more moves; two consecutive passes are the normal signal. | Two passes enter the scoring phase. A dispute can resume play. | Covered by session tests. |
 | Life and death | Article 21.4 requires agreement; if disputed, play resumes and the player who thinks the stones are dead plays first. | Whole-group proposals must match; the match API requires the first player to be specified, and the browser offers Black-first or White-first. | Covered at API level; more life-and-death reference positions are needed. |
 | Area scoring | Remove agreed dead stones, count living stones and enclosed points; points between both colors are shared equally. | The scorer removes agreed dead stones, counts stones and single-color regions, and splits mixed-boundary regions 50/50. | Covered by neutral-region and tie tests. |
-| Result | Article 9 compares each side with 180.5; Article 11 in the cited 2002 translation specifies a 3¾-stone compensation for Black. | The project deliberately retains the user-confirmed 7.5-point komi setting; exact adjusted ties return a null winner. | Area-count mechanics covered; compensation differs from the cited 2002 Article 11 and must be treated as a configurable competition setting. |
+| Result | Article 9 compares each side with 180.5; Article 11 in the cited 2002 translation specifies 3¾ stones of compensation for Black. | The project retains the user-confirmed 7.5-point komi setting; exact adjusted ties return a null winner. | Area-count mechanics covered; the configured 7.5-point setting is the project's explicit setting and should be checked against the chosen tournament ruleset. |
 
 ## Important long-cycle policy limitation
 
@@ -38,15 +38,18 @@ professional-game fixture remains a replay regression test, not an independently
 annotated per-move shape-label oracle.
 
 The project's configured 7.5-point komi is an explicit product requirement.
-It is not identical to the 3¾-stone compensation stated in Article 11 of the
-cited 2002 English translation. The compensation setting should therefore be
-selected from the ruleset and tournament configuration rather than described
-as a universal feature of Chinese rules.
+The cited 2002 translation expresses compensation as 3¾ stones; this is a
+different unit convention and should not be described as an automatic rules
+discrepancy. The compensation setting should be selected from the ruleset and
+tournament configuration rather than described as universal.
 
-The engine also models illegal moves by rejecting them. It does not yet
-implement all referee penalties described in Articles 18–20, such as a warning
-and loss of turn for an improper ko recapture or an invalid move on a forbidden
-intersection.
+The referee-aware match entry point now implements Article 18.3 immediate-ko
+recapture (ineffective move, lost turn and warning) and Article 19 forbidden
+intersection (ineffective move and lost turn). Occupied points and malformed
+coordinates remain input errors, not referee penalties. Article 24 cumulative
+warning consequences (one warning subtracts one stone; two warnings lose the
+game in this translation) and the full warning/event history display remain
+to be implemented.
 
 ## Sources
 

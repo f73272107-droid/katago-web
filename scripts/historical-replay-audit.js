@@ -84,6 +84,12 @@ function mainLine(tree, variationPath = []) {
   return nodes;
 }
 
+function normalizePlayer(value) {
+  if (["B", "1", "Black"].includes(value)) return "B";
+  if (["W", "2", "White"].includes(value)) return "W";
+  return null;
+}
+
 function expandSetupValue(value, width, height) {
   const [start, end] = value.split(":");
   const decode = (coord) => {
@@ -173,7 +179,7 @@ export function replaySgf(sgf, options = {}) {
   for (const property of ["AE", "AB", "AW"]) {
     if (root[property]) applySetup({ [property]: root[property] }, 0);
   }
-  let nextColor = ["W", "2", "White"].includes(root.PL?.[0]) ? "W" : "B";
+  let nextColor = normalizePlayer(root.PL?.[0]) || "B";
   const snapshots = [board.join("")];
   const replayedMoves = [];
   let moveNumber = 0;
@@ -187,7 +193,7 @@ export function replaySgf(sgf, options = {}) {
     }
     const hasMove = Boolean(node.B || node.W);
     if (!hasMove) {
-      if (node.PL?.[0] === "B" || node.PL?.[0] === "W") nextColor = node.PL[0];
+      if (normalizePlayer(node.PL?.[0])) nextColor = normalizePlayer(node.PL[0]);
       continue;
     }
     moveNumber += 1;
@@ -231,6 +237,7 @@ export function replaySgf(sgf, options = {}) {
     for (const error of moveErrors) if (!report(error)) { stopped = true; break; }
     replayedMoves.push({ move: moveNumber, node: nodeIndex, color, coord, pass, captured, legal: moveErrors.length === 0 });
     if (!moveErrors.length) nextColor = color === "B" ? "W" : "B";
+    if (normalizePlayer(node.PL?.[0])) nextColor = normalizePlayer(node.PL[0]);
     snapshots.push(board.join(""));
   }
 

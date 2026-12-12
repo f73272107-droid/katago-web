@@ -76,7 +76,7 @@ function renderActions() {
     addAction("白方确认死子", "white-proposal", "secondary");
     addAction("黑方认为有死子：黑先续弈", "resume-black", "secondary", true);
     addAction("白方认为有死子：白先续弈", "resume-white", "secondary", true);
-  } else if (match.phase === "finished" && match.result?.type !== "no-result") {
+  } else if (match.phase === "finished" && !["no-result", "forfeit"].includes(match.result?.type)) {
     addAction("计算中国规则数子结果", "score", "primary", true);
   } else if (match.phase === "replay-required") {
     addAction("开始新一局", "new", "primary", true);
@@ -102,7 +102,7 @@ function render() {
     `警告：黑 ${match.refereeWarnings[BLACK] ?? 0} 次 · 白 ${match.refereeWarnings[WHITE] ?? 0} 次`,
     ...(match.refereeEvents ?? []).map((item) =>
       `#${item.eventNumber} 手数 ${item.atMoveNumber} · ${colorName(item.color)} · ${item.type === "warning" ? item.reason : item.type} · 警告累计 ${item.warningCountAfter}`),
-  ].join("\\n");
+  ].join("\n");
   if (match.phase === "repetition-adjudication") {
     const shape = match.repetition.classification;
     const label = koShapeLabels[shape?.kind] ?? "未分类长循环";

@@ -240,7 +240,12 @@ export function classifyRepetitionCycle(cycleMoves, cycleLength = cycleMoves.len
   } else if (cycleLength === 8 && koPoints.length === 4 && pairs.length >= 4) {
     kind = "quadruple-ko-candidate";
     confidence = "candidate";
-  } else if (cycleLength === 4 && koPoints.length === 2 && pairs.length >= 2) {
+  } else if (cycleLength === 4 && koPoints.length === 2 && pairs.length === 2 &&
+      pairs[0].firstMove < pairs[1].firstMove &&
+      pairs[1].firstMove < pairs[1].recaptureMove &&
+      pairs[1].recaptureMove < pairs[0].recaptureMove) {
+    // The nested/crossed reciprocal pattern is a stronger eternal-life hint
+    // than merely seeing two unrelated ko exchanges in four moves.
     kind = "eternal-life-candidate";
     confidence = "candidate";
   }

@@ -42,7 +42,9 @@ test("browser module mounts a 19x19 board and handles a real board click through
     assert.match(elements.get("referee-log").textContent, /黑 0 次 · 白 0 次/);
 
     const firstPoint = board.children[0];
-    firstPoint.click();
+    assert.equal(firstPoint.parent, board);
+    assert.equal(typeof board.listeners.click, "function");
+    board.listeners.click({ target: firstPoint });
     assert.equal(elements.get("move-number").textContent, "1");
     assert.equal(elements.get("turn").textContent, "白棋行棋");
     assert.equal(board.children[0].children.length, 1);

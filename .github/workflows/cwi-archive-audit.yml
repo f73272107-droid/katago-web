@@ -1,0 +1,35 @@
+name: CWI archive extraction audit
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "scripts/audit-cwi-archive.py"
+      - ".github/workflows/cwi-archive-audit.yml"
+      - "test/fixtures/kato-masao-cho-chikun-triple-ko-1975.sgf"
+      - "test/fixtures/rin-kaiho-komatsu-hideki-eternal-ko-1993.sgf"
+
+permissions:
+  contents: read
+
+jobs:
+  extract-and-fingerprint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download pinned CWI archive mirror
+        run: |
+          curl --fail --location --retry 3 --retry-delay 2 \
+            "https://raw.githubusercontent.com/dltldhs03-code/baduk-ai-lab/8c806a387a94b105cfbe04a59bae94b0a729cfbe/data/raw/cwi-pro-games.tgz" \
+            --output /tmp/cwi-pro-games.tgz
+          echo "archive bytes: $(wc -c < /tmp/cwi-pro-games.tgz)"
+          sha256sum /tmp/cwi-pro-games.tgz
+      - name: Extract and fingerprint target SGFs
+        run: |
+          python3 scripts/audit-cwi-archive.py --archive /tmp/cwi-pro-games.tgz --output-dir /tmp/cwi-extracted
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cwi-archive-extraction
+          path: /tmp/cwi-extracted/
+          if-no-files-found: error
+          retention-days: 30

@@ -129,23 +129,29 @@ function simulateMove(game, x, y, color) {
   return { board, captured, capturedPoints };
 }
 
-export function isLegalMove(game, x, y, color = game.toPlay) {
-  assertColor(color);
+export function getMoveRejectionReason(game, x, y, color = game.toPlay) {
+  if (color !== BLACK && color !== WHITE) return "invalid-color";
   if (!Number.isInteger(x) || !Number.isInteger(y) ||
-      x < 0 || y < 0 || x >= BOARD_SIZE || y >= BOARD_SIZE) return false;
-  if (game.phase !== "playing" || color !== game.toPlay) return false;
+      x < 0 || y < 0 || x >= BOARD_SIZE || y >= BOARD_SIZE) return "out-of-bounds";
+  if (game.phase !== "playing") return "game-not-playing";
+  if (color !== game.toPlay) return "wrong-player";
   const point = pointIndex(x, y);
-  if (game.board[point] !== EMPTY) return false;
-
+  if (game.board[point] !== EMPTY) return "occupied";
   const result = simulateMove(game, x, y, color);
-  if (!result) return false;
+  if (!result) return "forbidden-intersection";
   if (game.repetitionMode === "chinese-adjudication") {
     const previous = previousBoardIndex(game, boardKey(result.board));
-    // The ordinary immediate ko is illegal. Longer positional cycles are
-    // played to the repetition point and then sent to referee adjudication.
-    return previous < 0 || game.positionHistory.length - previous > 2;
+    // The ordinary immediate ko is illegal; Article 18.3 prescribes an
+    // ineffective move, loss of turn and warning for this referee offence.
+    if (previous >= 0 && game.positionHistory.length - previous <= 2) return "immediate-ko-recapture";
+    return null;
   }
-  return !game.history.has(positionKey(result.board, opponentOf(color)));
+  return game.history.has(positionKey(result.board, opponentOf(color)))
+    ? "superko-repetition" : null;
+}
+
+export function isLegalMove(game, x, y, color = game.toPlay) {
+  return getMoveRejectionReason(game, x, y, color) === null;
 }
 
 export function playMove(game, x, y) {

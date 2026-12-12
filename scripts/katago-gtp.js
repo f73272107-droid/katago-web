@@ -93,7 +93,10 @@ export class KataGoGtp {
   }
 
   genmove(position) {
-    const operation = () => this.#genmove(position);\n    const result = this.genmoveQueue.then(operation);\n    this.genmoveQueue = result.catch(() => {});\n    return result;
+    const operation = () => this.#genmove(position);
+    const result = this.genmoveQueue.then(operation);
+    this.genmoveQueue = result.catch(() => {});
+    return result;
   }
 
   async #genmove({ history, color, komi = 7.5 }) {

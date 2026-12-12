@@ -87,3 +87,35 @@ supports events such as take-back or false-capture rulings when a human referee
 has determined the facts. The current UI logs events produced by the live
 match flow; a full referee control panel for manually entering every Article
 17/18 warning type remains outstanding.
+
+
+## Move-by-move professional review ledger
+
+The 1993 SGF contains six shifted whole-board repetition detections with a
+period of six moves: 322 to 328, 323 to 329, 324 to 330, 325 to 331, 326 to
+332 and 327 to 333. These are one sustained endgame repetition episode, not
+six independent fights. The SGF's own game comment calls the result an
+eternal-ko no-result. The engine now conservatively reports the move-level
+pattern as unclassified, because its earlier two-stone-ko heuristic also
+matched this known eternal-ko record. That was treated as a false-positive
+risk and the heuristic was narrowed.
+
+The machine-readable review ledger is
+[test/fixtures/rin-kaiho-komatsu-hideki-eternal-ko-1993.review.json](../test/fixtures/rin-kaiho-komatsu-hideki-eternal-ko-1993.review.json).
+The game-level SGF comment is not a move-by-move independent annotation.
+Consequently, false-positive and false-negative counts for this professional
+record remain null; six move-level detections are currently unclassified.
+The audit helper and its synthetic confusion-matrix tests are available in
+src/repetition-audit.js and test/repetition-audit.test.js.
+
+## Diagram 4 transcription limitation
+
+The 2002 edition presents Diagram 4 as one composite 19x19 board containing
+multiple separated corner/edge formations. Article 20.3 names four pattern
+types but does not label each formation with its corresponding type in the
+figure text. The source image is available at
+https://home.snafu.de/~jasiek/c2002.pdf#page=23.
+Until each formation has been transcribed into coordinates and the type-to-
+formation mapping has been independently confirmed, the project does not
+claim four official gold-standard board fixtures. Synthetic candidate tests
+remain separate from these official-diagram fixtures.

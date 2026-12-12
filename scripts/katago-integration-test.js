@@ -173,7 +173,7 @@ test("real HTTP API and browser board operations use the live KataGo service", {
     // to the real HTTP endpoint and the live KataGo engine replies as White.
     await page.locator("#board .point").nth(180).click();
     await page.waitForFunction(() => document.querySelector("#move-number")?.textContent === "2",
-      { timeout: 180000 });
+      null, { timeout: 180000 });
     assert.equal(await page.locator("#board .stone").count(), 2,
       "the real browser board displays both the human and KataGo stones");
 
@@ -181,11 +181,11 @@ test("real HTTP API and browser board operations use the live KataGo service", {
     await page.locator("#play-mode").selectOption("ai-vs-ai");
     await page.locator("#start-ai-game").click();
     await page.waitForFunction(() => Number(document.querySelector("#move-number")?.textContent) >= 4,
-      { timeout: 240000 });
+      null, { timeout: 240000 });
     await page.locator("#start-ai-game").click();
     await page.waitForFunction(() =>
       document.querySelector("#start-ai-game")?.textContent.includes("开始 AI 自我对弈"),
-      { timeout: 180000 });
+      null, { timeout: 180000 });
     assert.ok(Number(await page.locator("#move-number").textContent) >= 4,
       "actual web UI AI-vs-AI loop made consecutive referee-approved moves");
   } finally {

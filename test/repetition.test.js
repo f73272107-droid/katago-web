@@ -264,15 +264,16 @@ function koCycle(pairCount) {
   return moves;
 }
 
-test("cycle classifier identifies triple-ko and quadruple-ko structural candidates", () => {
+test("independent reciprocal ko pairs are not enough to classify triple or quadruple ko", () => {
   const triple = classifyRepetitionCycle(koCycle(3), 6);
-  assert.equal(triple.kind, "triple-ko-candidate");
-  assert.equal(triple.confidence, "candidate");
+  assert.equal(triple.kind, "unclassified-long-cycle");
+  assert.equal(triple.confidence, "unclassified");
   assert.equal(triple.koPoints.length, 3);
   assert.equal(triple.koPairs, 3);
 
   const quadruple = classifyRepetitionCycle(koCycle(4), 8);
-  assert.equal(quadruple.kind, "quadruple-ko-candidate");
+  assert.equal(quadruple.kind, "unclassified-long-cycle");
+  assert.equal(quadruple.confidence, "unclassified");
   assert.equal(quadruple.koPoints.length, 4);
   assert.equal(quadruple.koPairs, 4);
 });

@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { replaySgf } from "../scripts/historical-replay-audit.js";
 
@@ -69,4 +70,42 @@ test("1993 eternal-life audit stores six local and full-board cycle snapshots", 
     report.eternalLife1993.fullBoardRepeatPairs.map(({ firstMove, repeatMove, identical }) => [firstMove, repeatMove, identical]),
     Array.from({ length: 6 }, (_, i) => [322 + i, 328 + i, true]),
   );
+});
+
+
+test("attributed CWI archive-mirror copies preserve the same move sequences but are not byte-identical to project fixtures", async () => {
+  const cases = [
+    {
+      project: "kato-masao-cho-chikun-triple-ko-1975.sgf",
+      mirror: "source-copies/cwi-archive-mirror/triple_ko_4.sgf",
+      projectBytes: 1081,
+      mirrorBytes: 1090,
+      projectSha256: "2151c45cb392597d2dc75cb0c6ecae75e842f1a578d40fdd465d27a0984f3803",
+      mirrorSha256: "b61ee2c43c9c008ed5a90b977683ef77cc355147b8ac8beaeb6adc0433981544",
+      moves: 156,
+    },
+    {
+      project: "rin-kaiho-komatsu-hideki-eternal-ko-1993.sgf",
+      mirror: "source-copies/cwi-archive-mirror/eternal_life_2.sgf",
+      projectBytes: 2411,
+      mirrorBytes: 2207,
+      projectSha256: "37361ef6b40747de57965753a59674d2a475f3bdc1f613abafe927f8c50d6c3e",
+      mirrorSha256: "5d69508ad74379d2622a16dee6099867518815f9f5eaf0a54eb9c91e053077bf",
+      moves: 333,
+    },
+  ];
+  const moveTokens = (sgf) => [...sgf.matchAll(/;([BW])\\[([a-s]{2})?\\]/g)].map((m) => `${m[1]}[${m[2] || ""}]`);
+  const hash = (data) => createHash("sha256").update(data).digest("hex");
+  for (const item of cases) {
+    const project = await readFixture(item.project);
+    const mirror = await readFixture(item.mirror);
+    assert.equal(Buffer.byteLength(project), item.projectBytes);
+    assert.equal(Buffer.byteLength(mirror), item.mirrorBytes);
+    assert.equal(hash(project), item.projectSha256);
+    assert.equal(hash(mirror), item.mirrorSha256);
+    assert.equal(moveTokens(project).length, item.moves);
+    assert.equal(moveTokens(mirror).length, item.moves);
+    assert.deepEqual(moveTokens(project), moveTokens(mirror));
+    assert.notEqual(project, mirror);
+  }
 });

@@ -40,7 +40,7 @@ function parseCollection(source) {
           if (!match) break;
           const name = match[1].replace(/[a-z]/g, "");
           if (!name) throw new Error(`Invalid SGF property identifier at offset ${index}`);
-          index += name.length;
+          index += match[1].length;
           const values = [];
           skip();
           while (source[index] === "[") {

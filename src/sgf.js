@@ -172,7 +172,12 @@ export function replaySgfMainLine(tree, options = {}) {
   };
   const recordRepetition = () => {
     if (state.phase !== "repetition-adjudication") return;
-    repetitions.push({ ...state.repetition });
+    repetitions.push({
+      ...state.repetition,
+      cycleStartMoveNumber: state.repetition.cycleStartMoveNumber,
+      repeatedAtMove: state.repetition.repeatedAtMove,
+      classification: state.repetition.classification?.kind ?? "unclassified-long-cycle",
+    });
     // Historical SGF analysis may need to inspect the recorded continuation
     // after the first rules event. This reset is replay-only; live games stop.
     if (continueAfterRepetition) state = { ...state, phase: "playing", repetition: null };

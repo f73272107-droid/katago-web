@@ -157,7 +157,9 @@ export function playMove(game, x, y) {
   const cycleLength = previous < 0 ? null : game.positionHistory.length - previous;
   const repetition = cycleLength !== null && cycleLength > 2
     ? { cycleLength, firstPositionIndex: previous, repeatedAtMove: game.moveNumber + 1,
-        kind: cycleLength === 4 ? "chosei" : cycleLength === 6 ? "triple-ko" : "long-cycle" }
+        // Cycle length alone cannot distinguish triple-ko, chosei, and other
+        // shapes. Leave the shape unclassified for the referee/UI to identify.
+        kind: "long-cycle" }
     : null;
 
   return {

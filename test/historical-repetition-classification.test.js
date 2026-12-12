@@ -52,6 +52,22 @@ test("a three-pair six-move exchange remains unclassified without topology proof
   assert.equal(result.koPairs, 3);
 });
 
+
+test("two independent reciprocal ko exchanges in crossed order remain unclassified", () => {
+  // This shape can arise from two separate one-stone ko sites. Move order
+  // alone is not evidence of an eternal-life or double-ko topology.
+  const cycle = [
+    { color: BLACK, point: 100, capturedPoints: [10] },
+    { color: WHITE, point: 200, capturedPoints: [20] },
+    { color: BLACK, point: 20, capturedPoints: [200] },
+    { color: WHITE, point: 10, capturedPoints: [100] },
+  ];
+  const result = classifyRepetitionCycle(cycle, 4);
+  assert.equal(result.kind, "unclassified-long-cycle");
+  assert.equal(result.confidence, "unclassified");
+  assert.equal(result.koPairs, 2);
+});
+
 test("historical no-result is an explicit referee action and cannot be area-scored", () => {
   const pending = {
     phase: "repetition-adjudication",

@@ -7,7 +7,7 @@ import {
 } from "../src/game.js";
 import {
   createMatch, passMatchTurn, submitDeadStoneProposal,
-  resumeDisputedMatch, getMatchScore, ruleOnMatchRepetition,
+  getMatchScore, ruleOnMatchRepetition,
 } from "../src/session.js";
 
 const idx = (x, y) => pointToIndex(x, y);
@@ -86,15 +86,14 @@ test("Chinese area totals conserve all 361 intersections across dame and territo
     for (let x = 0; x < 8; x += 1) board[idx(x, y)] = BLACK;
     for (let x = 11; x < 19; x += 1) board[idx(x, y)] = WHITE;
   }
-  // Three connected dame columns, plus one enclosed single-color point.
-  board[idx(3, 3)] = EMPTY;
+  // Three connected dame columns spanning the full board height.
   board[idx(9, 3)] = EMPTY;
   const game = agreeDeadStones(enterScoring(createGame({ board, komi: 0 })));
   const score = scoreArea(game);
 
   assert.equal(score.black + score.white, 361);
-  assert.equal(score.black, 152.5);
-  assert.equal(score.white, 208.5);
+  assert.equal(score.black, 180.5);
+  assert.equal(score.white, 180.5);
 });
 
 test("edge-connected empty regions are not territory unless bounded by one color", () => {

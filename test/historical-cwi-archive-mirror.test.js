@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { createHash } from "node:crypto";
+import { replaySgf } from "../scripts/historical-replay-audit.js";
 
 const read = (path) => readFile(new URL(path, import.meta.url));
 const sha256 = (data) => createHash("sha256").update(data).digest("hex");
@@ -17,6 +18,13 @@ test("preserved 1975 SGF from CWI archive mirror retains exact extracted bytes a
   assert.equal(sha256(source), "b61ee2c43c9c008ed5a90b977683ef77cc355147b8ac8beaeb6adc0433981544");
   assert.equal(moveSequence(source).length, 156);
   assert.deepEqual(moveSequence(source), moveSequence(project));
+  const sourceReplay = replaySgf(source.toString("utf8"));
+  const projectReplay = replaySgf(project.toString("utf8"));
+  assert.deepEqual(sourceReplay.errors, []);
+  assert.deepEqual(projectReplay.errors, []);
+  assert.deepEqual(sourceReplay.moves.map(({ color, coord, captured }) => ({ color, coord, captured })), projectReplay.moves.map(({ color, coord, captured }) => ({ color, coord, captured })));
+  assert.deepEqual(sourceReplay.snapshots, projectReplay.snapshots);
+  assert.deepEqual(sourceReplay.repeats, projectReplay.repeats);
   assert.notDeepEqual(source, project);
 });
 

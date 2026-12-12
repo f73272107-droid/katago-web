@@ -151,6 +151,15 @@ export function replaySgfMainLine(tree, options = {}) {
   const game = buildRootGame(root, options);
   let state = game;
   const moves = [];
+  const repetitions = [];
+  const continueAfterRepetition = options.continueAfterRepetition === true;
+  const recordRepetition = () => {
+    if (state.phase !== "repetition-adjudication") return;
+    repetitions.push({ ...state.repetition });
+    // Historical SGF analysis may need to inspect the recorded continuation
+    // after the first rules event. This reset is replay-only; live games stop.
+    if (continueAfterRepetition) state = { ...state, phase: "playing", repetition: null };
+  };
 
   const nodes = tree.sequence.slice(1);
   for (let nodeIndex = 0; nodeIndex < nodes.length; nodeIndex += 1) {
@@ -176,6 +185,7 @@ export function replaySgfMainLine(tree, options = {}) {
     } else {
       state = playMove(state, point.x, point.y);
       moves.push({ color, pass: false, x: point.x, y: point.y });
+      recordRepetition();
     }
   }
 
@@ -190,10 +200,13 @@ export function replaySgfMainLine(tree, options = {}) {
       if (state.toPlay !== color) throw new Error("SGF variation has an out-of-turn move.");
       const point = coordinate(one(node, hasBlack ? "B" : "W"), BOARD_SIZE);
       if (point === null) state = passTurn(state);
-      else state = playMove(state, point.x, point.y);
+      else {
+        state = playMove(state, point.x, point.y);
+        recordRepetition();
+      }
       moves.push(point === null ? { color, pass: true } : { color, pass: false, x: point.x, y: point.y });
     }
     mainTree = variation;
   }
-  return { game: state, moves };
+  return { game: state, moves, repetitions };
 }

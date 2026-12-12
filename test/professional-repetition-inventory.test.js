@@ -15,9 +15,9 @@ test("emit reproducible 1993 professional-record repetition interval inventory",
     continueAfterRepetition: true,
   });
   const inventory = replay.repetitions.map((cycle) => ({
-    start: cycle.cycleStartMoveNumber,
-    end: cycle.repeatedAtMove,
-    length: cycle.cycleLength,
+    cycleStartMoveNumber: cycle.cycleStartMoveNumber,
+    repeatedAtMove: cycle.repeatedAtMove,
+    cycleLength: cycle.cycleLength,
     classification: cycle.classification,
     koPoints: cycle.classification?.koPoints ?? [],
   }));

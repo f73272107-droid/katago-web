@@ -38,9 +38,10 @@ GitHub Actions runs tests on pushes to `main` and pull requests.
 This is an evolving rules engine, not yet certified for tournament use.
 The dead-stone workflow currently models agreement by matching whole-group
 proposals; it does not adjudicate life-and-death status automatically.
-The area scorer removes agreed dead groups and counts single-color surrounded
-empty regions; neutral regions are not awarded. More rule fixtures and
-edge-case tests are still needed.
+The area scorer removes agreed dead groups, counts single-color surrounded
+empty regions, and splits points bordered by both living colors equally, as
+specified by Chinese rules. Independent source comparison and known long-cycle
+policy limits are documented in `docs/chinese-rules-conformance.md`.
 
 The browser board is a lightweight hot-seat interface. New live-match
 integrations should use `createMatch()` and the action wrappers from
@@ -54,5 +55,5 @@ fixture. With `captureSnapshots: true`, replay returns one immutable-by-copy
 361-point board snapshot per move, alongside player, captures, phase and
 repetition metadata. CI checks all 333 snapshots against a committed per-move SHA-256 golden manifest, as well as completeness, validity and deterministic replay.
 
-Still planned: independent conformance comparison against published Chinese rules and independently curated professional records, additional authentic triple-ko/chosei fixtures, fuller life-and-death dispute handling, KataGo analysis and per-move review. Do not treat
+Still planned: event-specific full-board repetition rulings (including no-result or extra-game policies), additional authentic triple-ko/chosei fixtures, fuller referee life-and-death workflows, KataGo analysis and per-move review. Do not treat
 the current implementation as a substitute for an official rules adjudicator.

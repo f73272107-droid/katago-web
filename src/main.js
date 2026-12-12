@@ -60,7 +60,8 @@ function renderActions() {
     addAction("停着", "pass", "primary", true);
   } else if (match.phase === "repetition-adjudication") {
     addAction("裁决为和棋", "draw", "primary");
-    addAction("裁决为重赛", "replay", "secondary");
+    addAction("裁决为无胜负", "no-result", "secondary");
+    addAction("裁决为加赛", "extra-game", "secondary");
   } else if (match.phase === "scoring") {
     addAction("黑方确认死子", "black-proposal", "primary");
     addAction("白方确认死子", "white-proposal", "secondary");
@@ -85,7 +86,7 @@ function render() {
     scoring: "终局死子确认",
     finished: "对局已结束",
     "repetition-adjudication": "长循环待裁决",
-    "replay-required": "需要重赛",
+    "replay-required": "需要加赛或重赛",
   })[match.phase] ?? match.phase;
   scoreElement.hidden = true;
   if (match.phase === "repetition-adjudication") {
@@ -95,7 +96,11 @@ function render() {
   } else if (match.phase === "finished") {
     messageElement.textContent = match.result?.type === "draw" ? "长循环裁决：和棋。" : "双方已确认死子，等待最终数子。";
   } else if (match.phase === "replay-required") {
-    messageElement.textContent = "长循环裁决要求重赛。当前局面不进行计分。";
+    messageElement.textContent = match.result?.type === "extra-game"
+      ? "赛事裁决要求加赛。当前局面不进行计分。"
+      : "长循环裁决要求重赛。当前局面不进行计分。";
+  } else if (match.result?.type === "no-result") {
+    messageElement.textContent = "赛事裁决：本局无胜负，不进行计分。";
   } else {
     messageElement.textContent = "中国规则裁决模式已启用。双方连续停着后进入死子确认。";
   }
@@ -135,7 +140,7 @@ actionsElement.addEventListener("click", (event) => {
   if (!action) return;
   try {
     if (action === "pass") match = passMatchTurn(match);
-    else if (action === "draw" || action === "replay") match = ruleOnMatchRepetition(match, action);
+    else if (["draw", "no-result", "extra-game"].includes(action)) match = ruleOnMatchRepetition(match, action);
     else if (action === "black-proposal") match = submitDeadStoneProposal(match, BLACK, [...selectedDead]);
     else if (action === "white-proposal") match = submitDeadStoneProposal(match, WHITE, [...selectedDead]);
     else if (action === "resume-black") match = resumeDisputedMatch(match, { toPlay: BLACK });

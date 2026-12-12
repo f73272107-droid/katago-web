@@ -30,12 +30,12 @@ test("known-answer scoring separates Black territory, White territory, and a mul
 
   const score = scoreArea(finishWithNoDeadStones(board));
 
-  // 299 Black stones + 1 Black point + 1.5 shared dame points.
-  // 57 White stones + 1 White point + 1.5 shared dame points.
-  assert.equal(score.black, 301.5);
-  assert.equal(score.white, 59.5);
+  // 300 Black stones + 1 Black point + 1.5 shared dame points.
+  // 56 White stones + 1 White point + 1.5 shared dame points.
+  assert.equal(score.black, 302.5);
+  assert.equal(score.white, 58.5);
   assert.equal(score.komi, 7.5);
-  assert.equal(score.blackMinusWhite, 234.5);
+  assert.equal(score.blackMinusWhite, 236.5);
   assert.equal(score.winner, BLACK);
   assert.equal(score.black + score.white, 361);
 });

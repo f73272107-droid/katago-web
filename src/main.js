@@ -5,6 +5,7 @@ import {
   createMatch, attemptMatchMove, passMatchTurn, ruleOnMatchRepetition,
   submitDeadStoneProposal, resumeDisputedMatch, getMatchScore,
 } from "./session.js";
+import { requestKataGoMove } from "./katago-client.js";
 
 const boardElement = document.querySelector("#board");
 const phaseElement = document.querySelector("#phase");
@@ -161,6 +162,7 @@ boardElement.addEventListener("click", (event) => {
           : "裁判判罚：禁入点着手无效，失去本次着手权。";
       }
       render();
+      void runAiResponseIfNeeded();
     } catch (error) {
       messageElement.textContent = error.message;
     }
@@ -191,6 +193,7 @@ actionsElement.addEventListener("click", (event) => {
     }
     if (match.phase !== "scoring") selectedDead.clear();
     render();
+    void runAiResponseIfNeeded();
     if (action === "score") {
       const result = getMatchScore(match);
       scoreElement.hidden = false;

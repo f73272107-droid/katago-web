@@ -278,9 +278,18 @@ test("cycle classifier identifies triple-ko and quadruple-ko structural candidat
 });
 
 test("cycle classifier identifies eternal-life and two-stone-ko candidates", () => {
-  const eternalLife = classifyRepetitionCycle(koCycle(2), 4);
+  const eternalLife = classifyRepetitionCycle([
+    koMove(BLACK, 40, [41]),
+    koMove(WHITE, 42, [43]),
+    koMove(BLACK, 43, [42]),
+    koMove(WHITE, 41, [40]),
+  ], 4);
   assert.equal(eternalLife.kind, "eternal-life-candidate");
   assert.equal(eternalLife.confidence, "candidate");
+
+  // Two unrelated sequential ko exchanges are not enough to call a shape
+  // eternal life; keep that ambiguous cycle unclassified.
+  assert.equal(classifyRepetitionCycle(koCycle(2), 4).kind, "unclassified-long-cycle");
 
   const twoStone = [
     koMove(BLACK, 100, [101, 102]),

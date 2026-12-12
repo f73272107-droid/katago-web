@@ -28,8 +28,11 @@ class FakeElement {
 }
 
 test("browser module mounts a 19x19 board and handles a real board click through the match API", async () => {
-  const ids = ["board", "phase", "turn", "move-number", "black-captures", "white-captures", "actions", "message", "score-result", "referee-log", "new-game"];
+  const ids = ["board", "phase", "turn", "move-number", "black-captures", "white-captures", "actions", "message", "score-result", "referee-log", "new-game", "play-mode", "start-ai-game", "ai-status"];
   const elements = new Map(ids.map((id) => [id, new FakeElement(id === "board" ? "div" : "section")]));
+  const originalFetch = globalThis.fetch;
+  elements.get("play-mode").value = "human-human";
+  globalThis.fetch = async () => ({ ok: true, json: async () => ({ configured: false }) });
   globalThis.document = {
     querySelector(selector) { return elements.get(selector.slice(1)); },
     createElement(tag) { return new FakeElement(tag); },
@@ -50,5 +53,6 @@ test("browser module mounts a 19x19 board and handles a real board click through
     assert.equal(board.children[0].children.length, 1);
   } finally {
     delete globalThis.document;
+    globalThis.fetch = originalFetch;
   }
 });

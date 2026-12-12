@@ -5,6 +5,7 @@ import {
   createMatch, attemptMatchMove, passMatchTurn, ruleOnMatchRepetition,
   submitDeadStoneProposal, resumeDisputedMatch, getMatchScore,
 } from "./session.js";
+import { requestKataGoMove } from "./katago-client.js";
 
 const boardElement = document.querySelector("#board");
 const phaseElement = document.querySelector("#phase");
@@ -16,10 +17,16 @@ const actionsElement = document.querySelector("#actions");
 const messageElement = document.querySelector("#message");
 const scoreElement = document.querySelector("#score-result");
 const refereeLogElement = document.querySelector("#referee-log");
+const playModeElement = document.querySelector("#play-mode");
+const startAiGameButton = document.querySelector("#start-ai-game");
+const aiStatusElement = document.querySelector("#ai-status");
 
 let match = createMatch();
 let selectedDead = new Set();
 let lastMove = null;
+let aiBusy = false;
+let aiLoop = false;
+let gameEpoch = 0;
 
 const colorName = (color) => color === BLACK ? "黑棋" : "白棋";
 const indexToPoint = (index) => ({ x: index % BOARD_SIZE, y: Math.floor(index / BOARD_SIZE) });
@@ -37,7 +44,13 @@ function addAction(label, action, className = "secondary", wide = false) {
   button.textContent = label;
   button.dataset.action = action;
   button.className = wide ? className + " wide" : className;
+  button.disabled = aiBusy || (match.phase === "playing" && isAiTurn());
   actionsElement.append(button);
+}
+
+function isAiTurn() {
+  return playModeElement?.value === "ai-vs-ai" ||
+    (playModeElement?.value === "human-black-ai-white" && match.toPlay === WHITE);
 }
 
 function renderBoard() {
@@ -48,6 +61,7 @@ function renderBoard() {
     button.type = "button";
     button.className = "point";
     button.dataset.index = String(index);
+    button.disabled = aiBusy || isAiTurn();
     button.setAttribute("role", "gridcell");
     button.setAttribute("aria-label", `${String.fromCharCode(65 + x + (x >= 8 ? 1 : 0))}${19-y}`);
     if (lastMove === index) button.classList.add("last");
@@ -132,6 +146,60 @@ function render() {
   }
 }
 
+async function performAiMove() {
+  if (aiBusy || match.phase !== "playing" || !isAiTurn()) return false;
+  const epoch = gameEpoch;
+  aiBusy = true;
+  aiStatusElement.textContent = "KataGo 正在计算…";
+  renderBoard();
+  try {
+    const move = await requestKataGoMove(match);
+    if (epoch !== gameEpoch) return false;
+    if (move.resign) {
+      aiLoop = false;
+      aiStatusElement.textContent = "KataGo 请求认输；当前版本尚未启用认输裁判接口。";
+      return false;
+    }
+    if (move.pass) {
+      match = passMatchTurn(match);
+      lastMove = null;
+    } else {
+      const attempt = attemptMatchMove(match, move.x, move.y);
+      if (!attempt.accepted) throw new Error("KataGo 返回的棋步未通过正式规则入口，已拒绝落子。");
+      match = attempt.game;
+      lastMove = move.y * 19 + move.x;
+    }
+    render();
+    aiStatusElement.textContent = "KataGo 已完成落子。";
+    return match.phase === "playing";
+  } catch (error) {
+    aiLoop = false;
+    aiStatusElement.textContent = error.message;
+    return false;
+  } finally {
+    aiBusy = false;
+    renderBoard();
+  }
+}
+
+async function runAiLoop() {
+  if (aiBusy) return;
+  aiLoop = true;
+  startAiGameButton.textContent = "停止 AI 自我对弈";
+  while (aiLoop && match.phase === "playing") {
+    const canContinue = await performAiMove();
+    if (!canContinue) break;
+  }
+  aiLoop = false;
+  startAiGameButton.textContent = "开始 AI 自我对弈";
+}
+
+async function runAiResponseIfNeeded() {
+  if (playModeElement.value === "human-black-ai-white" && match.toPlay === WHITE && match.phase === "playing") {
+    await performAiMove();
+  }
+}
+
 function toggleDeadGroup(index) {
   const group = getGroup(match.board, index);
   if (group.stones.length === 0) return;
@@ -161,6 +229,7 @@ boardElement.addEventListener("click", (event) => {
           : "裁判判罚：禁入点着手无效，失去本次着手权。";
       }
       render();
+      void runAiResponseIfNeeded();
     } catch (error) {
       messageElement.textContent = error.message;
     }
@@ -191,6 +260,7 @@ actionsElement.addEventListener("click", (event) => {
     }
     if (match.phase !== "scoring") selectedDead.clear();
     render();
+    void runAiResponseIfNeeded();
     if (action === "score") {
       const result = getMatchScore(match);
       scoreElement.hidden = false;
@@ -203,9 +273,32 @@ actionsElement.addEventListener("click", (event) => {
 
 document.querySelector("#new-game").addEventListener("click", () => {
   match = createMatch();
+  gameEpoch += 1;
+  aiLoop = false;
   selectedDead = new Set();
   lastMove = null;
   render();
 });
+
+startAiGameButton.addEventListener("click", () => {
+  if (aiLoop) { aiLoop = false; return; }
+  if (playModeElement.value !== "ai-vs-ai") playModeElement.value = "ai-vs-ai";
+  void runAiLoop();
+});
+
+playModeElement.addEventListener("change", () => {
+  aiLoop = false;
+  startAiGameButton.hidden = playModeElement.value !== "ai-vs-ai";
+  aiStatusElement.textContent = "对弈模式已切换。";
+  renderBoard();
+  void runAiResponseIfNeeded();
+});
+
+fetch("/api/katago/health").then((response) => response.json()).then((status) => {
+  aiStatusElement.textContent = status.configured
+    ? "KataGo 已配置，首次请求时启动引擎。"
+    : "KataGo 尚未配置：服务器需设置 KATAGO_PATH、KATAGO_CONFIG、KATAGO_MODEL。";
+}).catch(() => { aiStatusElement.textContent = "KataGo 服务不可用；请先启动后端服务。"; });
+startAiGameButton.hidden = playModeElement.value !== "ai-vs-ai";
 
 render();

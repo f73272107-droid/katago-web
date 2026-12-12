@@ -75,3 +75,14 @@ translation: one warning deducts one point from the offender's final count;
 two warnings forfeit the game. Referee events and warning totals are displayed
 in the browser. Automated DOM smoke tests cover board mounting and a board
 click; this is not a substitute for manual testing in a real mobile browser.
+
+
+## KataGo runtime configuration
+
+The browser can request a KataGo move through the Node server. Install a KataGo executable and obtain a compatible GTP config and neural-network model, then set these environment variables before starting the server:
+
+- `KATAGO_PATH`: path to the KataGo executable
+- `KATAGO_CONFIG`: path to the GTP configuration file
+- `KATAGO_MODEL`: path to the neural-network model file
+
+Run `npm run dev`. The server exposes `/api/katago/health` and `/api/katago/genmove`; each request rebuilds the engine position from the complete move/pass history before asking for `genmove`. KataGo output is only a candidate move: the browser submits it through `attemptMatchMove()` or `passMatchTurn()` before changing the official match. Without all three environment variables the board and local rules remain usable, while the AI controls report that KataGo is not configured. Do not expose this development server directly to the public internet; production deployment needs authentication, TLS, resource limits and managed engine processes.

@@ -1,0 +1,102 @@
+name: KataGo CPU smoke test
+
+on:
+  push:
+    branches: [feat/katago-live-integration]
+  pull_request:
+    branches: [main]
+    paths:
+      - ".github/workflows/katago-smoke.yml"
+      - "scripts/katago-integration.js"
+      - "scripts/katago-gtp.js"
+      - "scripts/katago-smoke.js"
+      - "src/session.js"
+      - "src/game.js"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  katago-cpu:
+    name: Real KataGo CPU + GTP + referee integration
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Download and verify official KataGo Eigen CPU build
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p .katago
+          curl --fail --location --retry 3 \
+            "https://github.com/lightvector/KataGo/releases/download/v1.18.1/katago-v1.18.1-eigen-linux-x64.zip" \
+            --output .katago/katago.zip
+          echo "993b642601e806037003d11e43775e7b4fc65281aed9b9469b7122f18fc16811  .katago/katago.zip" | sha256sum --check
+          unzip -q .katago/katago.zip -d .katago/unpacked
+          KATAGO_BIN="$(find .katago/unpacked -type f -name katago -perm -u+x -print -quit)"
+          test -n "$KATAGO_BIN"
+          echo "KATAGO_PATH=$PWD/$KATAGO_BIN" >> "$GITHUB_ENV"
+          echo "KataGo binary: $KATAGO_BIN"
+          "$KATAGO_BIN" version
+
+      - name: Prepare compatible GTP config and neural network
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 3 --show-error --silent \
+            "https://raw.githubusercontent.com/lightvector/KataGo/v1.18.1/cpp/configs/gtp_example.cfg" \
+            --output .katago/gtp-smoke.cfg
+          test -s .katago/gtp-smoke.cfg
+          echo "Official GTP config downloaded."
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+
+          path = Path(".katago/gtp-smoke.cfg")
+          text = path.read_text()
+          settings = {
+              "rules": "chinese",
+              "maxVisits": "4",
+              "numSearchThreads": "2",
+              "allowResignation": "false",
+              "logToStderr": "true",
+              "logAllGTPCommunication": "false",
+              "logSearchInfo": "false",
+          }
+          for key, value in settings.items():
+              pattern = rf"(?m)^\s*#?\s*{re.escape(key)}\s*=.*$"
+              replacement = f"{key} = {value}"
+              if re.search(pattern, text):
+                  text = re.sub(pattern, replacement, text, count=1)
+              else:
+                  text += f"\n{replacement}\n"
+          path.write_text(text)
+          PY
+          curl --fail --location --retry 3 --show-error --silent \
+            "https://media.katagotraining.org/uploaded/networks/models/kata1/kata1-b18c384nbt-s9967423488-d4308703317.bin.gz" \
+            --output .katago/smoke-model.bin.gz
+          test -s .katago/smoke-model.bin.gz
+          ls -lh .katago/smoke-model.bin.gz
+          gzip --test .katago/smoke-model.bin.gz
+          echo "KATAGO_CONFIG=$PWD/.katago/gtp-smoke.cfg" >> "$GITHUB_ENV"
+          echo "KATAGO_MODEL=$PWD/.katago/smoke-model.bin.gz" >> "$GITHUB_ENV"
+          echo "Config and model prepared; model gzip integrity check passed."
+
+      - name: Run real engine GTP and referee smoke tests
+        run: node --test scripts/katago-smoke.js
+
+      - name: Install headless Chromium for real browser board testing
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+
+      - name: Run full natural self-play, HTTP API and browser board integration
+        run: node --test scripts/katago-integration.js

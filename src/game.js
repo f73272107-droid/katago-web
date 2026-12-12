@@ -242,14 +242,6 @@ export function classifyRepetitionCycle(cycleMoves, cycleLength = cycleMoves.len
   if (cycleLength === 4 && multiStoneRecapture) {
     kind = "two-stone-ko-candidate";
     confidence = "candidate";
-  } else if (cycleLength === 4 && koPoints.length === 2 && pairs.length === 2 &&
-      pairs[0].firstMove < pairs[1].firstMove &&
-      pairs[1].firstMove < pairs[1].recaptureMove &&
-      pairs[1].recaptureMove < pairs[0].recaptureMove) {
-    // The nested/crossed reciprocal pattern is a stronger eternal-life hint
-    // than merely seeing two unrelated ko exchanges in four moves.
-    kind = "eternal-life-candidate";
-    confidence = "candidate";
   } else if (cycleLength === 6 && koPoints.length === 1 && pairs.length === 1 &&
       multiStoneRecapture) {
     // The 1993 Rin-Komatsu record has a six-move whole-board period, one

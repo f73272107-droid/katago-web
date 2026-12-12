@@ -10,16 +10,18 @@ export function groupRepetitionEpisodes(repetitions) {
     const sameRun = previous &&
       previous.cycleLength === item.cycleLength &&
       previous.classification === item.classification &&
-      item.cycleStartMoveNumber === previous.cycleStartMoveNumber + 1 &&
+      item.cycleStartMoveNumber === previous.lastDetectedStartMoveNumber + 1 &&
       item.repeatedAtMove === previous.lastRepeatedAtMove + 1;
     if (sameRun) {
       previous.lastRepeatedAtMove = item.repeatedAtMove;
+      previous.lastDetectedStartMoveNumber = item.cycleStartMoveNumber;
       previous.repetitionCount += 1;
     } else {
       episodes.push({
         cycleStartMoveNumber: item.cycleStartMoveNumber,
         repeatedAtMove: item.repeatedAtMove,
         lastRepeatedAtMove: item.repeatedAtMove,
+        lastDetectedStartMoveNumber: item.cycleStartMoveNumber,
         cycleLength: item.cycleLength,
         classification: item.classification ?? "unclassified-long-cycle",
         repetitionCount: 1,

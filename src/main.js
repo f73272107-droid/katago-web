@@ -15,6 +15,7 @@ const whiteCapturesElement = document.querySelector("#white-captures");
 const actionsElement = document.querySelector("#actions");
 const messageElement = document.querySelector("#message");
 const scoreElement = document.querySelector("#score-result");
+const refereeLogElement = document.querySelector("#referee-log");
 
 let match = createMatch();
 let selectedDead = new Set();
@@ -97,6 +98,11 @@ function render() {
     "replay-required": "需要加赛或重赛",
   })[match.phase] ?? match.phase;
   scoreElement.hidden = true;
+  refereeLogElement.textContent = [
+    `警告：黑 ${match.refereeWarnings[BLACK] ?? 0} 次 · 白 ${match.refereeWarnings[WHITE] ?? 0} 次`,
+    ...(match.refereeEvents ?? []).map((item) =>
+      `#${item.eventNumber} 手数 ${item.atMoveNumber} · ${colorName(item.color)} · ${item.type === "warning" ? item.reason : item.type} · 警告累计 ${item.warningCountAfter}`),
+  ].join("\\n");
   if (match.phase === "repetition-adjudication") {
     const shape = match.repetition.classification;
     const label = koShapeLabels[shape?.kind] ?? "未分类长循环";
@@ -110,7 +116,9 @@ function render() {
   } else if (match.phase === "scoring") {
     messageElement.textContent = "请在棋盘上点击死棋棋块进行选择，再分别提交黑方和白方的死子提议。双方提议一致后结束对局。";
   } else if (match.phase === "finished") {
-    messageElement.textContent = match.result?.type === "draw"
+    if (match.result?.type === "forfeit") {
+      messageElement.textContent = `${colorName(match.result.loser)}累计两次警告，按2002年规则译本第24.2条判负。`;
+    } else messageElement.textContent = match.result?.type === "draw"
       ? "长循环裁决：和棋。"
       : match.result?.type === "no-result"
         ? "赛事裁决：本局无胜负。"
@@ -175,7 +183,7 @@ actionsElement.addEventListener("click", (event) => {
     else if (action === "score") {
       const result = getMatchScore(match);
       scoreElement.hidden = false;
-      scoreElement.textContent = `黑：${result.black} 目；白：${result.white} 目（贴目 ${result.komi}）。${result.winner === BLACK ? "黑胜" : result.winner === WHITE ? "白胜" : "和棋"}。`;
+      scoreElement.textContent = `黑：${result.black} 目；白：${result.white} 目（贴目 ${result.komi}）；警告扣分：黑 ${result.warningPenalties[BLACK]}、白 ${result.warningPenalties[WHITE]}。 ${result.winner === BLACK ? "黑胜" : result.winner === WHITE ? "白胜" : "和棋"}。`;
     } else if (action === "new") {
       match = createMatch();
       selectedDead = new Set();

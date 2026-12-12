@@ -39,7 +39,6 @@ export class KataGoGtp {
     output.on("line", (line) => this.#onLine(line));
     this.child.on("error", (error) => this.#fail(error));
     this.child.on("exit", (code) => this.#fail(new Error(`KataGo exited (${code ?? "unknown"}).`)));
-    await this.command("protocol_version");
   }
 
   #onLine(line) {

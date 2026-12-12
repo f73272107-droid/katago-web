@@ -28,7 +28,7 @@ class FakeElement {
 }
 
 test("browser module mounts a 19x19 board and handles a real board click through the match API", async () => {
-  const ids = ["board", "column-labels", "row-labels", "phase", "turn", "move-number", "black-captures", "white-captures", "actions", "message", "score-result", "referee-log", "new-game"];
+  const ids = ["board", "column-labels", "row-labels", "phase", "turn", "move-number", "black-captures", "white-captures", "actions", "message", "score-result", "referee-log", "undo", "new-game"];
   const elements = new Map(ids.map((id) => [id, new FakeElement(id === "board" ? "div" : "section")]));
   globalThis.document = {
     querySelector(selector) { return elements.get(selector.slice(1)); },
@@ -48,6 +48,13 @@ test("browser module mounts a 19x19 board and handles a real board click through
     assert.equal(elements.get("move-number").textContent, "1");
     assert.equal(elements.get("turn").textContent, "白棋行棋");
     assert.equal(board.children[0].children.length, 1);
+    assert.equal(elements.get("undo").disabled, false);
+
+    elements.get("undo").click();
+    assert.equal(elements.get("move-number").textContent, "0");
+    assert.equal(elements.get("turn").textContent, "黑棋行棋");
+    assert.equal(board.children[0].children.length, 0);
+    assert.equal(elements.get("undo").disabled, true);
   } finally {
     delete globalThis.document;
   }

@@ -157,7 +157,7 @@ export function passTurn(game) {
 }
 
 export function isGameOver(game) {
-  return game.phase === "finished";
+  return game.phase !== "playing";
 }
 
 function normalizeDeadStonePoints(board, points) {

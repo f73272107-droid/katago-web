@@ -67,7 +67,7 @@ function renderActions() {
     addAction("白方确认死子", "white-proposal", "secondary");
     addAction("黑方认为有死子：黑先续弈", "resume-black", "secondary", true);
     addAction("白方认为有死子：白先续弈", "resume-white", "secondary", true);
-  } else if (match.phase === "finished") {
+  } else if (match.phase === "finished" && match.result?.type !== "no-result") {
     addAction("计算中国规则数子结果", "score", "primary", true);
   } else if (match.phase === "replay-required") {
     addAction("开始新一局", "new", "primary", true);
@@ -94,13 +94,15 @@ function render() {
   } else if (match.phase === "scoring") {
     messageElement.textContent = "请在棋盘上点击死棋棋块进行选择，再分别提交黑方和白方的死子提议。双方提议一致后结束对局。";
   } else if (match.phase === "finished") {
-    messageElement.textContent = match.result?.type === "draw" ? "长循环裁决：和棋。" : "双方已确认死子，等待最终数子。";
+    messageElement.textContent = match.result?.type === "draw"
+      ? "长循环裁决：和棋。"
+      : match.result?.type === "no-result"
+        ? "赛事裁决：本局无胜负。"
+        : "双方已确认死子，等待最终数子。";
   } else if (match.phase === "replay-required") {
     messageElement.textContent = match.result?.type === "extra-game"
       ? "赛事裁决要求加赛。当前局面不进行计分。"
       : "长循环裁决要求重赛。当前局面不进行计分。";
-  } else if (match.result?.type === "no-result") {
-    messageElement.textContent = "赛事裁决：本局无胜负，不进行计分。";
   } else {
     messageElement.textContent = "中国规则裁决模式已启用。双方连续停着后进入死子确认。";
   }

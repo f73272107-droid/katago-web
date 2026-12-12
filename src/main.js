@@ -22,6 +22,13 @@ let lastMove = null;
 
 const colorName = (color) => color === BLACK ? "黑棋" : "白棋";
 const indexToPoint = (index) => ({ x: index % BOARD_SIZE, y: Math.floor(index / BOARD_SIZE) });
+const koShapeLabels = {
+  "triple-ko-candidate": "三劫候选",
+  "quadruple-ko-candidate": "四劫候选",
+  "eternal-life-candidate": "长生候选",
+  "two-stone-ko-candidate": "双子劫候选",
+  "unclassified-long-cycle": "未分类长循环",
+};
 
 function addAction(label, action, className = "secondary", wide = false) {
   const button = document.createElement("button");
@@ -91,7 +98,15 @@ function render() {
   })[match.phase] ?? match.phase;
   scoreElement.hidden = true;
   if (match.phase === "repetition-adjudication") {
-    messageElement.textContent = `检测到长循环（循环长度 ${match.repetition.cycleLength}）。对局已暂停，请按本场赛事补充规定裁决。`;
+    const shape = match.repetition.classification;
+    const label = koShapeLabels[shape?.kind] ?? "未分类长循环";
+    const points = shape?.koPoints?.length
+      ? `；识别到疑似劫点 ${shape.koPoints.map((index) => {
+          const { x, y } = indexToPoint(index);
+          return `${String.fromCharCode(65 + x + (x >= 8 ? 1 : 0))}${19-y}`;
+        }).join("、")}`
+      : "";
+    messageElement.textContent = `检测到长循环（${match.repetition.cycleLength} 手）；棋形分析：${label}${points}。这只是候选识别，不是自动裁决；请按本场赛事补充规定核实后裁决。`;
   } else if (match.phase === "scoring") {
     messageElement.textContent = "请在棋盘上点击死棋棋块进行选择，再分别提交黑方和白方的死子提议。双方提议一致后结束对局。";
   } else if (match.phase === "finished") {

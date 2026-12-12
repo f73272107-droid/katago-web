@@ -7,7 +7,7 @@ import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { BLACK, WHITE, EMPTY, createGame, playMove } from "../src/game.js";
 import {
-  createMatch, playMatchMove, passMatchTurn, ruleOnMatchRepetition,
+  createMatch, playMatchMove, attemptMatchMove, passMatchTurn, ruleOnMatchRepetition,
   submitDeadStoneProposal, resumeDisputedMatch, getMatchScore,
 } from "../src/session.js";
 import { parseSgfCollection, replaySgfMainLine } from "../src/sgf.js";
@@ -154,4 +154,59 @@ test("official match API rejects repetition outcomes excluded by tournament sett
   assert.throws(() => ruleOnMatchRepetition(match, "draw"), /not enabled/);
   match = ruleOnMatchRepetition(match, "no-result");
   assert.equal(match.result.type, "no-result");
+});
+
+
+test("referee-aware match entrance penalizes an immediate ko recapture with warning and lost turn", () => {
+  const board = Array(361).fill(EMPTY);
+  const at = (x, y) => y * 19 + x;
+  board[at(1, 1)] = WHITE;
+  board[at(0, 2)] = WHITE;
+  board[at(2, 2)] = WHITE;
+  board[at(1, 3)] = WHITE;
+  board[at(0, 1)] = BLACK;
+  board[at(2, 1)] = BLACK;
+  board[at(1, 0)] = BLACK;
+  let match = createMatch({ board });
+  const capture = attemptMatchMove(match, 1, 2);
+  assert.equal(capture.accepted, true);
+  match = capture.game;
+  const boardAfterCapture = match.board.slice();
+  const illegalRecapture = attemptMatchMove(match, 1, 1);
+  assert.equal(illegalRecapture.accepted, false);
+  assert.equal(illegalRecapture.event.type, "immediate-ko-recapture");
+  assert.equal(illegalRecapture.event.warningIssued, true);
+  assert.equal(illegalRecapture.event.turnForfeited, true);
+  assert.deepEqual(illegalRecapture.game.board, boardAfterCapture);
+  assert.equal(illegalRecapture.game.toPlay, BLACK);
+  assert.equal(illegalRecapture.game.refereeWarnings[WHITE], 1);
+  assert.equal(illegalRecapture.game.refereeEvents.length, 1);
+});
+
+test("referee-aware match entrance treats suicide as a forbidden intersection and forfeits the turn", () => {
+  const board = Array(361).fill(EMPTY);
+  const at = (x, y) => y * 19 + x;
+  board[at(0, 1)] = BLACK;
+  board[at(2, 1)] = BLACK;
+  board[at(1, 0)] = BLACK;
+  board[at(1, 2)] = BLACK;
+  const match = createMatch({ board, toPlay: WHITE });
+  const attempt = attemptMatchMove(match, 1, 1);
+  assert.equal(attempt.accepted, false);
+  assert.equal(attempt.event.type, "forbidden-intersection");
+  assert.equal(attempt.event.warningIssued, false);
+  assert.equal(attempt.event.turnForfeited, true);
+  assert.equal(attempt.game.toPlay, BLACK);
+  assert.equal(attempt.game.refereeWarnings[WHITE], 0);
+  assert.deepEqual(attempt.game.board, board);
+});
+
+test("referee-aware match entrance does not penalize occupied or out-of-board clicks", () => {
+  const board = Array(361).fill(EMPTY);
+  board[0] = BLACK;
+  const match = createMatch({ board, toPlay: WHITE });
+  assert.throws(() => attemptMatchMove(match, 0, 0), /occupied/);
+  assert.throws(() => attemptMatchMove(match, -1, 0), /out-of-bounds/);
+  assert.equal(match.refereeEvents.length, 0);
+  assert.equal(match.toPlay, WHITE);
 });

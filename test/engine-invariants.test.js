@@ -37,6 +37,7 @@ test("one move can capture two distinct adjacent groups simultaneously", () => {
   board[at(0, 2)] = BLACK;
   board[at(2, 0)] = BLACK;
   board[at(2, 2)] = BLACK;
+  board[at(3, 1)] = BLACK; // remove the right group’s outside liberty
   board[at(0, 1)] = WHITE;
   board[at(2, 1)] = WHITE;
 

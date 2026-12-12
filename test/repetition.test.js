@@ -123,3 +123,61 @@ test("Chinese area scoring leaves shared neutral points unassigned", () => {
   assert.equal(score.white, 171);
   assert.equal(score.blackMinusWhite, -7.5);
 });
+
+
+function makeKoFixture() {
+  const board = Array(361).fill(EMPTY);
+  const put = (x, y, color) => { board[at(x, y)] = color; };
+  put(1, 1, WHITE);
+  put(0, 2, WHITE);
+  put(2, 2, WHITE);
+  put(1, 3, WHITE);
+  put(0, 1, BLACK);
+  put(2, 1, BLACK);
+  put(1, 0, BLACK);
+  return board;
+}
+
+test("Chinese repetition policy distinguishes simple ko from a long cycle", async () => {
+  const { adjudicateRepetition } = await import("../src/game.js");
+  const board = makeKoFixture();
+  const seed = createGame({ board, repetitionMode: "chinese-adjudication" });
+  const captured = playMove(createGame({ board }), 1, 2).board;
+  const key = captured.join("");
+
+  // Two-ply return is ordinary ko and remains illegal.
+  const simpleKo = createGame({ board, repetitionMode: "chinese-adjudication" });
+  simpleKo.positionHistory = [key, board.join("")];
+  assert.equal(isLegalMove(simpleKo, 1, 2), false);
+
+  // A four-ply cycle is a long repetition; it is played to the repetition
+  // point, then stopped for a referee ruling rather than silently scored.
+  const chosei = createGame({ board, repetitionMode: "chinese-adjudication" });
+  chosei.positionHistory = [key, "intervening-A", "intervening-B", board.join("")];
+  const repeated = playMove(chosei, 1, 2);
+  assert.equal(repeated.phase, "repetition-adjudication");
+  assert.equal(repeated.repetition.kind, "chosei");
+  assert.equal(repeated.repetition.cycleLength, 4);
+  assert.throws(() => playMove(repeated, 1, 1), /Illegal move/);
+
+  const drawn = adjudicateRepetition(repeated, "draw");
+  assert.equal(drawn.phase, "finished");
+  assert.deepEqual(drawn.result, { type: "draw", reason: "chosei" });
+  assert.throws(() => scoreArea(drawn), /cannot be area-scored/);
+
+  const replay = adjudicateRepetition(repeated, "replay");
+  assert.equal(replay.phase, "replay-required");
+  assert.deepEqual(replay.result, { type: "replay", reason: "chosei" });
+  assert.throws(() => adjudicateRepetition(replay, "draw"), /no pending repetition/);
+});
+
+test("Chinese repetition policy classifies a six-ply repeated position as triple-ko", () => {
+  const board = makeKoFixture();
+  const captured = playMove(createGame({ board }), 1, 2).board;
+  const game = createGame({ board, repetitionMode: "chinese-adjudication" });
+  game.positionHistory = [captured.join(""), "p1", "p2", "p3", "p4", board.join("")];
+  const repeated = playMove(game, 1, 2);
+  assert.equal(repeated.phase, "repetition-adjudication");
+  assert.equal(repeated.repetition.kind, "triple-ko");
+  assert.equal(repeated.repetition.cycleLength, 6);
+});

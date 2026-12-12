@@ -68,6 +68,8 @@ export function createGame({ komi = KOMI, toPlay = BLACK, board: setup, repetiti
     history: new Set([positionKey(board, toPlay)]),
     repetitionMode,
     positionHistory: [boardKey(board)],
+    // One record per non-pass move; this stays index-aligned with positionHistory.
+    moveHistory: [],
     repetition: null,
     result: null,
     deadStoneProposals: { [BLACK]: null, [WHITE]: null },
@@ -107,20 +109,24 @@ function simulateMove(game, x, y, color) {
   board[point] = color;
   const opponent = opponentOf(color);
   let captured = 0;
+  const capturedPoints = [];
 
   // Each adjacent opposing group is visited once. Removing a captured group
-  // immediately also prevents counting it again through another neighbor.
+  // immediately also prevents counting it again through another neighbor. Keep
+  // the exact captured intersections so later cycle analysis can inspect ko exchanges.
+
   for (const next of neighbors(point)) {
     if (board[next] !== opponent) continue;
     const group = getGroup(board, next);
     if (group.liberties.size === 0) {
       captured += group.stones.length;
+      capturedPoints.push(...group.stones);
       for (const stone of group.stones) board[stone] = EMPTY;
     }
   }
 
   if (getGroup(board, point).liberties.size === 0) return null;
-  return { board, captured };
+  return { board, captured, capturedPoints };
 }
 
 export function isLegalMove(game, x, y, color = game.toPlay) {
@@ -147,7 +153,7 @@ export function playMove(game, x, y) {
 
   const color = game.toPlay;
   const opponent = opponentOf(color);
-  const { board, captured } = simulateMove(game, x, y, color);
+  const { board, captured, capturedPoints } = simulateMove(game, x, y, color);
   const captures = { ...game.captures, [color]: game.captures[color] + captured };
   const history = cloneSet(game.history);
   history.add(positionKey(board, opponent));
@@ -155,11 +161,20 @@ export function playMove(game, x, y) {
   const previous = game.repetitionMode === "chinese-adjudication"
     ? previousBoardIndex(game, boardKey(board)) : -1;
   const cycleLength = previous < 0 ? null : game.positionHistory.length - previous;
+  const moveRecord = {
+    moveNumber: game.moveNumber + 1,
+    color,
+    point: pointIndex(x, y),
+    capturedPoints,
+  };
+  const moveHistory = [...(game.moveHistory ?? []), moveRecord];
+  const cycleMoves = previous < 0 ? [] : moveHistory.slice(previous);
+  const classification = cycleLength !== null && cycleLength > 2
+    ? classifyRepetitionCycle(cycleMoves, cycleLength)
+    : null;
   const repetition = cycleLength !== null && cycleLength > 2
     ? { cycleLength, firstPositionIndex: previous, repeatedAtMove: game.moveNumber + 1,
-        // Cycle length alone cannot distinguish triple-ko, chosei, and other
-        // shapes. Leave the shape unclassified for the referee/UI to identify.
-        kind: "long-cycle" }
+        kind: "long-cycle", classification }
     : null;
 
   return {
@@ -171,9 +186,66 @@ export function playMove(game, x, y) {
     moveNumber: game.moveNumber + 1,
     history,
     positionHistory: nextPositionHistory,
+    moveHistory,
     repetition,
     phase: repetition ? "repetition-adjudication" : "playing",
   };
+}
+
+/**
+ * Conservatively classify the local ko exchanges inside one repeated-board
+ * cycle. This is a structural hint for the referee, not an automatic ruling:
+ * complex shapes can resemble one another and require diagram-level review.
+ */
+export function classifyRepetitionCycle(cycleMoves, cycleLength = cycleMoves.length) {
+  if (!Array.isArray(cycleMoves) || cycleLength !== cycleMoves.length ||
+      cycleMoves.some((move) => !move || !Number.isInteger(move.point) ||
+        ![BLACK, WHITE].includes(move.color) || !Array.isArray(move.capturedPoints))) {
+    return { kind: "unclassified-long-cycle", confidence: "unclassified", koPoints: [], koPairs: 0 };
+  }
+
+  const pairs = [];
+  for (let i = 0; i < cycleMoves.length; i += 1) {
+    const first = cycleMoves[i];
+    if (first.capturedPoints.length !== 1) continue;
+    const koPoint = first.capturedPoints[0];
+    for (let j = i + 1; j < cycleMoves.length; j += 1) {
+      const recapture = cycleMoves[j];
+      if (recapture.color === first.color || recapture.point !== koPoint) continue;
+      if (recapture.capturedPoints.includes(first.point)) {
+        pairs.push({ koPoint, firstMove: i, recaptureMove: j });
+        break;
+      }
+    }
+  }
+
+  const koPoints = [...new Set(pairs.map((pair) => pair.koPoint))].sort((a, b) => a - b);
+  const multiStoneRecapture = cycleMoves.some((first, i) => {
+    if (first.capturedPoints.length !== 2) return false;
+    return cycleMoves.slice(i + 1).some((next) =>
+      next.color !== first.color &&
+      first.capturedPoints.includes(next.point) &&
+      next.capturedPoints.length === 2 &&
+      next.capturedPoints.includes(first.point));
+  });
+
+  let kind = "unclassified-long-cycle";
+  let confidence = "unclassified";
+  if (multiStoneRecapture) {
+    kind = "two-stone-ko-candidate";
+    confidence = "candidate";
+  } else if (cycleLength === 6 && koPoints.length === 3 && pairs.length >= 3) {
+    kind = "triple-ko-candidate";
+    confidence = "candidate";
+  } else if (cycleLength === 8 && koPoints.length === 4 && pairs.length >= 4) {
+    kind = "quadruple-ko-candidate";
+    confidence = "candidate";
+  } else if (cycleLength === 4 && koPoints.length === 2 && pairs.length >= 2) {
+    kind = "eternal-life-candidate";
+    confidence = "candidate";
+  }
+
+  return { kind, confidence, koPoints, koPairs: pairs.length };
 }
 
 /** Referee ruling for a Chinese-rules long-cycle repetition. */

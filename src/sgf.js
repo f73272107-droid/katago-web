@@ -24,6 +24,7 @@ export function parseSgfCollection(source) {
     let value = "";
     while (i < source.length) {
       const ch = source[i++];
+      if (ch === "]") return value;
       if (ch === "\\") {
         if (i >= source.length) break;
         const escaped = source[i++];

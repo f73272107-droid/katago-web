@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import {
   BLACK, WHITE, EMPTY, createGame, isLegalMove, playMove, passTurn,
   proposeDeadStones, resumePlayAfterDispute, scoreArea, pointToIndex, adjudicateRepetition,
+  classifyRepetitionCycle,
 } from "../src/game.js";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -246,4 +247,72 @@ test("long-cycle adjudication supports Chinese tournament no-result and extra-ga
   assert.equal(extraGame.phase, "replay-required");
   assert.deepEqual(extraGame.result, { type: "extra-game", reason: "long-cycle" });
   assert.throws(() => scoreArea(extraGame), /cannot be area-scored/);
+});
+
+function koMove(color, point, capturedPoints = []) {
+  return { color, point, capturedPoints };
+}
+
+function koCycle(pairCount) {
+  const moves = [];
+  for (let i = 0; i < pairCount; i += 1) {
+    const firstPoint = 40 + i * 2;
+    const koPoint = firstPoint + 1;
+    moves.push(koMove(BLACK, firstPoint, [koPoint]));
+    moves.push(koMove(WHITE, koPoint, [firstPoint]));
+  }
+  return moves;
+}
+
+test("cycle classifier identifies triple-ko and quadruple-ko structural candidates", () => {
+  const triple = classifyRepetitionCycle(koCycle(3), 6);
+  assert.equal(triple.kind, "triple-ko-candidate");
+  assert.equal(triple.confidence, "candidate");
+  assert.equal(triple.koPoints.length, 3);
+  assert.equal(triple.koPairs, 3);
+
+  const quadruple = classifyRepetitionCycle(koCycle(4), 8);
+  assert.equal(quadruple.kind, "quadruple-ko-candidate");
+  assert.equal(quadruple.koPoints.length, 4);
+  assert.equal(quadruple.koPairs, 4);
+});
+
+test("cycle classifier identifies eternal-life and two-stone-ko candidates", () => {
+  const eternalLife = classifyRepetitionCycle(koCycle(2), 4);
+  assert.equal(eternalLife.kind, "eternal-life-candidate");
+  assert.equal(eternalLife.confidence, "candidate");
+
+  const twoStone = [
+    koMove(BLACK, 100, [101, 102]),
+    koMove(WHITE, 150, []),
+    koMove(BLACK, 160, []),
+    koMove(WHITE, 101, [100, 151]),
+  ];
+  assert.equal(classifyRepetitionCycle(twoStone, 4).kind, "two-stone-ko-candidate");
+});
+
+test("cycle classifier leaves ambiguous repetitions unclassified and validates history shape", () => {
+  const ambiguous = [
+    koMove(BLACK, 10, []),
+    koMove(WHITE, 11, []),
+    koMove(BLACK, 12, []),
+    koMove(WHITE, 13, []),
+  ];
+  assert.deepEqual(classifyRepetitionCycle(ambiguous, 4), {
+    kind: "unclassified-long-cycle",
+    confidence: "unclassified",
+    koPoints: [],
+    koPairs: 0,
+  });
+  assert.equal(classifyRepetitionCycle(ambiguous, 6).kind, "unclassified-long-cycle");
+});
+
+test("played move history preserves exact capture intersections for referee review", () => {
+  const board = makeKoFixture();
+  const game = createGame({ board, repetitionMode: "chinese-adjudication" });
+  const after = playMove(game, 1, 2);
+  assert.equal(after.moveHistory.length, 1);
+  assert.equal(after.moveHistory[0].color, BLACK);
+  assert.equal(after.moveHistory[0].point, at(1, 2));
+  assert.deepEqual(after.moveHistory[0].capturedPoints, [at(1, 1)]);
 });

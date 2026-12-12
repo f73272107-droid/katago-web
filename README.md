@@ -1,18 +1,22 @@
 # KataGo Web
 
-A 19x19 web-based Go project. The first milestone is an independent, testable
-rules engine; KataGo integration comes later.
+A 19x19 web-based Go project. The current milestone is an independent,
+testable rules engine. KataGo integration and the web UI are later milestones.
 
-## Current first milestone
+## Implemented
 
-- 19x19 board representation
-- Black/White turns and move validation
-- Connected groups and liberty calculation
-- Capture and suicide prevention
-- Situational superko repetition check
-- Passes and two-pass game end
-- Basic Chinese-style area scoring with 7.5 komi
-- Node.js automated tests and GitHub Actions CI
+- 19x19 board and coordinate validation
+- Connected groups and distinct liberty calculation
+- Capturing complete groups, including edge captures
+- Suicide prevention, while allowing capture-suicide exceptions
+- Situational superko (board position plus player to move)
+- Passes that are not blocked by the superko table
+- Two consecutive passes enter a scoring/dispute phase
+- Dead-group proposals; both players must agree before final scoring
+- Disagreement can resume play
+- Chinese-style area count: living stones plus surrounded empty points
+- Default komi: 7.5
+- Node.js test suite and GitHub Actions workflow
 
 ## Run tests
 
@@ -22,16 +26,18 @@ Requires Node.js 20 or later.
 npm test
 ```
 
-GitHub Actions runs the same test suite on pushes to `main` and pull requests.
+GitHub Actions runs tests on pushes to `main` and pull requests.
 
-## Rules-engine scope and known limitations
+## Rules and limitations
 
-This is the initial rules-engine milestone, not yet a complete tournament
-implementation. Area scoring counts stones and single-color surrounded empty
-regions. It does not yet provide a negotiated dead-stone confirmation phase,
-full end-of-game adjudication, SGF import/export, a web board, or KataGo
-integration. These will be developed and tested as separate milestones.
+This is an evolving rules engine, not yet certified for tournament use.
+The dead-stone workflow currently models agreement by matching whole-group
+proposals; it does not adjudicate life-and-death status automatically.
+The area scorer removes agreed dead groups and counts single-color surrounded
+empty regions; neutral regions are not awarded. More rule fixtures and
+edge-case tests are still needed.
 
-The repetition check uses situational superko (board position plus player to
-move). Rule details and edge cases will be expanded through dedicated tests
-before connecting an AI engine.
+Still planned: exhaustive ko/superko fixtures, dispute/resumption edge cases,
+full Chinese rules conformance, SGF, web board, KataGo analysis and per-move
+review. Do not treat the current implementation as a substitute for an
+official rules adjudicator.

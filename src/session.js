@@ -29,6 +29,7 @@ export function createMatch({
     repetitionOutcomes: [...repetitionOutcomes],
     refereeEvents: [],
     refereeWarnings: { [BLACK]: 0, [WHITE]: 0 },
+    refereePenaltyPolicy: "chinese-2002",
   };
 }
 
@@ -50,6 +51,47 @@ export function playMatchMove(game, x, y) {
  * ineffective and loses the turn, without an automatic warning.
  * Other malformed attempts are rejected without changing the match.
  */
+function recordRefereeEvent(game, event) {
+  const warnings = { ...game.refereeWarnings };
+  if (event.warningIssued) warnings[event.color] = (warnings[event.color] ?? 0) + 1;
+  const events = [...(game.refereeEvents ?? []), {
+    ...event,
+    eventNumber: (game.refereeEvents?.length ?? 0) + 1,
+    warningCountAfter: warnings[event.color] ?? 0,
+  }];
+  const next = { ...game, refereeEvents: events, refereeWarnings: warnings };
+  if (event.warningIssued && warnings[event.color] >= 2) {
+    next.phase = "finished";
+    next.result = {
+      type: "forfeit",
+      reason: "two-warnings",
+      loser: event.color,
+      winner: event.color === BLACK ? WHITE : BLACK,
+    };
+  }
+  return next;
+}
+
+/** Record a referee-issued warning (for example, a take-back or false capture). */
+export function issueMatchWarning(game, color, reason, details = {}) {
+  assertMatch(game);
+  if (game.phase !== "playing" && game.phase !== "scoring") {
+    throw new Error("A warning can only be recorded during an active match.");
+  }
+  if (color !== BLACK && color !== WHITE) throw new TypeError("Invalid warning recipient.");
+  if (typeof reason !== "string" || !reason.trim()) throw new TypeError("A warning reason is required.");
+  const event = {
+    type: "warning",
+    reason,
+    color,
+    atMoveNumber: game.moveNumber,
+    warningIssued: true,
+    turnForfeited: false,
+    details: { ...details },
+  };
+  return recordRefereeEvent(game, event);
+}
+
 export function attemptMatchMove(game, x, y) {
   assertMatch(game);
   const color = game.toPlay;
@@ -70,21 +112,13 @@ export function attemptMatchMove(game, x, y) {
     warningIssued,
     turnForfeited: true,
   };
-  return {
-    accepted: false,
-    event,
-    game: {
-      ...game,
-      toPlay: color === BLACK ? WHITE : BLACK,
-      moveNumber: game.moveNumber + 1,
-      consecutivePasses: 0,
-      refereeEvents: [...(game.refereeEvents ?? []), event],
-      refereeWarnings: {
-        ...game.refereeWarnings,
-        [color]: (game.refereeWarnings?.[color] ?? 0) + (warningIssued ? 1 : 0),
-      },
-    },
-  };
+  const penalized = recordRefereeEvent({
+    ...game,
+    toPlay: color === BLACK ? WHITE : BLACK,
+    moveNumber: game.moveNumber + 1,
+    consecutivePasses: 0,
+  }, event);
+  return { accepted: false, event, game: penalized };
 }
 
 export function passMatchTurn(game) {
@@ -115,7 +149,27 @@ export function resumeDisputedMatch(game, options) {
 
 export function getMatchScore(game) {
   assertMatch(game);
-  return scoreArea(game);
+  if (game.result?.type === "forfeit") {
+    throw new Error("A forfeited match cannot be area-scored.");
+  }
+  const raw = scoreArea(game);
+  const blackWarnings = game.refereeWarnings?.[BLACK] ?? 0;
+  const whiteWarnings = game.refereeWarnings?.[WHITE] ?? 0;
+  const blackPenalty = blackWarnings === 1 ? 1 : 0;
+  const whitePenalty = whiteWarnings === 1 ? 1 : 0;
+  const black = raw.black - blackPenalty;
+  const white = raw.white - whitePenalty;
+  const blackMinusWhite = black - white - raw.komi;
+  return {
+    ...raw,
+    blackBeforeWarningPenalty: raw.black,
+    whiteBeforeWarningPenalty: raw.white,
+    warningPenalties: { [BLACK]: blackPenalty, [WHITE]: whitePenalty },
+    black,
+    white,
+    blackMinusWhite,
+    winner: blackMinusWhite > 0 ? BLACK : blackMinusWhite < 0 ? WHITE : null,
+  };
 }
 
 export { BLACK, WHITE };

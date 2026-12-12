@@ -71,3 +71,45 @@ test("pass and warning operations preserve the official match state transitions"
   assert.equal(warned.refereeEvents.length, 1);
   assert.equal(warned.refereeEvents[0].reason, "test warning");
 });
+
+
+function compositeKoBoard(sites) {
+  const board = Array(19 * 19).fill(0);
+  for (const { x, y, capturer } of sites) {
+    const local = singleKoBoard(x, y);
+    for (let point = 0; point < local.length; point += 1) {
+      if (local[point] === 0) continue;
+      const color = capturer === BLACK
+        ? local[point]
+        : local[point] === BLACK ? WHITE : BLACK;
+      assert.equal(board[point], 0, "ko-site fixtures must not overlap");
+      board[point] = color;
+    }
+  }
+  return board;
+}
+
+for (const count of [2, 3]) {
+  test(`full 19x19 composite board contains ${count} independently verified ko sites`, () => {
+    const sites = Array.from({ length: count }, (_, index) => ({
+      x: 3 + index * 6,
+      y: 7,
+      capturer: index % 2 === 0 ? BLACK : WHITE,
+    }));
+    const board = compositeKoBoard(sites);
+    let match = createMatch({ board, toPlay: BLACK });
+    for (let index = 0; index < sites.length; index += 1) {
+      const { x, y, capturer } = sites[index];
+      assert.equal(match.toPlay, capturer);
+      const target = at(x, y + 1);
+      const capturePoint = at(x, y);
+      assert.deepEqual([...getGroup(match.board, target).liberties], [capturePoint]);
+      match = playMatchMove(match, x, y);
+      assert.equal(match.board[target], 0);
+      assert.equal(match.board[capturePoint], capturer);
+      assert.equal(match.phase, "playing");
+    }
+    assert.equal(match.moveNumber, count);
+    assert.equal(match.phase, "playing");
+  });
+}

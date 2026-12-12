@@ -14,11 +14,11 @@ const SIMPLE_TEXT_PROPERTIES = new Set([
 function normalizePropertyValue(id, value) {
   if (TEXT_PROPERTIES.has(id)) {
     return value
-      .replace(/\\r\\n|\\n\\r|\\r|\\n/g, "\\n")
-      .replace(/[\\t\\v\\f ]/g, " ");
+      .replace(/\r\n|\n\r|\r|\n/g, "\n")
+      .replace(/[\t\v\f ]/g, " ");
   }
   if (SIMPLE_TEXT_PROPERTIES.has(id)) {
-    return value.replace(/[\\t\\v\\f \\r\\n]/g, " ");
+    return value.replace(/[\t\v\f \r\n]/g, " ");
   }
   return value;
 }

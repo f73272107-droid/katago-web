@@ -18,7 +18,9 @@ function normalizePropertyValue(id, value) {
       .replace(/[\t\v\f ]/g, " ");
   }
   if (SIMPLE_TEXT_PROPERTIES.has(id)) {
-    return value.replace(/[\t\v\f \r\n]/g, " ");
+    return value
+      .replace(/\r\n|\n\r|\r|\n/g, " ")
+      .replace(/[\t\v\f ]/g, " ");
   }
   return value;
 }

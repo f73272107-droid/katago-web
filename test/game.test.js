@@ -267,6 +267,23 @@ test("Chinese area scoring leaves a shared neutral region unassigned", () => {
   assert.equal(score.blackMinusWhite, -7.5);
 });
 
+test("superko blocks a ko recapture after intervening moves", () => {
+  const board = Array(361).fill(0);
+  board[idx(1, 1)] = WHITE;
+  board[idx(0, 1)] = BLACK;
+  board[idx(1, 0)] = BLACK;
+  board[idx(2, 1)] = BLACK;
+  board[idx(0, 2)] = WHITE;
+  board[idx(2, 2)] = WHITE;
+  board[idx(1, 3)] = WHITE;
+  let game = createGame({ board, toPlay: BLACK });
+  game = playMove(game, 1, 2); // Black takes the ko stone.
+  game = playMove(game, 10, 10); // White plays elsewhere.
+  game = playMove(game, 12, 12); // Black answers elsewhere.
+  assert.equal(game.toPlay, WHITE);
+  assert.equal(isLegalMove(game, 1, 1), false);
+});
+
 test("pointToIndex validates coordinates", () => {
   assert.equal(pointToIndex(18, 18), 360);
   assert.throws(() => pointToIndex(19, 0), RangeError);

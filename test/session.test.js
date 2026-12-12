@@ -7,7 +7,7 @@ import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { BLACK, WHITE, EMPTY, createGame, playMove } from "../src/game.js";
 import {
-  createMatch, playMatchMove, attemptMatchMove, passMatchTurn, ruleOnMatchRepetition,
+  createMatch, playMatchMove, attemptMatchMove, issueMatchWarning, passMatchTurn, ruleOnMatchRepetition,
   submitDeadStoneProposal, resumeDisputedMatch, getMatchScore,
 } from "../src/session.js";
 import { parseSgfCollection, replaySgfMainLine } from "../src/sgf.js";
@@ -209,4 +209,33 @@ test("referee-aware match entrance does not penalize occupied or out-of-board cl
   assert.throws(() => attemptMatchMove(match, -1, 0), /out-of-bounds/);
   assert.equal(match.refereeEvents.length, 0);
   assert.equal(match.toPlay, WHITE);
+});
+
+
+test("one warning deducts one point from the offender's final area score", () => {
+  let match = createMatch({ komi: 0 });
+  match = issueMatchWarning(match, BLACK, "test-warning");
+  match = passMatchTurn(match);
+  match = passMatchTurn(match);
+  match = submitDeadStoneProposal(match, BLACK, []);
+  match = submitDeadStoneProposal(match, WHITE, []);
+  const score = getMatchScore(match);
+  assert.equal(score.blackBeforeWarningPenalty, 0);
+  assert.equal(score.black, -1);
+  assert.equal(score.white, 0);
+  assert.equal(score.warningPenalties[BLACK], 1);
+  assert.equal(score.winner, WHITE);
+});
+
+test("a second warning ends the game by forfeit and preserves both referee events", () => {
+  let match = createMatch();
+  match = issueMatchWarning(match, WHITE, "first-warning");
+  match = issueMatchWarning(match, WHITE, "second-warning");
+  assert.equal(match.phase, "finished");
+  assert.deepEqual(match.result, {
+    type: "forfeit", reason: "two-warnings", loser: WHITE, winner: BLACK,
+  });
+  assert.equal(match.refereeWarnings[WHITE], 2);
+  assert.equal(match.refereeEvents.length, 2);
+  assert.throws(() => getMatchScore(match), /cannot be area-scored/);
 });

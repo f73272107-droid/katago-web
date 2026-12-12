@@ -39,3 +39,12 @@ test("1993 eternal-life report stores seven local cycle snapshots and verifies s
   assert.equal(cycle.localRegion.snapshots.length, 7);
   assert.equal(cycle.fullBoardRepeatVerified, true);
 });
+
+test("committed historical snapshot JSON matches the deterministic report generator", async () => {
+  const [sgf1975, sgf1993, saved] = await Promise.all([
+    readFixture("kato-masao-cho-chikun-triple-ko-1975.sgf"),
+    readFixture("rin-kaiho-komatsu-hideki-eternal-ko-1993.sgf"),
+    readFile(new URL("./fixtures/historical-local-pattern-report.json", import.meta.url), "utf8"),
+  ]);
+  assert.deepEqual(JSON.parse(saved), buildHistoricalLocalPatternReport(sgf1975, sgf1993));
+});

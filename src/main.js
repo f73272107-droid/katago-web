@@ -43,7 +43,8 @@ function addAction(label, action, className = "secondary", wide = false) {
   button.type = "button";
   button.textContent = label;
   button.dataset.action = action;
-  button.className = wide ? className + " wide" : className;\n  button.disabled = aiBusy || (match.phase === "playing" && isAiTurn());
+  button.className = wide ? className + " wide" : className;
+  button.disabled = aiBusy || (match.phase === "playing" && isAiTurn());
   actionsElement.append(button);
 }
 

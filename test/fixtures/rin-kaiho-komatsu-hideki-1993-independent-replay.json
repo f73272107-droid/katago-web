@@ -2765,39 +2765,40 @@
     ],
     "repeatedPositions": [
       {
-        "start": 323,
+        "start": 322,
         "end": 328,
-        "period": 5
+        "period": 6
+      },
+      {
+        "start": 323,
+        "end": 329,
+        "period": 6
       },
       {
         "start": 324,
-        "end": 329,
-        "period": 5
+        "end": 330,
+        "period": 6
       },
       {
         "start": 325,
-        "end": 330,
-        "period": 5
+        "end": 331,
+        "period": 6
       },
       {
         "start": 326,
-        "end": 331,
-        "period": 5
+        "end": 332,
+        "period": 6
       },
       {
         "start": 327,
-        "end": 332,
-        "period": 5
-      },
-      {
-        "start": 328,
         "end": 333,
-        "period": 5
+        "period": 6
       }
     ],
     "uniqueBoardSnapshots": 328,
     "legalMoveCount": 333,
-    "illegalMoveCount": 0
+    "replayedMoveCount": 333,
+    "placementChecks": "All moves checked for occupied intersections and suicide in this independent replay; the repeated-board moves are retained for referee-cycle analysis rather than rejected by a superko legality filter."
   },
   "episodeAnnotations": [
     {
@@ -2814,1637 +2815,1637 @@
   "negativeSamples": [
     {
       "move": 1,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 2,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 3,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 4,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 5,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 6,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 7,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 8,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 9,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 10,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 11,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 12,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 13,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 14,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 15,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 16,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 17,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 18,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 19,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 20,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 21,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 22,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 23,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 24,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 25,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 26,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 27,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 28,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 29,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 30,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 31,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 32,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 33,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 34,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 35,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 36,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 37,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 38,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 39,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 40,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 41,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 42,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 43,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 44,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 45,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 46,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 47,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 48,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 49,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 50,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 51,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 52,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 53,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 54,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 55,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 56,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 57,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 58,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 59,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 60,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 61,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 62,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 63,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 64,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 65,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 66,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 67,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 68,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 69,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 70,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 71,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 72,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 73,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 74,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 75,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 76,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 77,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 78,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 79,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 80,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 81,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 82,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 83,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 84,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 85,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 86,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 87,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 88,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 89,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 90,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 91,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 92,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 93,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 94,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 95,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 96,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 97,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 98,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 99,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 100,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 101,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 102,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 103,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 104,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 105,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 106,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 107,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 108,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 109,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 110,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 111,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 112,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 113,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 114,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 115,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 116,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 117,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 118,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 119,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 120,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 121,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 122,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 123,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 124,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 125,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 126,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 127,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 128,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 129,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 130,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 131,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 132,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 133,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 134,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 135,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 136,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 137,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 138,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 139,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 140,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 141,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 142,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 143,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 144,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 145,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 146,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 147,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 148,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 149,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 150,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 151,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 152,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 153,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 154,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 155,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 156,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 157,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 158,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 159,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 160,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 161,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 162,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 163,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 164,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 165,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 166,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 167,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 168,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 169,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 170,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 171,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 172,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 173,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 174,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 175,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 176,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 177,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 178,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 179,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 180,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 181,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 182,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 183,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 184,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 185,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 186,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 187,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 188,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 189,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 190,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 191,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 192,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 193,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 194,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 195,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 196,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 197,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 198,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 199,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 200,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 201,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 202,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 203,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 204,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 205,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 206,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 207,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 208,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 209,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 210,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 211,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 212,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 213,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 214,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 215,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 216,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 217,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 218,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 219,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 220,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 221,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 222,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 223,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 224,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 225,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 226,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 227,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 228,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 229,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 230,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 231,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 232,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 233,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 234,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 235,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 236,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 237,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 238,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 239,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 240,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 241,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 242,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 243,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 244,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 245,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 246,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 247,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 248,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 249,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 250,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 251,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 252,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 253,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 254,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 255,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 256,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 257,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 258,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 259,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 260,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 261,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 262,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 263,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 264,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 265,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 266,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 267,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 268,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 269,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 270,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 271,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 272,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 273,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 274,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 275,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 276,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 277,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 278,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 279,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 280,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 281,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 282,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 283,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 284,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 285,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 286,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 287,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 288,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 289,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 290,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 291,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 292,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 293,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 294,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 295,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 296,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 297,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 298,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 299,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 300,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 301,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 302,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 303,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 304,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 305,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 306,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 307,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 308,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 309,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 310,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 311,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 312,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 313,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 314,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 315,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 316,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 317,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 318,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 319,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 320,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 321,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 322,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 323,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 324,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 325,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 326,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     },
     {
       "move": 327,
-      "label": "no-whole-board-repeat-in-independent-replay",
+      "label": "no-whole-board-repeat-produced-at-this-ply",
       "scope": "board-position-only"
     }
   ],

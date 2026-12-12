@@ -48,3 +48,47 @@ test("1993 Rin–Komatsu eternal-life SGF replays 333 moves and its six-move boa
     ["aq"], [], ["ds", "es"], ["ar"], [], ["cs", "bs"],
   ]);
 });
+
+
+test("SGF parser follows the first variation and unescapes property values", () => {
+  const sgf = "(;GM[1]SZ[5]C[escaped \\] bracket \\\\ slash];B[aa](;W[bb])(;W[cc]))";
+  const replay = replaySgf(sgf);
+  assert.equal(replay.moveCount, 2);
+  assert.deepEqual(replay.moves.map((move) => move.coord), ["aa", "bb"]);
+  assert.equal(replay.selectedVariation, "first");
+  assert.deepEqual(replay.errors, []);
+});
+
+test("SGF setup stones, rectangular ranges, PL and pass nodes are replayed", () => {
+  const replay = replaySgf("(;SZ[5]AB[aa:bb]AW[cc]PL[W];W[];B[dd])");
+  assert.equal(replay.moveCount, 2);
+  assert.equal(replay.moves[0].pass, true);
+  assert.equal(replay.snapshots[0][0], "B");
+  assert.equal(replay.snapshots[0][1], "B");
+  assert.equal(replay.snapshots[0][5], "B");
+  assert.equal(replay.snapshots[0][6], "B");
+  assert.equal(replay.snapshots[0][12], "W");
+  assert.equal(replay.snapshots[2][18], "B");
+  assert.deepEqual(replay.errors, []);
+});
+
+test("illegal suicide is reported and the board is rolled back", () => {
+  const replay = replaySgf("(;SZ[3]AB[ba][ab][bc][cb];B[bb])");
+  assert.deepEqual(replay.errors.map((error) => error.type), ["suicide"]);
+  assert.equal(replay.moves[0].legal, false);
+  assert.equal(replay.snapshots[0], replay.snapshots[1]);
+});
+
+test("stopOnError halts before replaying later SGF moves", () => {
+  const replay = replaySgf("(;SZ[5];B[aa];W[aa];B[bb])", { stopOnError: true });
+  assert.equal(replay.stoppedOnError, true);
+  assert.equal(replay.moveCount, 2);
+  assert.deepEqual(replay.errors.map((error) => error.type), ["occupied-point"]);
+});
+
+test("invalid coordinates and out-of-turn moves are explicitly reported", () => {
+  const replay = replaySgf("(;SZ[5];W[aa];B[zz])");
+  assert.deepEqual(replay.errors.map((error) => error.type), ["turn-order", "out-of-bounds"]);
+  assert.equal(replay.moves[0].legal, false);
+  assert.equal(replay.moves[1].legal, false);
+});

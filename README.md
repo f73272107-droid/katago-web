@@ -61,3 +61,15 @@ and other long cycles, referee penalties for invalid moves and improper ko
 recaptures, additional independently checked professional fixtures, fuller
 life-and-death reference positions, KataGo analysis and per-move review. Do not treat the
 current implementation as a substitute for an official rules adjudicator.
+
+
+## Referee penalties and special-cycle references
+
+The referee-aware match entry point applies the 2002 rules translation's
+Article 18.3 penalty for an immediate ko recapture (ineffective move, lost
+turn, warning) and Article 19 penalty for a forbidden intersection (invalid
+move, lost turn). See
+[the official special-cycle diagram catalogue](docs/special-cycle-diagram-catalogue.md)
+for the cited diagram inventory and the still-open professional-record
+annotation work. Cumulative warning consequences under Article 24 are not
+yet implemented.

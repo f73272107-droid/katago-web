@@ -1,10 +1,11 @@
-import { BLACK, WHITE, KOMI, createGame, playMove, passTurn, adjudicateRepetition } from "./game.js";
+import {
+  BLACK, WHITE, KOMI, createGame, playMove, passTurn, adjudicateRepetition,
+  proposeDeadStones, resumePlayAfterDispute, scoreArea,
+} from "./game.js";
 
 /**
- * Official live-match entry point.
- *
- * SGF imports and low-level rules tests may explicitly select another policy,
- * but new user-facing matches use the Chinese-rules adjudication flow.
+ * Official live-match entry point. Browser UI and other clients should use
+ * this module rather than calling the low-level game functions directly.
  */
 export function createMatch({ komi = KOMI, toPlay = BLACK, board } = {}) {
   return createGame({
@@ -34,6 +35,21 @@ export function passMatchTurn(game) {
 export function ruleOnMatchRepetition(game, ruling) {
   assertMatch(game);
   return adjudicateRepetition(game, ruling);
+}
+
+export function submitDeadStoneProposal(game, color, points) {
+  assertMatch(game);
+  return proposeDeadStones(game, color, points);
+}
+
+export function resumeDisputedMatch(game, options) {
+  assertMatch(game);
+  return resumePlayAfterDispute(game, options);
+}
+
+export function getMatchScore(game) {
+  assertMatch(game);
+  return scoreArea(game);
 }
 
 export { BLACK, WHITE };

@@ -5,7 +5,7 @@ import { createHash } from "node:crypto";
 
 const read = (path) => readFile(new URL(path, import.meta.url));
 const sha256 = (data) => createHash("sha256").update(data).digest("hex");
-const moveSequence = (data) => [...data.toString("utf8").matchAll(/;([BW])\\[([a-s]{2})?\\]/g)]
+const moveSequence = (data) => [...data.toString("utf8").matchAll(/;([BW])\[([a-s]{2})?\]/g)]
   .map((m) => [m[1], m[2] || ""]);
 
 test("preserved 1975 SGF from CWI archive mirror retains exact extracted bytes and 156-move sequence", async () => {

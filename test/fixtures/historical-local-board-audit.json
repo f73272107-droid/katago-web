@@ -251,7 +251,7 @@
     "note": "These are mechanically reconstructed local windows from the project SGF, not a referee-authenticated classification of all three ko cycles."
   },
   "eternalLife1993": {
-    "purpose": "Six local windows and full-board snapshots after moves 323-328. Repeated counterpart snapshots after moves 329-333 are compared against these.",
+    "purpose": "Six distinct local and full-board states after moves 322-327, with exact full-board counterparts after moves 328-333.",
     "cycleCoordinates": [
       {
         "sgf": "ar",
@@ -280,16 +280,35 @@
     ],
     "snapshots": [
       {
-        "move": 323,
-        "color": "B",
-        "playedSgf": "ar",
-        "playedGo": "A2",
-        "capturedSgf": [
+        "stateAfterMove": 322,
+        "nextMove": 323,
+        "nextMoveColor": "B",
+        "nextMoveSgf": "ar",
+        "nextMoveGo": "A2",
+        "nextMoveCapturedSgf": [
           "aq"
         ],
-        "capturedGo": [
+        "nextMoveCapturedGo": [
           "A3"
         ],
+        "localWindow": {
+          "origin": "A3",
+          "rows": [
+            "WBWBB",
+            ".WWBB",
+            "W..W."
+          ]
+        },
+        "fullBoardSnapshot": "BBW...W.WWW.WW.WBB.BWW..W.WBWBWWBW.WB.BBWW.BWWBBBBBBWWWB.BWW.WWBWWB.B.WWWB..BBBW..BWB.BBWWBBB..BBWWWWWBBB.BWB.B...BWW.BWWWWWBWWBWB...BBBBBBBBBWBBBBBB...WWWBBWWWBBB..BWWB.....WWWBBB.BWWWWWB..WWW..WWWWWWB.WWBB..WBWBBBWW.WWBWW.WB..WBBWWWWBBWBBWBWWBB.BBWWBWWWBBBWWBWWWBB.BBBB.WBBBBWBBBBWWBB.BWWWWWB.BWWBBW.WWWBWBBWBWWBBBBBWWW...WWBBBBWBBBWBWWBW..W..W.B.B.BBWWWW...."
+      },
+      {
+        "stateAfterMove": 323,
+        "nextMove": 324,
+        "nextMoveColor": "W",
+        "nextMoveSgf": "es",
+        "nextMoveGo": "E1",
+        "nextMoveCapturedSgf": [],
+        "nextMoveCapturedGo": [],
         "localWindow": {
           "origin": "A3",
           "rows": [
@@ -301,12 +320,19 @@
         "fullBoardSnapshot": "BBW...W.WWW.WW.WBB.BWW..W.WBWBWWBW.WB.BBWW.BWWBBBBBBWWWB.BWW.WWBWWB.B.WWWB..BBBW..BWB.BBWWBBB..BBWWWWWBBB.BWB.B...BWW.BWWWWWBWWBWB...BBBBBBBBBWBBBBBB...WWWBBWWWBBB..BWWB.....WWWBBB.BWWWWWB..WWW..WWWWWWB.WWBB..WBWBBBWW.WWBWW.WB..WBBWWWWBBWBBWBWWBB.BBWWBWWWBBBWWBWWWBB.BBBB.WBBBBWBBBBWWBB.BWWWWWB.BWWBBW.WW.BWBBWBWWBBBBBWWW..BWWBBBBWBBBWBWWBW..W..W.B.B.BBWWWW...."
       },
       {
-        "move": 324,
-        "color": "W",
-        "playedSgf": "es",
-        "playedGo": "E1",
-        "capturedSgf": [],
-        "capturedGo": [],
+        "stateAfterMove": 324,
+        "nextMove": 325,
+        "nextMoveColor": "B",
+        "nextMoveSgf": "cs",
+        "nextMoveGo": "C1",
+        "nextMoveCapturedSgf": [
+          "ds",
+          "es"
+        ],
+        "nextMoveCapturedGo": [
+          "D1",
+          "E1"
+        ],
         "localWindow": {
           "origin": "A3",
           "rows": [
@@ -318,17 +344,16 @@
         "fullBoardSnapshot": "BBW...W.WWW.WW.WBB.BWW..W.WBWBWWBW.WB.BBWW.BWWBBBBBBWWWB.BWW.WWBWWB.B.WWWB..BBBW..BWB.BBWWBBB..BBWWWWWBBB.BWB.B...BWW.BWWWWWBWWBWB...BBBBBBBBBWBBBBBB...WWWBBWWWBBB..BWWB.....WWWBBB.BWWWWWB..WWW..WWWWWWB.WWBB..WBWBBBWW.WWBWW.WB..WBBWWWWBBWBBWBWWBB.BBWWBWWWBBBWWBWWWBB.BBBB.WBBBBWBBBBWWBB.BWWWWWB.BWWBBW.WW.BWBBWBWWBBBBBWWW..BWWBBBBWBBBWBWWBW..W..WWB.B.BBWWWW...."
       },
       {
-        "move": 325,
-        "color": "B",
-        "playedSgf": "cs",
-        "playedGo": "C1",
-        "capturedSgf": [
-          "ds",
-          "es"
+        "stateAfterMove": 325,
+        "nextMove": 326,
+        "nextMoveColor": "W",
+        "nextMoveSgf": "aq",
+        "nextMoveGo": "A3",
+        "nextMoveCapturedSgf": [
+          "ar"
         ],
-        "capturedGo": [
-          "D1",
-          "E1"
+        "nextMoveCapturedGo": [
+          "A2"
         ],
         "localWindow": {
           "origin": "A3",
@@ -341,16 +366,13 @@
         "fullBoardSnapshot": "BBW...W.WWW.WW.WBB.BWW..W.WBWBWWBW.WB.BBWW.BWWBBBBBBWWWB.BWW.WWBWWB.B.WWWB..BBBW..BWB.BBWWBBB..BBWWWWWBBB.BWB.B...BWW.BWWWWWBWWBWB...BBBBBBBBBWBBBBBB...WWWBBWWWBBB..BWWB.....WWWBBB.BWWWWWB..WWW..WWWWWWB.WWBB..WBWBBBWW.WWBWW.WB..WBBWWWWBBWBBWBWWBB.BBWWBWWWBBBWWBWWWBB.BBBB.WBBBBWBBBBWWBB.BWWWWWB.BWWBBW.WW.BWBBWBWWBBBBBWWW..BWWBBBBWBBBWBWWBW..W.B..B.B.BBWWWW...."
       },
       {
-        "move": 326,
-        "color": "W",
-        "playedSgf": "aq",
-        "playedGo": "A3",
-        "capturedSgf": [
-          "ar"
-        ],
-        "capturedGo": [
-          "A2"
-        ],
+        "stateAfterMove": 326,
+        "nextMove": 327,
+        "nextMoveColor": "B",
+        "nextMoveSgf": "bs",
+        "nextMoveGo": "B1",
+        "nextMoveCapturedSgf": [],
+        "nextMoveCapturedGo": [],
         "localWindow": {
           "origin": "A3",
           "rows": [
@@ -362,12 +384,19 @@
         "fullBoardSnapshot": "BBW...W.WWW.WW.WBB.BWW..W.WBWBWWBW.WB.BBWW.BWWBBBBBBWWWB.BWW.WWBWWB.B.WWWB..BBBW..BWB.BBWWBBB..BBWWWWWBBB.BWB.B...BWW.BWWWWWBWWBWB...BBBBBBBBBWBBBBBB...WWWBBWWWBBB..BWWB.....WWWBBB.BWWWWWB..WWW..WWWWWWB.WWBB..WBWBBBWW.WWBWW.WB..WBBWWWWBBWBBWBWWBB.BBWWBWWWBBBWWBWWWBB.BBBB.WBBBBWBBBBWWBB.BWWWWWB.BWWBBW.WWWBWBBWBWWBBBBBWWW...WWBBBBWBBBWBWWBW..W.B..B.B.BBWWWW...."
       },
       {
-        "move": 327,
-        "color": "B",
-        "playedSgf": "bs",
-        "playedGo": "B1",
-        "capturedSgf": [],
-        "capturedGo": [],
+        "stateAfterMove": 327,
+        "nextMove": 328,
+        "nextMoveColor": "W",
+        "nextMoveSgf": "ds",
+        "nextMoveGo": "D1",
+        "nextMoveCapturedSgf": [
+          "cs",
+          "bs"
+        ],
+        "nextMoveCapturedGo": [
+          "C1",
+          "B1"
+        ],
         "localWindow": {
           "origin": "A3",
           "rows": [
@@ -377,29 +406,6 @@
           ]
         },
         "fullBoardSnapshot": "BBW...W.WWW.WW.WBB.BWW..W.WBWBWWBW.WB.BBWW.BWWBBBBBBWWWB.BWW.WWBWWB.B.WWWB..BBBW..BWB.BBWWBBB..BBWWWWWBBB.BWB.B...BWW.BWWWWWBWWBWB...BBBBBBBBBWBBBBBB...WWWBBWWWBBB..BWWB.....WWWBBB.BWWWWWB..WWW..WWWWWWB.WWBB..WBWBBBWW.WWBWW.WB..WBBWWWWBBWBBWBWWBB.BBWWBWWWBBBWWBWWWBB.BBBB.WBBBBWBBBBWWBB.BWWWWWB.BWWBBW.WWWBWBBWBWWBBBBBWWW...WWBBBBWBBBWBWWBW..WBB..B.B.BBWWWW...."
-      },
-      {
-        "move": 328,
-        "color": "W",
-        "playedSgf": "ds",
-        "playedGo": "D1",
-        "capturedSgf": [
-          "cs",
-          "bs"
-        ],
-        "capturedGo": [
-          "C1",
-          "B1"
-        ],
-        "localWindow": {
-          "origin": "A3",
-          "rows": [
-            "WBWBB",
-            ".WWBB",
-            "W..W."
-          ]
-        },
-        "fullBoardSnapshot": "BBW...W.WWW.WW.WBB.BWW..W.WBWBWWBW.WB.BBWW.BWWBBBBBBWWWB.BWW.WWBWWB.B.WWWB..BBBW..BWB.BBWWBBB..BBWWWWWBBB.BWB.B...BWW.BWWWWWBWWBWB...BBBBBBBBBWBBBBBB...WWWBBWWWBBB..BWWB.....WWWBBB.BWWWWWB..WWW..WWWWWWB.WWBB..WBWBBBWW.WWBWW.WB..WBBWWWWBBWBBWBWWBB.BBWWBWWWBBBWWBWWWBB.BBBB.WBBBBWBBBBWWBB.BWWWWWB.BWWBBW.WWWBWBBWBWWBBBBBWWW...WWBBBBWBBBWBWWBW..W..W.B.B.BBWWWW...."
       }
     ],
     "fullBoardRepeatPairs": [

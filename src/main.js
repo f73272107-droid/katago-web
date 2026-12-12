@@ -143,7 +143,7 @@ actionsElement.addEventListener("click", (event) => {
     else if (action === "score") {
       const result = getMatchScore(match);
       scoreElement.hidden = false;
-      scoreElement.textContent = `黑：${result.black} 目；白：${result.white} 目（贴目 ${result.komi}）。${result.winner === BLACK ? "黑胜" : "白胜"}。`;
+      scoreElement.textContent = `黑：${result.black} 目；白：${result.white} 目（贴目 ${result.komi}）。${result.winner === BLACK ? "黑胜" : result.winner === WHITE ? "白胜" : "和棋"}。`;
     } else if (action === "new") {
       match = createMatch();
       selectedDead = new Set();

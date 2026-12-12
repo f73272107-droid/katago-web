@@ -1,6 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { BLACK, WHITE, EMPTY } from "../src/game.js";
+import { BLACK, WHITE, EMPTY, createGame, playMove, isLegalMove } from "../src/game.js";
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { dirname, resolve } from "node:path";
 import { parseSgfCollection, replaySgfMainLine } from "../src/sgf.js";
 
 test("parses and replays a 19x19 SGF main line with captures and passes", () => {
@@ -61,4 +64,38 @@ test("SGF replay preserves engine turn and board invariants", () => {
   assert.equal(game.toPlay, WHITE);
   assert.equal(game.board.length, 361);
   assert.ok(game.board.every((stone) => [EMPTY, BLACK, WHITE].includes(stone)));
+});
+
+
+test("replays the authentic 1975 Kato–Cho professional triple-ko SGF move by move", () => {
+  const fixture = resolve(dirname(fileURLToPath(import.meta.url)),
+    "fixtures/kato-masao-cho-chikun-triple-ko-1975.sgf");
+  const source = readFileSync(fixture, "utf8");
+  const [tree] = parseSgfCollection(source);
+  assert.equal(tree.sequence[0].PB[0], "Kato Masao");
+  assert.equal(tree.sequence[0].PW[0], "Cho Chikun");
+  assert.equal(tree.sequence[0].DT[0], "1975-07-10");
+  assert.equal(tree.sequence[0].GC[0], "Triple ko");
+  assert.equal(tree.sequence[0].RE[0], "Void");
+  assert.equal(tree.sequence[0].KM[0], "5.5"); // Preserve historical SGF komi.
+
+  const result = replaySgfMainLine(tree);
+  assert.equal(result.moves.length, 156);
+  assert.equal(result.game.moveNumber, 156);
+  assert.equal(result.game.board.length, 361);
+  assert.equal(result.game.history.size, 157);
+  assert.deepEqual(result.moves.at(-1), { color: WHITE, pass: false, x: 8, y: 0 });
+});
+
+test("situational superko rejects a move that restores the exact prior board and player", () => {
+  const board = Array(361).fill(EMPTY);
+  const at = (x, y) => y * 19 + x;
+  board[at(9, 9)] = BLACK;
+  for (const [x, y] of [[8, 9], [9, 8], [9, 10]]) board[at(x, y)] = WHITE;
+  for (const [x, y] of [[11, 9], [10, 8], [10, 10]]) board[at(x, y)] = BLACK;
+
+  const initial = createGame({ board, toPlay: WHITE });
+  const capture = playMove(initial, 10, 9);
+  assert.equal(capture.captures[WHITE], 1);
+  assert.equal(isLegalMove(capture, 9, 9), false);
 });

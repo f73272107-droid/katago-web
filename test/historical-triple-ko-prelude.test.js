@@ -12,7 +12,7 @@ const patch = (snap,c) => {
 };
 test("1975 prelude moves 142-143 retain replay-derived multi-stone capture snapshots",async()=>{
  const report=JSON.parse(await readFixture("historical-local-board-audit.json"));
- const sgf=await readFixture("fixtures/kato-masao-cho-chikun-triple-ko-1975.sgf");
+ const sgf=await readFixture("kato-masao-cho-chikun-triple-ko-1975.sgf");
  const replay=replaySgf(sgf),items=report.tripleKo1975.preludeCaptures.moves;
  assert.deepEqual(items.map(x=>[x.move,x.playedSgf,x.capturedSgf]),[[142,"sc",["sd","se"]],[143,"sd",["sc"]]]);
  for(const item of items) for(const local of item.localSnapshots){

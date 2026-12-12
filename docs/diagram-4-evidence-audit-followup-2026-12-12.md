@@ -17,9 +17,9 @@ Conclusion: fourth-category terminology now has independent documentary corrobor
 
 The two CWI source pages link these original records:
 - Triple-ko candidate: https://homepages.cwi.nl/~aeb/go/rules/triple_ko_1.sgf
-- Quadruple-ko candidate: https://homepages.cwi.nl/~aeb/go/rules/quadruple_ko_0.sgf
+- Quadruple-ko candidate: https://homepages.cwi.nl/~aeb/go/rules/quadruple_ko_1.sgf
 
-Both direct SGF retrieval attempts failed in the available web retrieval channel. No SGF bytes were obtained, so no move list was checked against the original record and no new independent replay was run. The published six-move triple-ko reconstruction remains explicitly “probable”; the quadruple-ko candidate still has only the documented four ko points E12, O18, R8, S6 pending sequence extraction.
+The links were followed again during the 2026-12-12 follow-up. The pages confirm the link targets, but the SGF resources remain inaccessible through the available retrieval channel. No SGF bytes were obtained, so no move list was checked against either original file and no new independent replay was run. The published six-move triple-ko reconstruction remains explicitly “probable”; the quadruple-ko candidate still has only the documented four ko points E12, O18, R8, S6 pending sequence extraction. The quadruple-ko filename is **_1.sgf**, not _0.sgf.
 
 ## 2002 Diagram 4 visual audit
 

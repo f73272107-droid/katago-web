@@ -250,7 +250,7 @@ test("Chinese area scoring awards a fully surrounded single-point region", () =>
   assert.equal(score.winner, BLACK);
 });
 
-test("Chinese area scoring leaves a shared neutral region unassigned", () => {
+test("Chinese area scoring shares dame points equally between both sides", () => {
   const board = Array(361).fill(EMPTY);
   for (let y = 0; y < 19; y += 1) {
     for (let x = 0; x < 9; x += 1) board[idx(x, y)] = BLACK;
@@ -262,8 +262,8 @@ test("Chinese area scoring leaves a shared neutral region unassigned", () => {
   game = proposeDeadStones(game, BLACK, []);
   game = proposeDeadStones(game, WHITE, []);
   const score = scoreArea(game);
-  assert.equal(score.black, 171);
-  assert.equal(score.white, 171);
+  assert.equal(score.black, 180.5);
+  assert.equal(score.white, 180.5);
   assert.equal(score.blackMinusWhite, -7.5);
 });
 

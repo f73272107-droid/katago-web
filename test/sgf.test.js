@@ -4,7 +4,7 @@ import { BLACK, WHITE, EMPTY, createGame, playMove, isLegalMove } from "../src/g
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, resolve } from "node:path";
-import { parseSgfCollection, replaySgfMainLine } from "../src/sgf.js";
+import { parseSgfCollection, parseSgfBytes, replaySgfMainLine } from "../src/sgf.js";
 
 test("parses and replays a 19x19 SGF main line with captures and passes", () => {
   const sgf = "(;FF[4]GM[1]SZ[19]KM[7.5]PB[Black]PW[White];B[aa];W[bb];B[];W[tt])";
@@ -15,6 +15,55 @@ test("parses and replays a 19x19 SGF main line with captures and passes", () => 
   assert.equal(result.moves[3].pass, true);
   assert.equal(result.game.consecutivePasses, 2);
   assert.equal(result.game.komi, 7.5);
+});
+
+test("decodes FF[4] SGF UTF-8 text using the root CA property", () => {
+  const bytes = new TextEncoder().encode("(;FF[4]CA[UTF-8]SZ[19]PB[赵治勋]C[棋谱注释])");
+  const [tree] = parseSgfBytes(bytes);
+  assert.equal(tree.sequence[0].PB[0], "赵治勋");
+  assert.equal(tree.sequence[0].C[0], "棋谱注释");
+});
+
+test("uses ISO-8859-1 as the default SGF charset when CA is absent", () => {
+  const prefix = new TextEncoder().encode("(;FF[4]SZ[19]PB[Caf");
+  const suffix = new TextEncoder().encode("])");
+  const bytes = new Uint8Array(prefix.length + 1 + suffix.length);
+  bytes.set(prefix);
+  bytes[prefix.length] = 0xe9;
+  bytes.set(suffix, prefix.length + 1);
+  const [tree] = parseSgfBytes(bytes);
+  assert.equal(tree.sequence[0].PB[0], "Café");
+});
+
+test("rejects unsupported or malformed declared SGF character encodings", () => {
+  assert.throws(
+    () => parseSgfBytes(new TextEncoder().encode("(;FF[4]CA[not-a-real-charset]SZ[19])")),
+    /Unsupported or invalid SGF character encoding/,
+  );
+  const prefix = new TextEncoder().encode("(;FF[4]CA[UTF-8]SZ[19]C[");
+  const suffix = new TextEncoder().encode("])");
+  const bytes = new Uint8Array(prefix.length + 1 + suffix.length);
+  bytes.set(prefix);
+  bytes[prefix.length] = 0xff;
+  bytes.set(suffix, prefix.length + 1);
+  assert.throws(() => parseSgfBytes(bytes), /Unsupported or invalid SGF character encoding/);
+});
+
+test("applies FF[4] Text and SimpleText whitespace and soft-linebreak semantics", () => {
+  const [tree] = parseSgfCollection(
+    "(;FF[4]SZ[19]PB[Alpha\\r\\nBeta\\\\\\nGamma]C[first\\tsecond\\r\\nthird\\\\\\nfourth])",
+  );
+  const root = tree.sequence[0];
+  assert.equal(root.PB[0], "Alpha BetaGamma");
+  assert.equal(root.C[0], "first second\\nthirdfourth");
+});
+
+test("normalizes historical mixed-case property identifiers without corrupting parser offsets", () => {
+  const [tree] = parseSgfCollection("(;GaMe[1]SiZe[19]Black[aa])");
+  const root = tree.sequence[0];
+  assert.equal(root.GM[0], "1");
+  assert.equal(root.SZ[0], "19");
+  assert.deepEqual(root.B, ["aa"]);
 });
 
 test("loads root setup stones and player-to-move", () => {

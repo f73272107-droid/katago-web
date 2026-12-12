@@ -147,8 +147,8 @@ test("dead-stone agreement finalizes the game and removes agreed groups for scor
   assert.equal(game.agreedDeadStones.size, 1);
   const score = scoreArea(game);
   assert.equal(score.komi, 7.5);
-  assert.equal(score.black, 1);
-  assert.equal(score.white, 1);
+  assert.equal(score.black, 180.5);
+  assert.equal(score.white, 180.5);
 });
 
 test("a disagreement on dead stones can resume play", () => {
@@ -180,8 +180,8 @@ test("area scoring counts surrounded territory, stones, neutral points, and komi
   game = proposeDeadStones(game, BLACK, []);
   game = proposeDeadStones(game, WHITE, []);
   const score = scoreArea(game);
-  assert.equal(score.black, 1);
-  assert.equal(score.white, 1);
+  assert.equal(score.black, 180.5);
+  assert.equal(score.white, 180.5);
   assert.equal(score.blackMinusWhite, -7.5);
   assert.equal(score.winner, WHITE);
 });

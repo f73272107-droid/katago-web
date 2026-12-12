@@ -500,5 +500,27 @@
     "replayAuditor": "scripts/historical-replay-audit.js"
   },
   "historicalLocalBoardAudit": "test/fixtures/historical-local-board-audit.json",
-  "historicalLocalBoardAuditTests": "test/historical-local-board-audit.test.js"
+  "historicalLocalBoardAuditTests": "test/historical-local-board-audit.test.js",
+  "historicalArchiveMirrorCopies": {
+    "triple-ko-1975-kato-cho": {
+      "path": "test/fixtures/source-copies/cwi-archive-mirror/triple_ko_4.sgf",
+      "commit": "f1a964c36634eb948ad27aaf11d93f8a4e728785",
+      "gitBlobSha": "552afdad0905674c302bfce9d20c5381bf4d4e9c",
+      "byteLength": 1090,
+      "sha256": "b61ee2c43c9c008ed5a90b977683ef77cc355147b8ac8beaeb6adc0433981544",
+      "moveCount": 156,
+      "byteIdenticalToProjectFixture": false,
+      "moveSequenceIdenticalToProjectFixture": true
+    },
+    "eternal-ko-1993-rin-komatsu": {
+      "path": "test/fixtures/source-copies/cwi-archive-mirror/eternal_life_2.sgf",
+      "commit": "d2c2ff3a63eefed30d42727d3abc35587fb55051",
+      "gitBlobSha": "9f990d51c9e40da448e419c24005ba3d43c6c2ec",
+      "byteLength": 2207,
+      "sha256": "5d69508ad74379d2622a16dee6099867518815f9f5eaf0a54eb9c91e053077bf",
+      "moveCount": 333,
+      "byteIdenticalToProjectFixture": false,
+      "moveSequenceIdenticalToProjectFixture": true
+    }
+  }
 }

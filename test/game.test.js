@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
-  BLACK, WHITE, BOARD_SIZE, createGame, getGroup, isLegalMove,
+  BLACK, WHITE, EMPTY, BOARD_SIZE, createGame, getGroup, isLegalMove,
   playMove, passTurn, isGameOver, scoreArea, pointToIndex,
   proposeDeadStones, resumePlayAfterDispute,
 } from "../src/game.js";
@@ -103,6 +103,14 @@ test("prevents immediate ko recapture by situational superko", () => {
   const capture = playMove(game, 1, 2);
   assert.equal(capture.board[idx(1, 1)], EMPTY);
   assert.equal(isLegalMove(capture, 1, 1), false);
+});
+
+test("rejects a previously seen board-and-player situation (superko)", () => {
+  const game = createGame();
+  const repeatedBoard = game.board.slice();
+  repeatedBoard[idx(3, 3)] = BLACK;
+  game.history.add(repeatedBoard.join("") + ":" + WHITE);
+  assert.equal(isLegalMove(game, 3, 3), false);
 });
 
 test("two passes enter scoring and prohibit further board moves", () => {

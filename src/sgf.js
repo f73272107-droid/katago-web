@@ -25,7 +25,7 @@ export function parseSgfCollection(source) {
     while (i < source.length) {
       const ch = source[i++];
       if (ch === "]") return value;
-      if (ch === "\\\\") {
+      if (ch === "\\") {
         if (i >= source.length) break;
         const escaped = source[i++];
         // FF[4]: escaped line breaks are removed; other escaped chars survive.

@@ -19,7 +19,7 @@ const sgfMoves = (sgf) => [...sgf.matchAll(/;([BW])\x5B([a-s]{2})?\x5D/g)].map((
 }));
 const xy = (coord) => ({ x: coord.charCodeAt(0) - 97, y: coord.charCodeAt(1) - 97 });
 
-test("triple-ko classifier requires three distinct reciprocal one-stone ko exchanges", () => {
+test("three reciprocal one-stone exchanges alone do not prove a triple-ko topology", () => {
   const cycle = [
     { color: BLACK, point: 100, capturedPoints: [101] },
     { color: WHITE, point: 200, capturedPoints: [201] },
@@ -29,8 +29,8 @@ test("triple-ko classifier requires three distinct reciprocal one-stone ko excha
     { color: WHITE, point: 301, capturedPoints: [300] },
   ];
   assert.deepEqual(classifyRepetitionCycle(cycle, 6), {
-    kind: "triple-ko-candidate",
-    confidence: "candidate",
+    kind: "unclassified-long-cycle",
+    confidence: "unclassified",
     koPoints: [101, 201, 301],
     koPairs: 3,
   });

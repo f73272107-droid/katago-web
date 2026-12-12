@@ -119,3 +119,20 @@ Until each formation has been transcribed into coordinates and the type-to-
 formation mapping has been independently confirmed, the project does not
 claim four official gold-standard board fixtures. Synthetic candidate tests
 remain separate from these official-diagram fixtures.
+
+
+## Machine-readable Diagram 4 transcription ledger
+
+The initial audit ledger is
+[test/fixtures/chinese-rules-diagram-4-transcription-ledger.json](../test/fixtures/chinese-rules-diagram-4-transcription-ledger.json).
+It records the four spatial regions and the coordinate convention, while
+leaving pattern labels, stone coordinates, side-to-move, move sequences and
+expected rulings explicitly null. This is intentional: the printed figure is
+a static composite board and does not provide chronological move numbers or
+a type-to-quadrant key. A complete sequence reconstructed from the final
+diagram alone would not be uniquely determined and must not be presented as
+the historical sequence.
+
+The ledger acceptance gate distinguishes a primary-source historical
+sequence from a constructed legal demonstration. Both may be useful, but
+they must never be mixed in the same gold-standard accuracy denominator.

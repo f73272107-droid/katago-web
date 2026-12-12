@@ -13,14 +13,14 @@ testable Chinese-rules match API. KataGo integration is a later milestone.
 - Official live-match API in `src/session.js`, defaulting to Chinese-rules adjudication
 - Responsive browser board in `index.html` / `src/main.js`, using only the official match API for moves, passes, repetition rulings, dead-stone proposals, resumption and scoring
 - Dependency-free local server: `npm run dev` (open `http://localhost:4173`)
-- Simple ko remains illegal; long-cycle repetition pauses a live match for an explicit draw/replay ruling
+- Simple ko remains illegal; long-cycle repetition pauses a live match for an explicit tournament ruling (default choices: no-result, draw or extra game)
 - SGF FF[4]-style collection parsing and 19x19 main-line replay
 - Optional full-board snapshot capture after every replayed move
 - Two consecutive passes enter a scoring/dispute phase
 - Dead-group proposals; both players must agree before final scoring
 - Disagreement can resume play
 - Chinese-style area count: living stones plus surrounded empty points
-- Default komi: 7.5
+- Project default komi: 7.5 (an explicit product setting, not a claim that every Chinese tournament uses this compensation)
 - Node.js test suite and GitHub Actions workflow
 
 ## Run tests
@@ -55,5 +55,8 @@ fixture. With `captureSnapshots: true`, replay returns one immutable-by-copy
 361-point board snapshot per move, alongside player, captures, phase and
 repetition metadata. CI checks all 333 snapshots against a committed per-move SHA-256 golden manifest, as well as completeness, validity and deterministic replay.
 
-Still planned: event-specific full-board repetition rulings (including no-result or extra-game policies), additional authentic triple-ko/chosei fixtures, fuller referee life-and-death workflows, KataGo analysis and per-move review. Do not treat
-the current implementation as a substitute for an official rules adjudicator.
+Still planned: exact topology classification for triple-ko/chosei and other
+long cycles, referee penalties for invalid moves and improper ko recaptures,
+additional independently checked professional fixtures, fuller life-and-death
+reference positions, KataGo analysis and per-move review. Do not treat the
+current implementation as a substitute for an official rules adjudicator.

@@ -7,11 +7,14 @@ import {
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, resolve } from "node:path";
+import { parseSgfCollection, replaySgfMainLine } from "../src/sgf.js";
 
 const at = (x, y) => pointToIndex(x, y);
 const situation = (board, nextPlayer) => board.join("") + ":" + nextPlayer;
 const fixturePath = resolve(dirname(fileURLToPath(import.meta.url)),
   "fixtures/kato-masao-cho-chikun-triple-ko-1975.sgf");
+const eternalKoFixturePath = resolve(dirname(fileURLToPath(import.meta.url)),
+  "fixtures/rin-kaiho-komatsu-hideki-eternal-ko-1993.sgf");
 
 test("professional triple-ko record replays without inventing a whole-board repetition", async () => {
   // The authentic 1975 game is a triple-ko record, but its recorded main line
@@ -180,4 +183,24 @@ test("Chinese repetition policy classifies a six-ply repeated position as triple
   assert.equal(repeated.phase, "repetition-adjudication");
   assert.equal(repeated.repetition.kind, "triple-ko");
   assert.equal(repeated.repetition.cycleLength, 6);
+});
+
+
+test("authentic 1993 Rin Kaiho–Komatsu Hideki eternal-ko SGF replays all 333 moves and records long cycles", () => {
+  const source = readFileSync(eternalKoFixturePath, "utf8");
+  const [tree] = parseSgfCollection(source);
+  assert.equal(tree.sequence[0].PB[0], "林海峰Rin Kaiho");
+  assert.equal(tree.sequence[0].PW[0], "小松英树Komatsu Hideki");
+  assert.equal(tree.sequence[0].DT[0], "1993-09-02");
+  assert.equal(tree.sequence[0].RE[0], "和棋");
+
+  const replay = replaySgfMainLine(tree, {
+    repetitionMode: "chinese-adjudication",
+    continueAfterRepetition: true,
+  });
+  assert.equal(replay.moves.length, 333);
+  assert.ok(replay.repetitions.length > 0, "the professional record must contain a repeated board");
+  assert.ok(replay.repetitions.some((cycle) => cycle.cycleLength > 2),
+    "the eternal-ko record must expose a long cycle, not only an immediate ko");
+  assert.equal(replay.game.moveNumber, 333);
 });

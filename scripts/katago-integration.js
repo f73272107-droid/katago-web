@@ -194,7 +194,7 @@ test("real HTTP API and browser board operations use the live KataGo service", {
     const finalMoveText = await page.locator("#move-number").evaluate((element) => element.textContent?.trim() ?? "");
     const finalMoveNumber = Number.parseInt(finalMoveText, 10);
     const finalAiStatus = (await page.locator("#ai-status").innerText()).trim();
-    assert.match(finalMoveText, /^\\d+$/, `browser move counter must be numeric; received "${finalMoveText}"`);
+    assert.match(finalMoveText, /^\d+$/, `browser move counter must be numeric; received "${finalMoveText}"`);
     assert.ok(Number.isFinite(finalMoveNumber) && finalMoveNumber >= 4,
       `actual web UI AI-vs-AI loop made consecutive referee-approved moves (moves=${finalMoveText}, status=${finalAiStatus})`);
   } finally {

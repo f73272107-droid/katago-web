@@ -7,7 +7,7 @@ on:
     branches: [main]
     paths:
       - ".github/workflows/katago-smoke.yml"
-      - "scripts/katago-integration-test.js"
+      - "scripts/katago-integration.js"
       - "scripts/katago-gtp.js"
       - "scripts/katago-smoke.js"
       - "src/session.js"
@@ -99,4 +99,4 @@ jobs:
           npx playwright install --with-deps chromium
 
       - name: Run full natural self-play, HTTP API and browser board integration
-        run: node --test scripts/katago-integration-test.js
+        run: node --test scripts/katago-integration.js

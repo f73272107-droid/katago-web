@@ -256,6 +256,14 @@ export function classifyRepetitionCycle(cycleMoves, cycleLength = cycleMoves.len
     // than merely seeing two unrelated ko exchanges in four moves.
     kind = "eternal-life-candidate";
     confidence = "candidate";
+  } else if (cycleLength === 6 && koPoints.length === 1 && pairs.length === 1 &&
+      multiStoneRecapture) {
+    // The 1993 Rin-Komatsu record has a six-move whole-board period, one
+    // reciprocal single-stone ko exchange, and one reciprocal two-stone
+    // exchange. Treat this as a structural eternal-life candidate only;
+    // it is not a referee ruling and must not be used as a generic proof.
+    kind = "eternal-life-candidate";
+    confidence = "candidate";
   }
 
   return { kind, confidence, koPoints, koPairs: pairs.length };

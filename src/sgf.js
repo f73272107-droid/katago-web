@@ -152,7 +152,24 @@ export function replaySgfMainLine(tree, options = {}) {
   let state = game;
   const moves = [];
   const repetitions = [];
+  const snapshots = [];
+  const captureSnapshots = options.captureSnapshots === true;
   const continueAfterRepetition = options.continueAfterRepetition === true;
+  const pushSnapshot = (move) => {
+    if (!captureSnapshots) return;
+    snapshots.push({
+      moveNumber: state.moveNumber,
+      color: move.color,
+      pass: move.pass,
+      x: move.x,
+      y: move.y,
+      board: state.board.slice(),
+      toPlay: state.toPlay,
+      captures: { ...state.captures },
+      phase: state.phase,
+      repetition: state.repetition ? { ...state.repetition } : null,
+    });
+  };
   const recordRepetition = () => {
     if (state.phase !== "repetition-adjudication") return;
     repetitions.push({ ...state.repetition });
@@ -181,10 +198,14 @@ export function replaySgfMainLine(tree, options = {}) {
     const point = coordinate(value, BOARD_SIZE);
     if (point === null) {
       state = passTurn(state);
-      moves.push({ color, pass: true });
+      const move = { color, pass: true };
+      moves.push(move);
+      pushSnapshot(move);
     } else {
       state = playMove(state, point.x, point.y);
-      moves.push({ color, pass: false, x: point.x, y: point.y });
+      const move = { color, pass: false, x: point.x, y: point.y };
+      moves.push(move);
+      pushSnapshot(move);
       recordRepetition();
     }
   }
@@ -199,14 +220,21 @@ export function replaySgfMainLine(tree, options = {}) {
       const color = hasBlack ? BLACK : WHITE;
       if (state.toPlay !== color) throw new Error("SGF variation has an out-of-turn move.");
       const point = coordinate(one(node, hasBlack ? "B" : "W"), BOARD_SIZE);
-      if (point === null) state = passTurn(state);
-      else {
+      let move;
+      if (point === null) {
+        state = passTurn(state);
+        move = { color, pass: true };
+      } else {
         state = playMove(state, point.x, point.y);
-        recordRepetition();
+        move = { color, pass: false, x: point.x, y: point.y };
       }
-      moves.push(point === null ? { color, pass: true } : { color, pass: false, x: point.x, y: point.y });
+      moves.push(move);
+      pushSnapshot(move);
+      if (point !== null) recordRepetition();
     }
     mainTree = variation;
   }
-  return { game: state, moves, repetitions };
+  return captureSnapshots
+    ? { game: state, moves, repetitions, snapshots }
+    : { game: state, moves, repetitions };
 }

@@ -192,7 +192,7 @@ export function replaySgf(sgf, options = {}) {
         else point = y * size + x;
       }
     }
-    if (point >= 0 && !moveErrors.some((e) => e.type === "out-of-bounds" || e.type === "invalid-coordinate")) {
+    if (point >= 0 && !moveErrors.some((e) => ["out-of-bounds", "invalid-coordinate", "turn-order"].includes(e.type))) {
       if (board[point] !== ".") moveErrors.push({ move: moveNumber, node: nodeIndex, type: "occupied-point", coord, occupant: board[point] });
       else {
         const before = board.slice();

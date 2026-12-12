@@ -97,7 +97,7 @@ function expandSetupValue(value, width, height) {
   const b = decode(end || start);
   const points = [];
   for (let y = Math.min(a.y, b.y); y <= Math.max(a.y, b.y); y += 1) {
-    for (let x = Math.min(a.x, b.x); x <= Math.max(a.x, b.x); x += 1) points.push(y * size + x);
+    for (let x = Math.min(a.x, b.x); x <= Math.max(a.x, b.x); x += 1) points.push(y * width + x);
   }
   return points;
 }

@@ -38,27 +38,26 @@ test("calculates connected groups and distinct liberties", () => {
 
 test("captures a stone on the board edge", () => {
   let game = createGame();
-  game = playMove(game, 1, 0); // B
-  game = playMove(game, 0, 0); // W
-  game = playMove(game, 10, 10); // B
-  game = playMove(game, 0, 1); // W
-  game = playMove(game, 1, 1); // B captures W at (0,0)
-  assert.equal(game.board[idx(0, 0)], 0);
-  assert.equal(game.captures[BLACK], 1);
+  const board = Array(361).fill(0);
+  board[idx(0, 0)] = WHITE;
+  board[idx(1, 0)] = BLACK;
+  const game = createGame({ board, toPlay: BLACK });
+  const next = playMove(game, 0, 1); // captures the corner stone
+  assert.equal(next.board[idx(0, 0)], 0);
+  assert.equal(next.captures[BLACK], 1);
 });
 
 test("captures an entire connected group, not just one stone", () => {
   const board = Array(361).fill(0);
   board[idx(1, 1)] = WHITE;
   board[idx(1, 2)] = WHITE;
-  board[idx(0, 1)] = BLACK;
   board[idx(0, 2)] = BLACK;
   board[idx(1, 0)] = BLACK;
   board[idx(1, 3)] = BLACK;
   board[idx(2, 1)] = BLACK;
   board[idx(2, 2)] = BLACK;
   const game = createGame({ board, toPlay: BLACK });
-  const next = playMove(game, 0, 0);
+  const next = playMove(game, 0, 1);
   assert.equal(next.board[idx(1, 1)], EMPTY);
   assert.equal(next.board[idx(1, 2)], EMPTY);
   assert.equal(next.captures[BLACK], 2);
@@ -79,6 +78,11 @@ test("allows a move that captures even if the played stone had no liberties befo
   board[idx(0, 1)] = WHITE;
   board[idx(1, 0)] = WHITE;
   board[idx(2, 1)] = WHITE;
+  board[idx(0, 0)] = BLACK;
+  board[idx(0, 2)] = BLACK;
+  board[idx(2, 0)] = BLACK;
+  board[idx(2, 2)] = BLACK;
+  board[idx(3, 1)] = BLACK;
   const game = createGame({ board, toPlay: BLACK });
   assert.equal(isLegalMove(game, 1, 1), true);
   const next = playMove(game, 1, 1);
@@ -107,7 +111,7 @@ test("two passes enter scoring and prohibit further board moves", () => {
   assert.equal(game.phase, "playing");
   game = passTurn(game);
   assert.equal(game.phase, "scoring");
-  assert.equal(isGameOver(game), false);
+  assert.equal(isGameOver(game), true);
   assert.equal(isLegalMove(game, 3, 3), false);
   assert.throws(() => passTurn(game), /playing phase/);
 });

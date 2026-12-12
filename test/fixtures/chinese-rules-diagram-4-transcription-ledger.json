@@ -1,0 +1,82 @@
+{
+  "schemaVersion": 1,
+  "source": {
+    "title": "2002 Chinese Rules of Weiqi",
+    "diagram": "4",
+    "pdfPageIndex": 22,
+    "url": "https://home.snafu.de/~jasiek/c2002.pdf",
+    "boardSize": 19,
+    "coordinateConvention": "A1 is the upper-left intersection; columns increase left-to-right; rows increase top-to-bottom.",
+    "sourceNature": "A single static composite board image. It contains no move numbers, arrows, or move-history record."
+  },
+  "transcriptionPolicy": {
+    "doNotInfer": [
+      "pattern type from quadrant position alone",
+      "chronological move order from a static final position",
+      "intermediate captures or ko threats not shown in the diagram"
+    ],
+    "acceptanceRequirements": [
+      "all occupied intersections transcribed with color",
+      "independent second-person coordinate review",
+      "pattern type supported by an authoritative annotation or independent expert review",
+      "complete legal move sequence supplied by a primary record or explicitly labelled as a constructed demonstration",
+      "every intermediate board snapshot reproducible by replay",
+      "expected repetition and referee outcome independently documented"
+    ]
+  },
+  "formations": [
+    {
+      "id": "diagram4-upper-left",
+      "region": "upper-left",
+      "patternType": null,
+      "stones": null,
+      "sideToMove": null,
+      "moveSequence": null,
+      "intermediateSnapshots": null,
+      "expectedCycle": null,
+      "expectedRuling": null,
+      "status": "blocked-no-move-history-or-type-to-region-key"
+    },
+    {
+      "id": "diagram4-upper-right",
+      "region": "upper-right",
+      "patternType": null,
+      "stones": null,
+      "sideToMove": null,
+      "moveSequence": null,
+      "intermediateSnapshots": null,
+      "expectedCycle": null,
+      "expectedRuling": null,
+      "status": "blocked-no-move-history-or-type-to-region-key"
+    },
+    {
+      "id": "diagram4-lower-left",
+      "region": "lower-left",
+      "patternType": null,
+      "stones": null,
+      "sideToMove": null,
+      "moveSequence": null,
+      "intermediateSnapshots": null,
+      "expectedCycle": null,
+      "expectedRuling": null,
+      "status": "blocked-no-move-history-or-type-to-region-key"
+    },
+    {
+      "id": "diagram4-lower-right",
+      "region": "lower-right",
+      "patternType": null,
+      "stones": null,
+      "sideToMove": null,
+      "moveSequence": null,
+      "intermediateSnapshots": null,
+      "expectedCycle": null,
+      "expectedRuling": null,
+      "status": "blocked-no-move-history-or-type-to-region-key"
+    }
+  ],
+  "notes": [
+    "The diagram shows four spatially separated local formations, but Article 20.3 names triple ko, quadruple ko, eternal-life ko and two-stone ko without mapping each name to a specific quadrant.",
+    "A static final position cannot uniquely determine the complete chronological move sequence. Any sequence created from it must be labelled as a constructed legal demonstration, not as the historical sequence used to produce the printed diagram.",
+    "Null fields are intentional. They must not be replaced with guessed coordinates, labels, move order, or expected outcomes."
+  ]
+}

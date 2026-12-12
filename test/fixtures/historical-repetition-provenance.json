@@ -1,0 +1,138 @@
+{
+  "schemaVersion": 1,
+  "dataset": "historical-special-repetition-provenance",
+  "verificationPolicy": "External metadata and ruling corroboration are distinct from raw-file identity and move-by-move replay. A case is not gold-accepted until source bytes, full replay, local-pattern labels, and independent ruling review are all verified.",
+  "cases": [
+    {
+      "caseId": "triple-ko-1975-kato-cho",
+      "patternClass": "triple-ko",
+      "game": {
+        "black": "Kato Masao",
+        "white": "Cho Chikun",
+        "date": "1975-07-10",
+        "event": "14th Judan tournament, winners section round 1",
+        "result": "Void",
+        "moves": 156
+      },
+      "projectFixture": "test/fixtures/kato-masao-cho-chikun-triple-ko-1975.sgf",
+      "projectGitBlobSha": "2b242462d9a564b15e30d312c1ca5277faaaac76",
+      "externalSources": [
+        {
+          "type": "specialist_go_rules_database",
+          "url": "https://homepages.cwi.nl/~aeb/go/rules/triple_ko.html",
+          "claim": "Lists Kato Masao vs Cho Chikun on 1975-07-10 among triple-ko games ending No Result; describes the local three-ko position and Void outcome."
+        },
+        {
+          "type": "specialist_game_index",
+          "url": "https://homepages.cwi.nl/~aeb/go/games/games/Cho_Chikun/tournaments/Judan.html",
+          "claim": "Lists the 1975-07-10 14th Judan winners-section game against Kato Masao as Void, 156 moves, with an SGF link."
+        },
+        {
+          "type": "national_go_association_journal",
+          "url": "https://britgo.org/bgj/06213.html",
+          "claim": "British Go Journal No. 62 (July 1984), page 13, identifies Kato Masao as Black and Cho Chikun as White, describes the game as triple ko, and links an SGF file."
+        }
+      ],
+      "sourceIntegrity": {
+        "externalRawBytesRetrieved": false,
+        "projectFixtureByteIdentityVerified": false,
+        "projectGitBlobSha": "2b242462d9a564b15e30d312c1ca5277faaaac76",
+        "sha256": null,
+        "moveReplayIndependentlyVerified": false
+      },
+      "independentRuling": {
+        "status": "externally-corroborated-not-yet-formally-reviewed",
+        "ruling": "Void / no result",
+        "source": "CWI game index and British Go Journal commentary"
+      },
+      "status": "pending-source-byte-verification-and-independent-replay"
+    },
+    {
+      "caseId": "eternal-ko-1993-rin-komatsu",
+      "patternClass": "eternal-life-ko",
+      "game": {
+        "black": "Rin Kaiho",
+        "white": "Komatsu Hideki",
+        "date": "1993-09-02",
+        "event": "49th Honinbo league",
+        "result": "No result",
+        "moves": 333
+      },
+      "projectFixture": "test/fixtures/rin-kaiho-komatsu-hideki-eternal-ko-1993.sgf",
+      "projectReview": "test/fixtures/rin-kaiho-komatsu-hideki-eternal-ko-1993.review.json",
+      "projectGitBlobSha": "ccf09c8588f76513000e388a7d5874b3778033a6",
+      "externalSources": [
+        {
+          "type": "official_national_go_association",
+          "url": "https://www.nihonkiin.or.jp/match_news/match_info/800109.html",
+          "claim": "Nihon Ki-in states that the 1993-09-02 49th Honinbo league game between Rin Kaiho and Komatsu Hideki was the first official Japanese professional game to end as no-result due to eternal life."
+        },
+        {
+          "type": "official_player_profile",
+          "url": "https://www.nihonkiin.or.jp/player/htm/ki000148.html",
+          "claim": "Nihon Ki-in's Komatsu Hideki profile independently repeats that the 1993 Honinbo league game with Rin Kaiho was the first official eternal-life no-result."
+        },
+        {
+          "type": "specialist_go_rules_database",
+          "url": "https://homepages.cwi.nl/~aeb/go/rules/eternal_life.html",
+          "claim": "Lists Rin Kaiho vs Komatsu Hideki on 1993-09-02 among eternal-life no-result games; describes the local position and six-move repetition period."
+        }
+      ],
+      "sourceIntegrity": {
+        "externalRawBytesRetrieved": false,
+        "projectFixtureByteIdentityVerified": false,
+        "projectGitBlobSha": "ccf09c8588f76513000e388a7d5874b3778033a6",
+        "sha256": null,
+        "moveReplayIndependentlyVerified": false
+      },
+      "independentRuling": {
+        "status": "official-historical-outcome-corroborated-move-level-referee-record-pending",
+        "ruling": "No result due to eternal life",
+        "source": "Nihon Ki-in official publications and CWI specialist record"
+      },
+      "localCycleReview": {
+        "engineRecordedMoveIntervals": [
+          [
+            322,
+            328
+          ],
+          [
+            323,
+            329
+          ],
+          [
+            324,
+            330
+          ],
+          [
+            325,
+            331
+          ],
+          [
+            326,
+            332
+          ],
+          [
+            327,
+            333
+          ]
+        ],
+        "independentMoveAnnotations": [],
+        "precision": null,
+        "recall": null
+      },
+      "status": "pending-source-byte-verification-and-independent-replay"
+    },
+    {
+      "caseId": "chinese-rules-2002-diagram-4",
+      "patternClass": "unmapped-special-repetition-examples",
+      "projectFixture": "test/fixtures/chinese-rules-diagram-4-transcription-ledger.json",
+      "status": "blocked-source",
+      "limitations": [
+        "Second-person blind coordinate transcription not completed.",
+        "A static diagram is not a complete game record.",
+        "Do not infer local pattern names or move sequences from quadrant position."
+      ]
+    }
+  ]
+}

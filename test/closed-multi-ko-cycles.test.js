@@ -125,10 +125,15 @@ test("a naive four-ply two-ko exchange is rejected when it recreates an earlier 
   assert.equal(rejected.game.repetition, null);
 });
 
-test("a genuine three-ko cycle closes every move and is adjudicated through the official match API", () => {
+test("three independent ko exchanges can close the board but remain unclassified as triple ko", () => {
   const { match } = runClosedCycle(3);
   assert.equal(match.repetition.classification.koPoints.length, 3);
   assert.equal(match.repetition.classification.koPairs, 3);
+  assert.equal(match.repetition.classification.kind, "unclassified-long-cycle");
+  assert.equal(match.phase, "repetition-adjudication");
+  const ruled = ruleOnMatchRepetition(match, "no-result");
+  assert.equal(ruled.phase, "finished");
+  assert.equal(ruled.result.type, "no-result");
 });
 
 test("independent ko sites without a closed sequence are not classified as a multi-ko cycle", () => {

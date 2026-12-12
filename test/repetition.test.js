@@ -226,3 +226,21 @@ test("a pass is an intervening turn and permits a simple-ko recapture", () => {
   assert.equal(game.phase, "playing");
   assert.equal(game.board.join(""), board.join(""));
 });
+
+test("long-cycle adjudication supports Chinese tournament no-result and extra-game outcomes", () => {
+  const board = makeKoFixture();
+  const captured = playMove(createGame({ board }), 1, 2).board;
+  const seed = createGame({ board, repetitionMode: "chinese-adjudication" });
+  seed.positionHistory = [captured.join(""), "p1", "p2", board.join("")];
+  const repeated = playMove(seed, 1, 2);
+
+  const noResult = adjudicateRepetition(repeated, "no-result");
+  assert.equal(noResult.phase, "finished");
+  assert.deepEqual(noResult.result, { type: "no-result", reason: "long-cycle" });
+  assert.throws(() => scoreArea(noResult), /cannot be area-scored/);
+
+  const extraGame = adjudicateRepetition(repeated, "extra-game");
+  assert.equal(extraGame.phase, "replay-required");
+  assert.deepEqual(extraGame.result, { type: "extra-game", reason: "long-cycle" });
+  assert.throws(() => scoreArea(extraGame), /cannot be area-scored/);
+});

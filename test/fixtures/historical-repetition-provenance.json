@@ -402,5 +402,10 @@
         "Do not infer local pattern names or move sequences from quadrant position."
       ]
     }
+  ],
+  "historicalLocalBoardAudit": "test/fixtures/historical-local-board-audit.json",
+  "historicalLocalBoardAuditTests": "test/historical-local-board-audit.test.js",
+  "auditNotes": [
+    "A machine-generated local-board snapshot report was added for the eight British Go Journal annotated 1975 ko-capture moves and the six 1993 eternal-life cycle nodes. Snapshots are replay-derived, not independent referee annotations."
   ]
 }

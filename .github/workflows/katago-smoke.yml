@@ -50,9 +50,11 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          CONFIG_SOURCE="$(find .katago/unpacked -type f -name gtp_example.cfg -print -quit)"
-          test -n "$CONFIG_SOURCE"
-          cp "$CONFIG_SOURCE" .katago/gtp-smoke.cfg
+          curl --fail --location --retry 3 --show-error --silent \
+            "https://raw.githubusercontent.com/lightvector/KataGo/v1.18.1/cpp/configs/gtp_example.cfg" \
+            --output .katago/gtp-smoke.cfg
+          test -s .katago/gtp-smoke.cfg
+          echo "Official GTP config downloaded."
           python3 - <<'PY'
           from pathlib import Path
           import re
@@ -77,9 +79,11 @@ jobs:
                   text += f"\n{replacement}\n"
           path.write_text(text)
           PY
-          curl --fail --location --retry 3 \
+          curl --fail --location --retry 3 --show-error --silent \
             "https://media.katagotraining.org/uploaded/networks/models/kata1/kata1-b18c384nbt-s9967423488-d4308703317.bin.gz" \
             --output .katago/smoke-model.bin.gz
+          test -s .katago/smoke-model.bin.gz
+          ls -lh .katago/smoke-model.bin.gz
           gzip --test .katago/smoke-model.bin.gz
           echo "KATAGO_CONFIG=$PWD/.katago/gtp-smoke.cfg" >> "$GITHUB_ENV"
           echo "KATAGO_MODEL=$PWD/.katago/smoke-model.bin.gz" >> "$GITHUB_ENV"

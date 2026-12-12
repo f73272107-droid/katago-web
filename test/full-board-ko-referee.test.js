@@ -4,13 +4,11 @@ import {
   createMatch, playMatchMove, attemptMatchMove, passMatchTurn,
   ruleOnMatchRepetition, issueMatchWarning, BLACK, WHITE,
 } from "../src/session.js";
+import { getGroup } from "../src/game.js";
 
 const at = (x, y) => y * 19 + x;
 
-// A complete 19x19 board: one white stone has exactly one liberty at (x,y).
-// The surrounding three black stones make the capturing black stone's
-// post-capture group have exactly one liberty, so the reverse move is a
-// genuine immediate-ko recapture rather than an arbitrary reciprocal array.
+// A complete 19x19 board with a genuine one-stone ko shape.
 function singleKoBoard(x, y) {
   const board = Array(19 * 19).fill(0);
   // White surrounds the empty capture point on three sides; Black surrounds
@@ -30,12 +28,14 @@ test("full-board single-ko fixtures pass through the official match/referee API"
     const game = createMatch({ board: singleKoBoard(x, y), toPlay: BLACK });
     assert.equal(game.repetitionMode, "chinese-adjudication");
     assert.equal(game.phase, "playing");
+    assert.deepEqual([...getGroup(game.board, at(x, y + 1)).liberties], [at(x, y)]);
 
     const afterCapture = playMatchMove(game, x, y);
     assert.equal(afterCapture.moveNumber, 1);
     assert.equal(afterCapture.toPlay, WHITE);
     assert.equal(afterCapture.board[at(x, y)], BLACK);
     assert.equal(afterCapture.board[at(x, y + 1)], 0);
+    assert.deepEqual([...getGroup(afterCapture.board, at(x, y)).liberties], [at(x, y + 1)]);
     assert.equal(afterCapture.phase, "playing");
 
     const attempt = attemptMatchMove(afterCapture, x, y + 1);
@@ -47,6 +47,7 @@ test("full-board single-ko fixtures pass through the official match/referee API"
     assert.equal(attempt.game.refereeWarnings[WHITE], 1);
     assert.equal(attempt.game.board[at(x, y)], BLACK);
     assert.equal(attempt.game.board[at(x, y + 1)], 0);
+    assert.deepEqual(attempt.game.board, afterCapture.board);
   }
 });
 

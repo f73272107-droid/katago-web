@@ -15,7 +15,7 @@ const engineMoves = (moves) => moves.map((move) => ({
 }));
 
 test("1993 six-move whole-board cycle is recognized only as an eternal-life candidate", async () => {
-  const sgf = await readFixture("fixtures/rin-kaiho-komatsu-hideki-eternal-ko-1993.sgf");
+  const sgf = await readFixture("rin-kaiho-komatsu-hideki-eternal-ko-1993.sgf");
   const replay = replaySgf(sgf);
   const cycle = engineMoves(replay.moves.slice(322, 328));
   const classification = classifyRepetitionCycle(cycle, 6);

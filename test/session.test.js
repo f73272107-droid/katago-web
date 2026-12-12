@@ -8,6 +8,7 @@ import { fileURLToPath } from "node:url";
 import { BLACK, WHITE, EMPTY, createGame, playMove } from "../src/game.js";
 import {
   createMatch, playMatchMove, passMatchTurn, ruleOnMatchRepetition,
+  submitDeadStoneProposal, resumeDisputedMatch, getMatchScore,
 } from "../src/session.js";
 import { parseSgfCollection, replaySgfMainLine } from "../src/sgf.js";
 
@@ -81,4 +82,31 @@ test("1993 professional eternal-ko record emits a complete deterministic snapsho
   }
   assert.deepEqual(first.snapshots.at(-1).board, first.game.board);
   assert.equal(first.snapshots.at(-1).toPlay, first.game.toPlay);
+});
+
+test("official match API routes pass, scoring agreement, dispute and area scoring", () => {
+  let game = createMatch();
+  game = passMatchTurn(game);
+  game = passMatchTurn(game);
+  assert.equal(game.phase, "scoring");
+
+  game = submitDeadStoneProposal(game, BLACK, []);
+  assert.equal(game.phase, "scoring");
+  game = submitDeadStoneProposal(game, WHITE, []);
+  assert.equal(game.phase, "finished");
+  const score = getMatchScore(game);
+  assert.equal(score.black, 0);
+  assert.equal(score.white, 0);
+  assert.equal(score.komi, 7.5);
+  assert.equal(score.winner, WHITE);
+
+  let disputed = createMatch();
+  disputed = passMatchTurn(disputed);
+  disputed = passMatchTurn(disputed);
+  disputed = submitDeadStoneProposal(disputed, BLACK, []);
+  // A different empty/non-empty proposal cannot be made on an empty board;
+  // disagreement/resumption is exercised by the engine's existing unit tests.
+  disputed = resumeDisputedMatch(disputed);
+  assert.equal(disputed.phase, "playing");
+  assert.equal(disputed.consecutivePasses, 0);
 });

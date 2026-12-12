@@ -158,7 +158,7 @@ actionsElement.addEventListener("click", (event) => {
   if (!action) return;
   try {
     if (action === "pass") match = passMatchTurn(match);
-    else if (["draw", "no-result", "extra-game"].includes(action)) match = ruleOnMatchRepetition(match, action);
+    else if (["draw", "no-result", "extra-game", "replay"].includes(action)) match = ruleOnMatchRepetition(match, action);
     else if (action === "black-proposal") match = submitDeadStoneProposal(match, BLACK, [...selectedDead]);
     else if (action === "white-proposal") match = submitDeadStoneProposal(match, WHITE, [...selectedDead]);
     else if (action === "resume-black") match = resumeDisputedMatch(match, { toPlay: BLACK });

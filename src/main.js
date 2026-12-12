@@ -15,11 +15,11 @@ const whiteCapturesElement = document.querySelector("#white-captures");
 const actionsElement = document.querySelector("#actions");
 const messageElement = document.querySelector("#message");
 const scoreElement = document.querySelector("#score-result");
-const refereeLogElement = document.querySelector("#referee-log");
+const refereeLogElement = document.querySelector("#referee-log");\nconst playModeElement = document.querySelector("#play-mode");\nconst startAiGameButton = document.querySelector("#start-ai-game");\nconst aiStatusElement = document.querySelector("#ai-status");
 
 let match = createMatch();
 let selectedDead = new Set();
-let lastMove = null;
+let lastMove = null;\nlet aiBusy = false;\nlet aiLoop = false;\nlet gameEpoch = 0;
 
 const colorName = (color) => color === BLACK ? "黑棋" : "白棋";
 const indexToPoint = (index) => ({ x: index % BOARD_SIZE, y: Math.floor(index / BOARD_SIZE) });
@@ -40,14 +40,14 @@ function addAction(label, action, className = "secondary", wide = false) {
   actionsElement.append(button);
 }
 
-function renderBoard() {
+function isAiTurn() {\n  return playModeElement?.value === "ai-vs-ai" ||\n    (playModeElement?.value === "human-black-ai-white" && match.toPlay === WHITE);\n}\n\nfunction renderBoard() {
   boardElement.replaceChildren();
   for (let index = 0; index < match.board.length; index += 1) {
     const { x, y } = indexToPoint(index);
     const button = document.createElement("button");
     button.type = "button";
     button.className = "point";
-    button.dataset.index = String(index);
+    button.dataset.index = String(index);\n    button.disabled = aiBusy || isAiTurn();
     button.setAttribute("role", "gridcell");
     button.setAttribute("aria-label", `${String.fromCharCode(65 + x + (x >= 8 ? 1 : 0))}${19-y}`);
     if (lastMove === index) button.classList.add("last");
@@ -132,7 +132,7 @@ function render() {
   }
 }
 
-function toggleDeadGroup(index) {
+async function performAiMove() {\n  if (aiBusy || match.phase !== "playing" || !isAiTurn()) return false;\n  const epoch = gameEpoch;\n  aiBusy = true;\n  aiStatusElement.textContent = "KataGo 正在计算…";\n  renderBoard();\n  try {\n    const move = await requestKataGoMove(match);\n    if (epoch !== gameEpoch) return false;\n    if (move.resign) {\n      aiLoop = false;\n      aiStatusElement.textContent = "KataGo 请求认输；当前版本尚未启用认输裁判接口。";\n      return false;\n    }\n    if (move.pass) {\n      match = passMatchTurn(match);\n      lastMove = null;\n    } else {\n      const attempt = attemptMatchMove(match, move.x, move.y);\n      if (!attempt.accepted) throw new Error("KataGo 返回的棋步未通过正式规则入口，已拒绝落子。");\n      match = attempt.game;\n      lastMove = move.y * 19 + move.x;\n    }\n    render();\n    aiStatusElement.textContent = "KataGo 已完成落子。";\n    return match.phase === "playing";\n  } catch (error) {\n    aiLoop = false;\n    aiStatusElement.textContent = error.message;\n    return false;\n  } finally {\n    aiBusy = false;\n    renderBoard();\n  }\n}\n\nasync function runAiLoop() {\n  if (aiBusy) return;\n  aiLoop = true;\n  startAiGameButton.textContent = "停止 AI 自我对弈";\n  while (aiLoop && match.phase === "playing") {\n    const canContinue = await performAiMove();\n    if (!canContinue) break;\n  }\n  aiLoop = false;\n  startAiGameButton.textContent = "开始 AI 自我对弈";\n}\n\nasync function runAiResponseIfNeeded() {\n  if (playModeElement.value === "human-black-ai-white" && match.toPlay === WHITE && match.phase === "playing") {\n    await performAiMove();\n  }\n}\n\nfunction toggleDeadGroup(index) {
   const group = getGroup(match.board, index);
   if (group.stones.length === 0) return;
   const allSelected = group.stones.every((stone) => selectedDead.has(stone));

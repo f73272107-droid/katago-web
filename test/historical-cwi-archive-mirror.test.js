@@ -20,6 +20,34 @@ test("preserved 1975 SGF from CWI archive mirror retains exact extracted bytes a
   assert.deepEqual(moveSequence(source), moveSequence(project));
   const sourceReplay = replaySgf(source.toString("utf8"));
   const projectReplay = replaySgf(project.toString("utf8"));
+  assert.equal(sourceReplay.moveCount, 156);
+  assert.equal(projectReplay.moveCount, 156);
+  assert.ok(sourceReplay.moves.every((move) => move.legal));
+  assert.ok(projectReplay.moves.every((move) => move.legal));
+  // This replay checks whole-board repetition. The triple-ko fight is a local cycle,
+  // so do not mislabel the absence of a repeated whole-board snapshot as "no ko".
+  assert.deepEqual(sourceReplay.repeats, []);
+  assert.deepEqual(projectReplay.repeats, []);
+  assert.deepEqual(
+    sourceReplay.moves.slice(141).map(({ move, color, coord, captured }) => ({ move, color, coord, captured })),
+    [
+      { move: 142, color: "W", coord: "sc", captured: ["sd", "se"] },
+      { move: 143, color: "B", coord: "sd", captured: ["sc"] },
+      { move: 144, color: "W", coord: "se", captured: [] },
+      { move: 145, color: "B", coord: "ja", captured: ["ia"] },
+      { move: 146, color: "W", coord: "sc", captured: ["sd"] },
+      { move: 147, color: "B", coord: "sa", captured: ["ra", "rb"] },
+      { move: 148, color: "W", coord: "ia", captured: ["ja"] },
+      { move: 149, color: "B", coord: "sd", captured: ["sc"] },
+      { move: 150, color: "W", coord: "rb", captured: [] },
+      { move: 151, color: "B", coord: "ra", captured: ["rb"] },
+      { move: 152, color: "W", coord: "sc", captured: ["sd"] },
+      { move: 153, color: "B", coord: "ja", captured: ["ia"] },
+      { move: 154, color: "W", coord: "pa", captured: ["oa"] },
+      { move: 155, color: "B", coord: "sd", captured: ["sc"] },
+      { move: 156, color: "W", coord: "ia", captured: ["ja"] },
+    ],
+  );
   assert.deepEqual(sourceReplay.errors, []);
   assert.deepEqual(projectReplay.errors, []);
   assert.deepEqual(sourceReplay.moves.map(({ color, coord, captured }) => ({ color, coord, captured })), projectReplay.moves.map(({ color, coord, captured }) => ({ color, coord, captured })));

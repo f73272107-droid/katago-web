@@ -12,7 +12,7 @@ import {
 import { replaySgf } from "../scripts/historical-replay-audit.js";
 
 const readFixture = (name) => readFile(new URL(`./fixtures/${name}`, import.meta.url), "utf8");
-const sgfMoves = (sgf) => [...sgf.matchAll(/;([BW])\[([a-s]{2})?\]/g)].map((m) => ({
+const sgfMoves = (sgf) => [...sgf.matchAll(new RegExp(";([BW])\\\\[([a-s]{2})?\\\\]", "g"))].map((m) => ({
   color: m[1] === "B" ? BLACK : WHITE,
   coord: m[2] || "",
 }));

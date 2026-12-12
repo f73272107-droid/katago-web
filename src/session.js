@@ -7,13 +7,27 @@ import {
  * Official live-match entry point. Browser UI and other clients should use
  * this module rather than calling the low-level game functions directly.
  */
-export function createMatch({ komi = KOMI, toPlay = BLACK, board } = {}) {
-  return createGame({
-    komi,
-    toPlay,
-    ...(board === undefined ? {} : { board }),
-    repetitionMode: "chinese-adjudication",
-  });
+export function createMatch({
+  komi = KOMI,
+  toPlay = BLACK,
+  board,
+  repetitionOutcomes = ["no-result", "draw", "extra-game"],
+} = {}) {
+  const allowed = ["no-result", "draw", "extra-game", "replay"];
+  if (!Array.isArray(repetitionOutcomes) || repetitionOutcomes.length === 0 ||
+      repetitionOutcomes.some((outcome) => !allowed.includes(outcome)) ||
+      new Set(repetitionOutcomes).size !== repetitionOutcomes.length) {
+    throw new TypeError("repetitionOutcomes must be a non-empty unique list of supported tournament outcomes.");
+  }
+  return {
+    ...createGame({
+      komi,
+      toPlay,
+      ...(board === undefined ? {} : { board }),
+      repetitionMode: "chinese-adjudication",
+    }),
+    repetitionOutcomes: [...repetitionOutcomes],
+  };
 }
 
 function assertMatch(game) {
@@ -34,6 +48,9 @@ export function passMatchTurn(game) {
 
 export function ruleOnMatchRepetition(game, ruling) {
   assertMatch(game);
+  if (!game.repetitionOutcomes?.includes(ruling)) {
+    throw new Error("This repetition outcome is not enabled by the match's tournament rules.");
+  }
   return adjudicateRepetition(game, ruling);
 }
 
@@ -44,6 +61,9 @@ export function submitDeadStoneProposal(game, color, points) {
 
 export function resumeDisputedMatch(game, options) {
   assertMatch(game);
+  if (!options || (options.toPlay !== BLACK && options.toPlay !== WHITE)) {
+    throw new TypeError("The side to play first after a dead-stone dispute must be specified.");
+  }
   return resumePlayAfterDispute(game, options);
 }
 

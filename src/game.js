@@ -239,7 +239,7 @@ export function classifyRepetitionCycle(cycleMoves, cycleLength = cycleMoves.len
 
   let kind = "unclassified-long-cycle";
   let confidence = "unclassified";
-  if (multiStoneRecapture) {
+  if (cycleLength === 4 && multiStoneRecapture) {
     kind = "two-stone-ko-candidate";
     confidence = "candidate";
   } else if (cycleLength === 6 && koPoints.length === 3 && pairs.length >= 3) {

@@ -26,7 +26,7 @@ function parseCollection(source) {
     skip();
     if (source[index++] !== "(") throw new Error(`Expected '(' at SGF offset ${index - 1}`);
     skip();
-    if (source[index++] !== ";") throw new Error("SGF game tree must begin with a node");
+    if (source[index] !== ";") throw new Error("SGF game tree must begin with a node");
     const nodes = [];
     const variations = [];
     while (index < source.length) {

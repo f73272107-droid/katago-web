@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { replaySgf } from "../scripts/historical-replay-audit.js";
+// CWI source topology and SGF replay snapshots are checked independently of referee status.
 const readFixture=(name)=>readFile(new URL(`./fixtures/${name}`,import.meta.url),"utf8");
 const col=(x)=>String.fromCharCode(65+x+(x>=8?1:0));
 const patch=(snap,c,r=3)=>{const x0=c.charCodeAt(0)-97,y0=c.charCodeAt(1)-97,rows=[];for(let y=Math.max(0,y0-r);y<=Math.min(18,y0+r);y++){let row="";for(let x=Math.max(0,x0-r);x<=Math.min(18,x0+r);x++)row+=snap[y*19+x];rows.push(row);}return{origin:`${col(Math.max(0,x0-r))}${19-Math.max(0,y0-r)}`,rows};};

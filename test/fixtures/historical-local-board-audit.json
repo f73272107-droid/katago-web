@@ -1,0 +1,447 @@
+{
+  "schemaVersion": 1,
+  "title": "Historical special repetition local-board audit",
+  "sourceFiles": {
+    "tripleKo1975": {
+      "path": "test/fixtures/kato-masao-cho-chikun-triple-ko-1975.sgf",
+      "gitBlobSha": "2b242462d9a564b15e30d312c1ca5277faaaac76",
+      "moveCount": 156,
+      "projectFixtureSha256": "2151c45cb392597d2dc75cb0c6ecae75e842f1a578d40fdd465d27a0984f3803"
+    },
+    "eternalLife1993": {
+      "path": "test/fixtures/rin-kaiho-komatsu-hideki-eternal-ko-1993.sgf",
+      "gitBlobSha": "ccf09c8588f76513000e388a7d5874b3778033a6",
+      "moveCount": 333,
+      "projectFixtureSha256": "1c7c1d076c5957f355ff48dd9461769763ca524ae597091e04df94210a78ba44"
+    }
+  },
+  "coordinateConvention": "SGF aa is upper-left; Go coordinates A-T with I omitted, rows 19 to 1 top-to-bottom.",
+  "tripleKo1975": {
+    "purpose": "7x7 local windows centered on the stone captured at each British Go Journal annotated ko-capture move. before is immediately before the move; after is immediately after capture resolution.",
+    "moves": [
+      {
+        "move": 145,
+        "color": "B",
+        "playedSgf": "ja",
+        "playedGo": "K19",
+        "capturedSgf": "ia",
+        "capturedGo": "J19",
+        "before": {
+          "origin": "F19",
+          "rows": [
+            "..BW.WB",
+            "BBBBW.B",
+            "BWWWWWW",
+            "BBBW.BB"
+          ]
+        },
+        "after": {
+          "origin": "F19",
+          "rows": [
+            "..B.BWB",
+            "BBBBW.B",
+            "BWWWWWW",
+            "BBBW.BB"
+          ]
+        }
+      },
+      {
+        "move": 146,
+        "color": "W",
+        "playedSgf": "sc",
+        "playedGo": "T17",
+        "capturedSgf": "sd",
+        "capturedGo": "T16",
+        "before": {
+          "origin": "Q19",
+          "rows": [
+            ".BW.",
+            "BBWB",
+            "WBB.",
+            "WBWB",
+            "BBWW",
+            "WBWW",
+            "WW.W"
+          ]
+        },
+        "after": {
+          "origin": "Q19",
+          "rows": [
+            ".BW.",
+            "BBWB",
+            "WBBW",
+            "WBW.",
+            "BBWW",
+            "WBWW",
+            "WW.W"
+          ]
+        }
+      },
+      {
+        "move": 148,
+        "color": "W",
+        "playedSgf": "ia",
+        "playedGo": "J19",
+        "capturedSgf": "ja",
+        "capturedGo": "K19",
+        "before": {
+          "origin": "G19",
+          "rows": [
+            ".B.BWB.",
+            "BBBW.BW",
+            "WWWWWWW",
+            "BBW.BBB"
+          ]
+        },
+        "after": {
+          "origin": "G19",
+          "rows": [
+            ".BW.WB.",
+            "BBBW.BW",
+            "WWWWWWW",
+            "BBW.BBB"
+          ]
+        }
+      },
+      {
+        "move": 149,
+        "color": "B",
+        "playedSgf": "sd",
+        "playedGo": "T16",
+        "capturedSgf": "sc",
+        "capturedGo": "T17",
+        "before": {
+          "origin": "Q19",
+          "rows": [
+            ".B.B",
+            "BB.B",
+            "WBBW",
+            "WBW.",
+            "BBWW",
+            "WBWW"
+          ]
+        },
+        "after": {
+          "origin": "Q19",
+          "rows": [
+            ".B.B",
+            "BB.B",
+            "WBB.",
+            "WBWB",
+            "BBWW",
+            "WBWW"
+          ]
+        }
+      },
+      {
+        "move": 152,
+        "color": "W",
+        "playedSgf": "sc",
+        "playedGo": "T17",
+        "capturedSgf": "sd",
+        "capturedGo": "T16",
+        "before": {
+          "origin": "Q19",
+          "rows": [
+            ".BBB",
+            "BB.B",
+            "WBB.",
+            "WBWB",
+            "BBWW",
+            "WBWW",
+            "WW.W"
+          ]
+        },
+        "after": {
+          "origin": "Q19",
+          "rows": [
+            ".BBB",
+            "BB.B",
+            "WBBW",
+            "WBW.",
+            "BBWW",
+            "WBWW",
+            "WW.W"
+          ]
+        }
+      },
+      {
+        "move": 153,
+        "color": "B",
+        "playedSgf": "ja",
+        "playedGo": "K19",
+        "capturedSgf": "ia",
+        "capturedGo": "J19",
+        "before": {
+          "origin": "F19",
+          "rows": [
+            "..BW.WB",
+            "BBBBW.B",
+            "BWWWWWW",
+            "BBBW.BB"
+          ]
+        },
+        "after": {
+          "origin": "F19",
+          "rows": [
+            "..B.BWB",
+            "BBBBW.B",
+            "BWWWWWW",
+            "BBBW.BB"
+          ]
+        }
+      },
+      {
+        "move": 155,
+        "color": "B",
+        "playedSgf": "sd",
+        "playedGo": "T16",
+        "capturedSgf": "sc",
+        "capturedGo": "T17",
+        "before": {
+          "origin": "Q19",
+          "rows": [
+            "WBBB",
+            "BB.B",
+            "WBBW",
+            "WBW.",
+            "BBWW",
+            "WBWW"
+          ]
+        },
+        "after": {
+          "origin": "Q19",
+          "rows": [
+            "WBBB",
+            "BB.B",
+            "WBB.",
+            "WBWB",
+            "BBWW",
+            "WBWW"
+          ]
+        }
+      },
+      {
+        "move": 156,
+        "color": "W",
+        "playedSgf": "ia",
+        "playedGo": "J19",
+        "capturedSgf": "ja",
+        "capturedGo": "K19",
+        "before": {
+          "origin": "G19",
+          "rows": [
+            ".B.BWB.",
+            "BBBW.BW",
+            "WWWWWWW",
+            "BBW.BBB"
+          ]
+        },
+        "after": {
+          "origin": "G19",
+          "rows": [
+            ".BW.WB.",
+            "BBBW.BW",
+            "WWWWWWW",
+            "BBW.BBB"
+          ]
+        }
+      }
+    ],
+    "note": "These are mechanically reconstructed local windows from the project SGF, not a referee-authenticated classification of all three ko cycles."
+  },
+  "eternalLife1993": {
+    "purpose": "Six local windows and full-board snapshots after moves 323-328. Repeated counterpart snapshots after moves 329-333 are compared against these.",
+    "cycleCoordinates": [
+      {
+        "sgf": "ar",
+        "go": "A2"
+      },
+      {
+        "sgf": "es",
+        "go": "E1"
+      },
+      {
+        "sgf": "cs",
+        "go": "C1"
+      },
+      {
+        "sgf": "aq",
+        "go": "A3"
+      },
+      {
+        "sgf": "bs",
+        "go": "B1"
+      },
+      {
+        "sgf": "ds",
+        "go": "D1"
+      }
+    ],
+    "snapshots": [
+      {
+        "move": 323,
+        "color": "B",
+        "playedSgf": "ar",
+        "playedGo": "A2",
+        "capturedSgf": [
+          "aq"
+        ],
+        "capturedGo": [
+          "A3"
+        ],
+        "localWindow": {
+          "origin": "A3",
+          "rows": [
+            ".BWBB",
+            "BWWBB",
+            "W..W."
+          ]
+        },
+        "fullBoardSnapshot": "BBW...W.WWW.WW.WBB.BWW..W.WBWBWWBW.WB.BBWW.BWWBBBBBBWWWB.BWW.WWBWWB.B.WWWB..BBBW..BWB.BBWWBBB..BBWWWWWBBB.BWB.B...BWW.BWWWWWBWWBWB...BBBBBBBBBWBBBBBB...WWWBBWWWBBB..BWWB.....WWWBBB.BWWWWWB..WWW..WWWWWWB.WWBB..WBWBBBWW.WWBWW.WB..WBBWWWWBBWBBWBWWBB.BBWWBWWWBBBWWBWWWBB.BBBB.WBBBBWBBBBWWBB.BWWWWWB.BWWBBW.WW.BWBBWBWWBBBBBWWW..BWWBBBBWBBBWBWWBW..W..W.B.B.BBWWWW...."
+      },
+      {
+        "move": 324,
+        "color": "W",
+        "playedSgf": "es",
+        "playedGo": "E1",
+        "capturedSgf": [],
+        "capturedGo": [],
+        "localWindow": {
+          "origin": "A3",
+          "rows": [
+            ".BWBB",
+            "BWWBB",
+            "W..WW"
+          ]
+        },
+        "fullBoardSnapshot": "BBW...W.WWW.WW.WBB.BWW..W.WBWBWWBW.WB.BBWW.BWWBBBBBBWWWB.BWW.WWBWWB.B.WWWB..BBBW..BWB.BBWWBBB..BBWWWWWBBB.BWB.B...BWW.BWWWWWBWWBWB...BBBBBBBBBWBBBBBB...WWWBBWWWBBB..BWWB.....WWWBBB.BWWWWWB..WWW..WWWWWWB.WWBB..WBWBBBWW.WWBWW.WB..WBBWWWWBBWBBWBWWBB.BBWWBWWWBBBWWBWWWBB.BBBB.WBBBBWBBBBWWBB.BWWWWWB.BWWBBW.WW.BWBBWBWWBBBBBWWW..BWWBBBBWBBBWBWWBW..W..WWB.B.BBWWWW...."
+      },
+      {
+        "move": 325,
+        "color": "B",
+        "playedSgf": "cs",
+        "playedGo": "C1",
+        "capturedSgf": [
+          "ds",
+          "es"
+        ],
+        "capturedGo": [
+          "D1",
+          "E1"
+        ],
+        "localWindow": {
+          "origin": "A3",
+          "rows": [
+            ".BWBB",
+            "BWWBB",
+            "W.B.."
+          ]
+        },
+        "fullBoardSnapshot": "BBW...W.WWW.WW.WBB.BWW..W.WBWBWWBW.WB.BBWW.BWWBBBBBBWWWB.BWW.WWBWWB.B.WWWB..BBBW..BWB.BBWWBBB..BBWWWWWBBB.BWB.B...BWW.BWWWWWBWWBWB...BBBBBBBBBWBBBBBB...WWWBBWWWBBB..BWWB.....WWWBBB.BWWWWWB..WWW..WWWWWWB.WWBB..WBWBBBWW.WWBWW.WB..WBBWWWWBBWBBWBWWBB.BBWWBWWWBBBWWBWWWBB.BBBB.WBBBBWBBBBWWBB.BWWWWWB.BWWBBW.WW.BWBBWBWWBBBBBWWW..BWWBBBBWBBBWBWWBW..W.B..B.B.BBWWWW...."
+      },
+      {
+        "move": 326,
+        "color": "W",
+        "playedSgf": "aq",
+        "playedGo": "A3",
+        "capturedSgf": [
+          "ar"
+        ],
+        "capturedGo": [
+          "A2"
+        ],
+        "localWindow": {
+          "origin": "A3",
+          "rows": [
+            "WBWBB",
+            ".WWBB",
+            "W.B.."
+          ]
+        },
+        "fullBoardSnapshot": "BBW...W.WWW.WW.WBB.BWW..W.WBWBWWBW.WB.BBWW.BWWBBBBBBWWWB.BWW.WWBWWB.B.WWWB..BBBW..BWB.BBWWBBB..BBWWWWWBBB.BWB.B...BWW.BWWWWWBWWBWB...BBBBBBBBBWBBBBBB...WWWBBWWWBBB..BWWB.....WWWBBB.BWWWWWB..WWW..WWWWWWB.WWBB..WBWBBBWW.WWBWW.WB..WBBWWWWBBWBBWBWWBB.BBWWBWWWBBBWWBWWWBB.BBBB.WBBBBWBBBBWWBB.BWWWWWB.BWWBBW.WWWBWBBWBWWBBBBBWWW...WWBBBBWBBBWBWWBW..W.B..B.B.BBWWWW...."
+      },
+      {
+        "move": 327,
+        "color": "B",
+        "playedSgf": "bs",
+        "playedGo": "B1",
+        "capturedSgf": [],
+        "capturedGo": [],
+        "localWindow": {
+          "origin": "A3",
+          "rows": [
+            "WBWBB",
+            ".WWBB",
+            "WBB.."
+          ]
+        },
+        "fullBoardSnapshot": "BBW...W.WWW.WW.WBB.BWW..W.WBWBWWBW.WB.BBWW.BWWBBBBBBWWWB.BWW.WWBWWB.B.WWWB..BBBW..BWB.BBWWBBB..BBWWWWWBBB.BWB.B...BWW.BWWWWWBWWBWB...BBBBBBBBBWBBBBBB...WWWBBWWWBBB..BWWB.....WWWBBB.BWWWWWB..WWW..WWWWWWB.WWBB..WBWBBBWW.WWBWW.WB..WBBWWWWBBWBBWBWWBB.BBWWBWWWBBBWWBWWWBB.BBBB.WBBBBWBBBBWWBB.BWWWWWB.BWWBBW.WWWBWBBWBWWBBBBBWWW...WWBBBBWBBBWBWWBW..WBB..B.B.BBWWWW...."
+      },
+      {
+        "move": 328,
+        "color": "W",
+        "playedSgf": "ds",
+        "playedGo": "D1",
+        "capturedSgf": [
+          "cs",
+          "bs"
+        ],
+        "capturedGo": [
+          "C1",
+          "B1"
+        ],
+        "localWindow": {
+          "origin": "A3",
+          "rows": [
+            "WBWBB",
+            ".WWBB",
+            "W..W."
+          ]
+        },
+        "fullBoardSnapshot": "BBW...W.WWW.WW.WBB.BWW..W.WBWBWWBW.WB.BBWW.BWWBBBBBBWWWB.BWW.WWBWWB.B.WWWB..BBBW..BWB.BBWWBBB..BBWWWWWBBB.BWB.B...BWW.BWWWWWBWWBWB...BBBBBBBBBWBBBBBB...WWWBBWWWBBB..BWWB.....WWWBBB.BWWWWWB..WWW..WWWWWWB.WWBB..WBWBBBWW.WWBWW.WB..WBBWWWWBBWBBWBWWBB.BBWWBWWWBBBWWBWWWBB.BBBB.WBBBBWBBBBWWBB.BWWWWWB.BWWBBW.WWWBWBBWBWWBBBBBWWW...WWBBBBWBBBWBWWBW..W..W.B.B.BBWWWW...."
+      }
+    ],
+    "fullBoardRepeatPairs": [
+      {
+        "firstMove": 322,
+        "repeatMove": 328,
+        "identical": true
+      },
+      {
+        "firstMove": 323,
+        "repeatMove": 329,
+        "identical": true
+      },
+      {
+        "firstMove": 324,
+        "repeatMove": 330,
+        "identical": true
+      },
+      {
+        "firstMove": 325,
+        "repeatMove": 331,
+        "identical": true
+      },
+      {
+        "firstMove": 326,
+        "repeatMove": 332,
+        "identical": true
+      },
+      {
+        "firstMove": 327,
+        "repeatMove": 333,
+        "identical": true
+      }
+    ],
+    "allSixFullBoardPairsIdentical": true
+  },
+  "provenanceLimitations": {
+    "cwiArchiveBytesRetrieved": false,
+    "cwiTgzUrl": "https://homepages.cwi.nl/~aeb/go/games/games.tgz",
+    "cwi7zUrl": "https://homepages.cwi.nl/~aeb/go/games/games.7z",
+    "cwi1975SgfUrl": "https://homepages.cwi.nl/~aeb/go/games/games/unusual/triple_ko_4.sgf",
+    "cwi1993SgfUrl": "https://homepages.cwi.nl/~aeb/go/games/games/unusual/eternal_life_2.sgf",
+    "note": "CWI HTML index and links were verified, but archive and SGF binary downloads failed in this environment. No CWI archive SHA-256 or extracted-file hashes are claimed."
+  }
+}

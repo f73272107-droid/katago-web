@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -56,6 +57,8 @@ test("1993 professional eternal-ko record emits a complete deterministic snapsho
   assert.equal(first.game.moveNumber, 333);
   assert.ok(first.repetitions.length > 0);
   assert.deepEqual(first.snapshots, second.snapshots);
+  console.log("SNAPSHOT_GOLDEN=" + JSON.stringify(first.snapshots.map((s) =>
+    createHash("sha256").update(s.board.join("")).digest("hex"))));
 
   for (let i = 0; i < first.snapshots.length; i += 1) {
     const snapshot = first.snapshots[i];
@@ -65,7 +68,7 @@ test("1993 professional eternal-ko record emits a complete deterministic snapsho
       `snapshot ${i + 1} contains only valid stones`);
     assert.equal(snapshot.color, first.moves[i].color);
     assert.equal(snapshot.pass, first.moves[i].pass);
-    assert.deepEqual(snapshot.captures, first.snapshots[i].captures);
+    assert.ok(Object.values(snapshot.captures).every((count) => Number.isInteger(count) && count >= 0));
   }
   assert.deepEqual(first.snapshots.at(-1).board, first.game.board);
   assert.equal(first.snapshots.at(-1).toPlay, first.game.toPlay);

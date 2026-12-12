@@ -110,7 +110,7 @@ function coordinate(value, size) {
   return { x, y };
 }
 
-function buildRootGame(root) {
+function buildRootGame(root, { repetitionMode = "situational-superko" } = {}) {
   const size = Number(one(root, "SZ") ?? BOARD_SIZE);
   if (size !== BOARD_SIZE) {
     throw new Error(`This rules engine supports 19x19 SGF only; received SZ[${size}].`);
@@ -136,19 +136,19 @@ function buildRootGame(root) {
   const player = one(root, "PL");
   const toPlay = player === undefined ? BLACK : COLOR[player];
   if (toPlay !== BLACK && toPlay !== WHITE) throw new Error(`Invalid SGF player to play: ${player}`);
-  return createGame({ board, toPlay, komi });
+  return createGame({ board, toPlay, komi, repetitionMode });
 }
 
 /**
  * Replay the main line (first variation at each branch) of one parsed SGF tree.
  * Returns the final engine state and the ordered move list.
  */
-export function replaySgfMainLine(tree) {
+export function replaySgfMainLine(tree, options = {}) {
   if (!tree || !Array.isArray(tree.sequence) || tree.sequence.length === 0) {
     throw new TypeError("A parsed SGF game tree is required.");
   }
   const root = tree.sequence[0];
-  const game = buildRootGame(root);
+  const game = buildRootGame(root, options);
   let state = game;
   const moves = [];
 

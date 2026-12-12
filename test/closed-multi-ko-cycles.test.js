@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
-  createMatch, playMatchMove, ruleOnMatchRepetition, BLACK, WHITE,
+  createMatch, playMatchMove, attemptMatchMove, ruleOnMatchRepetition, BLACK, WHITE,
 } from "../src/session.js";
 import { getGroup, classifyRepetitionCycle } from "../src/game.js";
 import { extractLocalBoardHistory } from "../src/local-ko-evidence.js";
@@ -89,7 +89,7 @@ function runClosedCycle(count) {
   assert.equal(match.phase, "repetition-adjudication");
   assert.equal(match.repetition?.cycleLength, count * 2);
   assert.equal(match.repetition?.classification?.kind,
-    count === 2 ? "eternal-life-candidate" : "triple-ko-candidate");
+    "triple-ko-candidate");
 
   for (const site of sites) {
     const coord = String.fromCharCode(97 + site.x) + String.fromCharCode(97 + site.y);
@@ -103,12 +103,26 @@ function runClosedCycle(count) {
   return { match, sites, history };
 }
 
-test("a genuine two-ko cycle closes every move and is adjudicated through the official match API", () => {
-  const { match } = runClosedCycle(2);
-  assert.equal(match.repetition.classification.koPoints.length, 2);
-  assert.equal(match.repetition.classification.koPairs, 2);
-  // Two reciprocal ko exchanges close in a crossed order; the engine's
-  // conservative structural label for this four-move shape is eternal-life-candidate.
+test("a naive four-ply two-ko exchange is rejected when it recreates an earlier whole-board position", () => {
+  const sites = [
+    koSite(3, 8, BLACK),
+    koSite(9, 8, WHITE),
+  ];
+  const board = composeSites(sites);
+  let match = createMatch({ board, toPlay: BLACK });
+  match = playMatchMove(match, sites[0].x, sites[0].y);
+  match = playMatchMove(match, sites[1].x, sites[1].y);
+
+  // Black's recapture at the second site would recreate the complete board
+  // from immediately after move 1. The referee must reject it rather than
+  // mislabel the short sequence as a completed double-ko cycle.
+  const rejected = attemptMatchMove(match, sites[1].x, sites[1].y + 1);
+  assert.equal(rejected.accepted, false);
+  assert.equal(rejected.event.type, "immediate-ko-recapture");
+  assert.equal(rejected.event.warningIssued, true);
+  assert.equal(rejected.game.phase, "playing");
+  assert.equal(rejected.game.moveNumber, 3);
+  assert.equal(rejected.game.repetition, null);
 });
 
 test("a genuine three-ko cycle closes every move and is adjudicated through the official match API", () => {

@@ -23,7 +23,8 @@ export class KataGoGtp {
     this.pending = null;
     this.nextId = 1;
     this.buffer = [];
-    this.queue = Promise.resolve();\n    this.genmoveQueue = Promise.resolve();
+    this.queue = Promise.resolve();
+    this.genmoveQueue = Promise.resolve();
   }
 
   configured() {
@@ -91,7 +92,11 @@ export class KataGoGtp {
     return result;
   }
 
-  genmove(position) {\n    const operation = () => this.#genmove(position);\n    const result = this.genmoveQueue.then(operation);\n    this.genmoveQueue = result.catch(() => {});\n    return result;\n  }\n\n  async #genmove({ history, color, komi = 7.5 }) {
+  genmove(position) {
+    const operation = () => this.#genmove(position);\n    const result = this.genmoveQueue.then(operation);\n    this.genmoveQueue = result.catch(() => {});\n    return result;
+  }
+
+  async #genmove({ history, color, komi = 7.5 }) {
     if (!Array.isArray(history) || history.length > 2000 || !["B", "W"].includes(color)) {
       throw new TypeError("Invalid KataGo position request.");
     }

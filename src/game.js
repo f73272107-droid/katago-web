@@ -202,6 +202,10 @@ export function passTurn(game) {
     consecutivePasses: game.consecutivePasses + 1,
     moveNumber: game.moveNumber + 1,
     phase: game.consecutivePasses + 1 === 2 ? "scoring" : "playing",
+    // A pass is a real intervening turn for simple-ko purposes. Keep it in
+    // the board-position timeline used by Chinese adjudication, while leaving
+    // the situational-superko move-history set unchanged.
+    positionHistory: [...game.positionHistory, boardKey(game.board)],
     deadStoneProposals: { [BLACK]: null, [WHITE]: null },
     agreedDeadStones: new Set(),
   };

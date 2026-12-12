@@ -39,6 +39,18 @@ test("preserved 1993 SGF from CWI archive mirror retains exact extracted bytes a
   assert.deepEqual(moveSequence(source), moveSequence(project));
   const sourceReplay = replaySgf(source.toString("utf8"));
   const projectReplay = replaySgf(project.toString("utf8"));
+  assert.equal(sourceReplay.moveCount, 333);
+  assert.equal(projectReplay.moveCount, 333);
+  assert.ok(sourceReplay.moves.every((move) => move.legal));
+  assert.ok(projectReplay.moves.every((move) => move.legal));
+  assert.deepEqual(sourceReplay.repeats, [
+    { priorMove: 322, repeatAtMove: 328, period: 6 },
+    { priorMove: 323, repeatAtMove: 329, period: 6 },
+    { priorMove: 324, repeatAtMove: 330, period: 6 },
+    { priorMove: 325, repeatAtMove: 331, period: 6 },
+    { priorMove: 326, repeatAtMove: 332, period: 6 },
+    { priorMove: 327, repeatAtMove: 333, period: 6 },
+  ]);
   assert.deepEqual(sourceReplay.errors, []);
   assert.deepEqual(projectReplay.errors, []);
   assert.deepEqual(sourceReplay.moves.map(({ color, coord, captured }) => ({ color, coord, captured })), projectReplay.moves.map(({ color, coord, captured }) => ({ color, coord, captured })));

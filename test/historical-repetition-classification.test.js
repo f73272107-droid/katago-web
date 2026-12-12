@@ -37,7 +37,7 @@ test("six-move cycles without the reciprocal multi-stone exchange remain unclass
   assert.equal(classifyRepetitionCycle(cycle, 6).kind, "unclassified-long-cycle");
 });
 
-test("a three-pair six-move exchange is only a triple-ko candidate", () => {
+test("a three-pair six-move exchange remains unclassified without topology proof", () => {
   const cycle = [
     { color: BLACK, point: 100, capturedPoints: [10] },
     { color: WHITE, point: 101, capturedPoints: [11] },
@@ -47,8 +47,8 @@ test("a three-pair six-move exchange is only a triple-ko candidate", () => {
     { color: WHITE, point: 12, capturedPoints: [102] },
   ];
   const result = classifyRepetitionCycle(cycle, 6);
-  assert.equal(result.kind, "triple-ko-candidate");
-  assert.equal(result.confidence, "candidate");
+  assert.equal(result.kind, "unclassified-long-cycle");
+  assert.equal(result.confidence, "unclassified");
   assert.equal(result.koPairs, 3);
 });
 

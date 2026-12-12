@@ -6,7 +6,7 @@ const LETTERS = "ABCDEFGHJKLMNOPQRST";
 function vertexToPoint(vertex) {
   if (vertex.toLowerCase() === "pass") return { pass: true };
   if (vertex.toLowerCase() === "resign") return { resign: true };
-  const match = /^([A-HJ-T])(\\d{1,2})$/i.exec(vertex);
+  const match = /^([A-HJ-T])(\d{1,2})$/i.exec(vertex);
   if (!match) throw new Error(`KataGo returned an invalid GTP vertex: ${vertex}`);
   const x = LETTERS.indexOf(match[1].toUpperCase());
   const row = Number(match[2]);
@@ -43,8 +43,9 @@ export class KataGoGtp {
 
   #onLine(line) {
     if (!this.pending) return;
-    if (/^[=?]\d+\s*/.test(line)) {
-      this.buffer = [line.replace(/^[=?]\d+\s*/, "")];
+    if (/^[=?]\s*\d+\s*/.test(line)) {
+      this.pending.failed = line.startsWith("?");
+      this.buffer = [line.replace(/^[=?]\s*\d+\s*/, "")];
       this.pending.started = true;
     } else if (this.pending.started && line === "") {
       const response = this.buffer.join("\n").trim();
@@ -109,7 +110,7 @@ export class KataGoGtp {
       }
     }
     const result = await this.command(`genmove ${color}`);
-    return vertexToPoint(result.split(/\\s+/)[0]);
+    return vertexToPoint(result.split(/\s+/)[0]);
   }
 
   async close() {

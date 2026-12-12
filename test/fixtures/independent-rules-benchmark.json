@@ -498,5 +498,7 @@
     ],
     "evidenceLedger": "test/fixtures/historical-repetition-provenance.json",
     "replayAuditor": "scripts/historical-replay-audit.js"
-  }
+  },
+  "historicalLocalBoardAudit": "test/fixtures/historical-local-board-audit.json",
+  "historicalLocalBoardAuditTests": "test/historical-local-board-audit.test.js"
 }

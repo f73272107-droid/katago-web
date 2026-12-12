@@ -387,6 +387,80 @@
         }
       ],
       "status": "topology-review-pending"
+    },
+    "cwiTopologyAnchors": {
+      "source": "https://homepages.cwi.nl/~aeb/go/rules/triple_ko.html",
+      "sourceSection": "Two 1-eye groups with two common kos and one further ko — Kato Masao vs Cho Chikun, 1975-07-10",
+      "sourceSummary": "The CWI-hosted specialist analysis describes two groups with two common kos and one additional outside ko, says the players can cycle through three kos, and identifies J19, T17/T16 and L18 in its positional explanation.",
+      "anchors": [
+        {
+          "stateAfterMove": 134,
+          "pointSgf": "ia",
+          "pointGo": "J19",
+          "role": "CWI description: White has just captured at J19",
+          "window": {
+            "origin": "F19",
+            "rows": [
+              "...W.WB",
+              "BBBBW..",
+              "BWWWWWW",
+              "BBBW.BB"
+            ]
+          }
+        },
+        {
+          "stateAfterMove": 146,
+          "pointSgf": "sc",
+          "pointGo": "T17",
+          "role": "CWI-described capture at T17",
+          "window": {
+            "origin": "Q19",
+            "rows": [
+              ".BW.",
+              "BBWB",
+              "WBBW",
+              "WBW.",
+              "BBWW",
+              "WBWW"
+            ]
+          }
+        },
+        {
+          "stateAfterMove": 146,
+          "pointSgf": "sd",
+          "pointGo": "T16",
+          "role": "CWI-described follow-up point T16",
+          "window": {
+            "origin": "Q19",
+            "rows": [
+              ".BW.",
+              "BBWB",
+              "WBBW",
+              "WBW.",
+              "BBWW",
+              "WBWW",
+              "WW.W"
+            ]
+          }
+        },
+        {
+          "stateAfterMove": 146,
+          "pointSgf": "kb",
+          "pointGo": "L18",
+          "role": "CWI-described additional outside ko at L18",
+          "window": {
+            "origin": "H19",
+            "rows": [
+              "B.BWB.W",
+              "BBW.BWW",
+              "WWWWWWB",
+              "BW.BBBB",
+              "WBB...W"
+            ]
+          }
+        }
+      ],
+      "status": "source-backed-topology-anchors; local windows replay-derived; no independent human referee review"
     }
   },
   "eternalLife1993": {

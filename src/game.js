@@ -29,13 +29,27 @@ function positionKey(board, nextPlayer) {
   return board.join("") + ":" + nextPlayer;
 }
 
+function boardKey(board) {
+  return board.join("");
+}
+
+function previousBoardIndex(game, key) {
+  for (let i = game.positionHistory.length - 1; i >= 0; i -= 1) {
+    if (game.positionHistory[i] === key) return i;
+  }
+  return -1;
+}
+
 function cloneSet(set) {
   return new Set(set ?? []);
 }
 
-export function createGame({ komi = KOMI, toPlay = BLACK, board: setup } = {}) {
+export function createGame({ komi = KOMI, toPlay = BLACK, board: setup, repetitionMode = "situational-superko" } = {}) {
   assertColor(toPlay);
   if (!Number.isFinite(komi)) throw new TypeError("Komi must be a finite number.");
+  if (!["situational-superko", "chinese-adjudication"].includes(repetitionMode)) {
+    throw new TypeError("Unknown repetition mode.");
+  }
   const board = setup === undefined
     ? Array(BOARD_SIZE * BOARD_SIZE).fill(EMPTY)
     : Array.from(setup);
@@ -52,6 +66,10 @@ export function createGame({ komi = KOMI, toPlay = BLACK, board: setup } = {}) {
     moveNumber: 0,
     phase: "playing",
     history: new Set([positionKey(board, toPlay)]),
+    repetitionMode,
+    positionHistory: [boardKey(board)],
+    repetition: null,
+    result: null,
     deadStoneProposals: { [BLACK]: null, [WHITE]: null },
     agreedDeadStones: new Set(),
   };
@@ -115,6 +133,12 @@ export function isLegalMove(game, x, y, color = game.toPlay) {
 
   const result = simulateMove(game, x, y, color);
   if (!result) return false;
+  if (game.repetitionMode === "chinese-adjudication") {
+    const previous = previousBoardIndex(game, boardKey(result.board));
+    // The ordinary immediate ko is illegal. Longer positional cycles are
+    // played to the repetition point and then sent to referee adjudication.
+    return previous < 0 || game.positionHistory.length - previous > 2;
+  }
   return !game.history.has(positionKey(result.board, opponentOf(color)));
 }
 
@@ -127,6 +151,14 @@ export function playMove(game, x, y) {
   const captures = { ...game.captures, [color]: game.captures[color] + captured };
   const history = cloneSet(game.history);
   history.add(positionKey(board, opponent));
+  const nextPositionHistory = [...game.positionHistory, boardKey(board)];
+  const previous = game.repetitionMode === "chinese-adjudication"
+    ? previousBoardIndex(game, boardKey(board)) : -1;
+  const cycleLength = previous < 0 ? null : game.positionHistory.length - previous;
+  const repetition = cycleLength !== null && cycleLength > 2
+    ? { cycleLength, firstPositionIndex: previous, repeatedAtMove: game.moveNumber + 1,
+        kind: cycleLength === 4 ? "chosei" : cycleLength === 6 ? "triple-ko" : "long-cycle" }
+    : null;
 
   return {
     ...game,
@@ -136,7 +168,24 @@ export function playMove(game, x, y) {
     consecutivePasses: 0,
     moveNumber: game.moveNumber + 1,
     history,
+    positionHistory: nextPositionHistory,
+    repetition,
+    phase: repetition ? "repetition-adjudication" : "playing",
   };
+}
+
+/** Referee ruling for a Chinese-rules long-cycle repetition. */
+export function adjudicateRepetition(game, ruling) {
+  if (game.phase !== "repetition-adjudication" || !game.repetition) {
+    throw new Error("There is no pending repetition to adjudicate.");
+  }
+  if (ruling !== "draw" && ruling !== "replay") {
+    throw new TypeError("Ruling must be draw or replay.");
+  }
+  if (ruling === "draw") {
+    return { ...game, phase: "finished", result: { type: "draw", reason: game.repetition.kind } };
+  }
+  return { ...game, phase: "replay-required", result: { type: "replay", reason: game.repetition.kind } };
 }
 
 export function passTurn(game) {
@@ -224,6 +273,9 @@ export function resumePlayAfterDispute(game, { toPlay = opponentOf(game.toPlay) 
  * empty regions. Requires agreement on dead stones before final scoring.
  */
 export function scoreArea(game) {
+  if (game.result?.type === "draw" || game.result?.type === "replay") {
+    throw new Error("A repetition ruling cannot be area-scored.");
+  }
   if (game.phase !== "finished") {
     throw new Error("Final scoring requires both players to agree on dead stones.");
   }

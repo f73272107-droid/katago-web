@@ -1,0 +1,33 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import { createHash } from "node:crypto";
+
+const read = (path) => readFile(new URL(path, import.meta.url));
+const sha256 = (data) => createHash("sha256").update(data).digest("hex");
+const moveSequence = (data) => [...data.toString("utf8").matchAll(/;([BW])\\[([a-s]{2})?\\]/g)]
+  .map((m) => [m[1], m[2] || ""]);
+
+test("preserved 1975 SGF from CWI archive mirror retains exact extracted bytes and 156-move sequence", async () => {
+  const [source, project] = await Promise.all([
+    read("../fixtures/source-copies/cwi-archive-mirror/triple_ko_4.sgf"),
+    read("../fixtures/kato-masao-cho-chikun-triple-ko-1975.sgf"),
+  ]);
+  assert.equal(source.length, 1090);
+  assert.equal(sha256(source), "b61ee2c43c9c008ed5a90b977683ef77cc355147b8ac8beaeb6adc0433981544");
+  assert.equal(moveSequence(source).length, 156);
+  assert.deepEqual(moveSequence(source), moveSequence(project));
+  assert.notDeepEqual(source, project);
+});
+
+test("preserved 1993 SGF from CWI archive mirror retains exact extracted bytes and 333-move sequence", async () => {
+  const [source, project] = await Promise.all([
+    read("../fixtures/source-copies/cwi-archive-mirror/eternal_life_2.sgf"),
+    read("../fixtures/rin-kaiho-komatsu-hideki-eternal-ko-1993.sgf"),
+  ]);
+  assert.equal(source.length, 2207);
+  assert.equal(sha256(source), "5d69508ad74379d2622a16dee6099867518815f9f5eaf0a54eb9c91e053077bf");
+  assert.equal(moveSequence(source).length, 333);
+  assert.deepEqual(moveSequence(source), moveSequence(project));
+  assert.notDeepEqual(source, project);
+});

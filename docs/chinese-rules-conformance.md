@@ -18,17 +18,19 @@ a source comparison, not a claim of tournament certification.
 
 ## Important long-cycle policy limitation
 
-The 2002 rules state that full-board repetition is in principle prohibited,
-while rare repetition shapes may be governed by event-specific supplements.
-The 1988 translation also contains both a general prohibition on repeated
-positions and a later referee draw/replay exception; its editor explicitly
-notes the tension between those clauses.
+The current Chinese Weiqi Association rules page (Article 20) says whole-board
+repetition is in principle prohibited. For rare cases such as triple ko,
+quadruple ko, eternal life and two-stone ko, tournament-specific supplementary
+rules may choose no-result, a draw or an additional competition. The 1988
+translation separately describes a referee draw/replay option and notes a
+tension with its general repetition prohibition.
 
-Accordingly, the current app's long-cycle flow is an explicit product policy
-for review and adjudication, not a complete implementation of every tournament
-supplement. It currently offers draw or replay only; it does not yet model
-every possible event ruling (for example, no-result or an extra game), nor
-does it classify the exact topology of every repeated cycle.
+The app now exposes no-result, draw and extra-game outcomes in its browser
+adjudication panel, while retaining replay as a compatibility option in the
+engine API. The event organizer's published supplementary rules must determine
+which outcomes are available in a particular competition. The engine still
+does not classify exact repetition topology; it detects a long-cycle board
+repeat and pauses for an explicit ruling.
 
 ## Sources
 

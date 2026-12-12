@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
+
 import { readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -10,8 +11,12 @@ import {
 } from "../src/session.js";
 import { parseSgfCollection, replaySgfMainLine } from "../src/sgf.js";
 
+const requireHash = (board) => createHash("sha256").update(board).digest("hex");
+
 const fixture = resolve(dirname(fileURLToPath(import.meta.url)),
   "fixtures/rin-kaiho-komatsu-hideki-eternal-ko-1993.sgf");
+const snapshotManifest = resolve(dirname(fileURLToPath(import.meta.url)),
+  "fixtures/rin-kaiho-komatsu-hideki-eternal-ko-1993.snapshots.json");
 
 test("official match entry defaults to Chinese-rules adjudication", () => {
   const match = createMatch();
@@ -57,8 +62,12 @@ test("1993 professional eternal-ko record emits a complete deterministic snapsho
   assert.equal(first.game.moveNumber, 333);
   assert.ok(first.repetitions.length > 0);
   assert.deepEqual(first.snapshots, second.snapshots);
-  console.log("SNAPSHOT_GOLDEN=" + JSON.stringify(first.snapshots.map((s) =>
-    createHash("sha256").update(s.board.join("")).digest("hex"))));
+  const golden = JSON.parse(readFileSync(snapshotManifest, "utf8"));
+  assert.equal(golden.moveCount, 333);
+  assert.equal(golden.algorithm, "sha256");
+  assert.deepEqual(first.snapshots.map((s) => s.board.join("")).map((board) =>
+    // Hash the exact 361-point board serialization, preserving every move.
+    requireHash(board)), golden.hashes);
 
   for (let i = 0; i < first.snapshots.length; i += 1) {
     const snapshot = first.snapshots[i];

@@ -191,11 +191,12 @@ test("superko history persists across intervening moves", () => {
   const game = createGame();
   const earlier = game.board.slice();
   earlier[idx(4, 4)] = BLACK;
-  const afterBlack = earlier.join("") + ":" + WHITE;
-  game.history.add(afterBlack);
-  const after = playMove(game, 4, 4);
-  assert.equal(after.history.has(afterBlack), true);
-  assert.equal(isLegalMove(after, 4, 4), false);
+  earlier[idx(5, 5)] = WHITE;
+  const laterSituation = earlier.join("") + ":" + BLACK;
+  game.history.add(laterSituation);
+  const afterBlack = playMove(game, 4, 4);
+  assert.equal(afterBlack.history.has(laterSituation), true);
+  assert.equal(isLegalMove(afterBlack, 5, 5), false);
 });
 
 test("dead-stone proposals normalize any point in the same connected group", () => {

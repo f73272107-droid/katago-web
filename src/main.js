@@ -64,7 +64,8 @@ function renderActions() {
   } else if (match.phase === "scoring") {
     addAction("黑方确认死子", "black-proposal", "primary");
     addAction("白方确认死子", "white-proposal", "secondary");
-    addAction("双方有争议，继续下棋", "resume", "secondary", true);
+    addAction("黑方认为有死子：黑先续弈", "resume-black", "secondary", true);
+    addAction("白方认为有死子：白先续弈", "resume-white", "secondary", true);
   } else if (match.phase === "finished") {
     addAction("计算中国规则数子结果", "score", "primary", true);
   } else if (match.phase === "replay-required") {
@@ -137,7 +138,8 @@ actionsElement.addEventListener("click", (event) => {
     else if (action === "draw" || action === "replay") match = ruleOnMatchRepetition(match, action);
     else if (action === "black-proposal") match = submitDeadStoneProposal(match, BLACK, [...selectedDead]);
     else if (action === "white-proposal") match = submitDeadStoneProposal(match, WHITE, [...selectedDead]);
-    else if (action === "resume") match = resumeDisputedMatch(match);
+    else if (action === "resume-black") match = resumeDisputedMatch(match, { toPlay: BLACK });
+    else if (action === "resume-white") match = resumeDisputedMatch(match, { toPlay: WHITE });
     else if (action === "score") {
       const result = getMatchScore(match);
       scoreElement.hidden = false;

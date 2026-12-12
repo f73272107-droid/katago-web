@@ -1,4 +1,35 @@
 /**
+ * Collapse overlapping one-step-shifted repetitions into one sustained cycle
+ * episode. Individual detections remain available in the SGF replay result.
+ */
+export function groupRepetitionEpisodes(repetitions) {
+  if (!Array.isArray(repetitions)) throw new TypeError("Repetitions must be an array.");
+  const episodes = [];
+  for (const item of repetitions) {
+    const previous = episodes.at(-1);
+    const sameRun = previous &&
+      previous.cycleLength === item.cycleLength &&
+      previous.classification === item.classification &&
+      item.cycleStartMoveNumber === previous.cycleStartMoveNumber + 1 &&
+      item.repeatedAtMove === previous.lastRepeatedAtMove + 1;
+    if (sameRun) {
+      previous.lastRepeatedAtMove = item.repeatedAtMove;
+      previous.repetitionCount += 1;
+    } else {
+      episodes.push({
+        cycleStartMoveNumber: item.cycleStartMoveNumber,
+        repeatedAtMove: item.repeatedAtMove,
+        lastRepeatedAtMove: item.repeatedAtMove,
+        cycleLength: item.cycleLength,
+        classification: item.classification ?? "unclassified-long-cycle",
+        repetitionCount: 1,
+      });
+    }
+  }
+  return episodes;
+}
+
+/**
  * Compare machine cycle classifications with independently reviewed labels.
  * A missing annotation is never treated as a correct prediction.
  */

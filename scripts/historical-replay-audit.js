@@ -1,8 +1,8 @@
 export function parseSgfMoves(sgf) {
-  const sizeMatch = sgf.match(/SZ\\[(\\d+)\\]/);
+  const sizeMatch = sgf.match(/SZ\[(\\d+)\\]/);
   const size = sizeMatch ? Number(sizeMatch[1]) : 19;
   if (!Number.isInteger(size) || size < 2 || size > 52) throw new Error("Unsupported board size");
-  const moves = [...sgf.matchAll(/;([BW])\\[([a-s]{2})?\\]/g)].map((match) => ({
+  const moves = [...sgf.matchAll(/;([BW])\[([a-s]{2})?\\]/g)].map((match) => ({
     color: match[1],
     coord: match[2] || "",
   }));

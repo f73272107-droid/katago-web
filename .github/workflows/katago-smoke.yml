@@ -7,6 +7,7 @@ on:
     branches: [main]
     paths:
       - ".github/workflows/katago-smoke.yml"
+      - "scripts/katago-integration-test.js"
       - "scripts/katago-gtp.js"
       - "scripts/katago-smoke.js"
       - "src/session.js"
@@ -20,7 +21,7 @@ jobs:
   katago-cpu:
     name: Real KataGo CPU + GTP + referee integration
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 60
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -63,7 +64,7 @@ jobs:
           text = path.read_text()
           settings = {
               "rules": "chinese",
-              "maxVisits": "8",
+              "maxVisits": "4",
               "numSearchThreads": "2",
               "allowResignation": "false",
               "logToStderr": "true",
@@ -89,5 +90,13 @@ jobs:
           echo "KATAGO_MODEL=$PWD/.katago/smoke-model.bin.gz" >> "$GITHUB_ENV"
           echo "Config and model prepared; model gzip integrity check passed."
 
-      - name: Run real engine, GTP, history, capture, referee and AI-vs-AI tests
+      - name: Run real engine GTP and referee smoke tests
         run: node --test scripts/katago-smoke.js
+
+      - name: Install headless Chromium for real browser board testing
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+
+      - name: Run full natural self-play, HTTP API and browser board integration
+        run: node --test scripts/katago-integration-test.js

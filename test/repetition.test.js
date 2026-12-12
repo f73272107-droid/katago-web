@@ -38,11 +38,8 @@ test("a repeated whole-board situation from a multi-ko cycle is rejected", () =>
   board[at(15, 15)] = WHITE;
   const game = createGame({ board, toPlay: BLACK });
   const repeated = game.board.slice();
-  // Model the exact global situation reached after a multi-ko cycle.
   game.history.add(situation(repeated, BLACK));
   assert.equal(isLegalMove(game, 0, 0), true);
-  // A legal move cannot be accepted if its resulting board and next player
-  // match a previously recorded point in the game.
   const candidate = repeated.slice();
   candidate[at(0, 0)] = BLACK;
   game.history.add(situation(candidate, WHITE));
@@ -54,8 +51,6 @@ test("long-cycle repetition is detected across intervening moves, not just immed
   const historicalBoard = game.board.slice();
   historicalBoard[at(4, 4)] = BLACK;
   historicalBoard[at(12, 12)] = WHITE;
-  // A long cycle may return to an old position many moves later. The history
-  // set must retain earlier situations rather than checking only the last move.
   game.history.add(situation(historicalBoard, BLACK));
   game = playMove(game, 4, 4);
   assert.equal(game.history.has(situation(historicalBoard, BLACK)), true);
@@ -82,7 +77,6 @@ test("Chinese-rules terminal flow requires agreement on dead stones before area 
   game = passTurn(game);
   assert.equal(game.phase, "scoring");
   assert.throws(() => scoreArea(game), /agree on dead stones/);
-
   game = proposeDeadStones(game, BLACK, [at(5, 5)]);
   game = proposeDeadStones(game, WHITE, [at(5, 5)]);
   assert.equal(game.phase, "finished");
@@ -128,7 +122,6 @@ test("Chinese area scoring shares neutral points equally", () => {
   assert.equal(score.blackMinusWhite, -7.5);
 });
 
-
 function makeKoFixture() {
   const board = Array(361).fill(EMPTY);
   const put = (x, y, color) => { board[at(x, y)] = color; };
@@ -145,17 +138,10 @@ function makeKoFixture() {
 test("Chinese repetition policy distinguishes simple ko from a long cycle", async () => {
   const { adjudicateRepetition } = await import("../src/game.js");
   const board = makeKoFixture();
-  const seed = createGame({ board, repetitionMode: "chinese-adjudication" });
-  const captured = playMove(createGame({ board }), 1, 2).board;
-  const key = captured.join("");
-
-  // Two-ply return is ordinary ko and remains illegal.
+  const key = playMove(createGame({ board }), 1, 2).board.join("");
   const simpleKo = createGame({ board, repetitionMode: "chinese-adjudication" });
   simpleKo.positionHistory = [key, board.join("")];
   assert.equal(isLegalMove(simpleKo, 1, 2), false);
-
-  // A four-ply cycle is a long repetition; it is played to the repetition
-  // point, then stopped for a referee ruling rather than silently scored.
   const chosei = createGame({ board, repetitionMode: "chinese-adjudication" });
   chosei.positionHistory = [key, "intervening-A", "intervening-B", board.join("")];
   const repeated = playMove(chosei, 1, 2);
@@ -163,12 +149,10 @@ test("Chinese repetition policy distinguishes simple ko from a long cycle", asyn
   assert.equal(repeated.repetition.kind, "long-cycle");
   assert.equal(repeated.repetition.cycleLength, 4);
   assert.throws(() => playMove(repeated, 1, 1), /Illegal move/);
-
   const drawn = adjudicateRepetition(repeated, "draw");
   assert.equal(drawn.phase, "finished");
   assert.deepEqual(drawn.result, { type: "draw", reason: "long-cycle" });
   assert.throws(() => scoreArea(drawn), /cannot be area-scored/);
-
   const replay = adjudicateRepetition(repeated, "replay");
   assert.equal(replay.phase, "replay-required");
   assert.deepEqual(replay.result, { type: "replay", reason: "long-cycle" });
@@ -186,7 +170,6 @@ test("Chinese repetition policy flags a six-ply repeat for adjudication without 
   assert.equal(repeated.repetition.cycleLength, 6);
 });
 
-
 test("authentic 1993 Rin Kaiho–Komatsu Hideki eternal-ko SGF replays all 333 moves and records long cycles", () => {
   const source = readFileSync(eternalKoFixturePath, "utf8");
   const [tree] = parseSgfCollection(source);
@@ -194,7 +177,6 @@ test("authentic 1993 Rin Kaiho–Komatsu Hideki eternal-ko SGF replays all 333 m
   assert.equal(tree.sequence[0].PW[0], "小松英树Komatsu Hideki");
   assert.equal(tree.sequence[0].DT[0], "1993-09-02");
   assert.equal(tree.sequence[0].RE[0], "和棋");
-
   const replay = replaySgfMainLine(tree, {
     repetitionMode: "chinese-adjudication",
     continueAfterRepetition: true,
@@ -215,13 +197,11 @@ test("a pass followed by an intervening move permits a simple-ko recapture", () 
   board[at(0, 1)] = BLACK;
   board[at(2, 1)] = BLACK;
   board[at(1, 0)] = BLACK;
-
   let game = createGame({ board, repetitionMode: "chinese-adjudication" });
-  game = playMove(game, 1, 2); // Black captures; White to play.
-  assert.equal(isLegalMove(game, 1, 1), false); // immediate recapture is forbidden.
-
-  game = passTurn(game); // White passes.
-  game = playMove(game, 10, 10); // Black uses an intervening move.
+  game = playMove(game, 1, 2);
+  assert.equal(isLegalMove(game, 1, 1), false);
+  game = passTurn(game);
+  game = playMove(game, 10, 10);
   assert.equal(game.toPlay, WHITE);
   assert.equal(isLegalMove(game, 1, 1), true);
   game = playMove(game, 1, 1);
@@ -237,12 +217,10 @@ test("long-cycle adjudication supports Chinese tournament no-result and extra-ga
   const seed = createGame({ board, repetitionMode: "chinese-adjudication" });
   seed.positionHistory = [captured.join(""), "p1", "p2", board.join("")];
   const repeated = playMove(seed, 1, 2);
-
   const noResult = adjudicateRepetition(repeated, "no-result");
   assert.equal(noResult.phase, "finished");
   assert.deepEqual(noResult.result, { type: "no-result", reason: "long-cycle" });
   assert.throws(() => scoreArea(noResult), /cannot be area-scored/);
-
   const extraGame = adjudicateRepetition(repeated, "extra-game");
   assert.equal(extraGame.phase, "replay-required");
   assert.deepEqual(extraGame.result, { type: "extra-game", reason: "long-cycle" });
@@ -270,7 +248,6 @@ test("independent reciprocal ko pairs are not enough to classify triple or quadr
   assert.equal(triple.confidence, "unclassified");
   assert.equal(triple.koPoints.length, 3);
   assert.equal(triple.koPairs, 3);
-
   const quadruple = classifyRepetitionCycle(koCycle(4), 8);
   assert.equal(quadruple.kind, "unclassified-long-cycle");
   assert.equal(quadruple.confidence, "unclassified");
@@ -278,20 +255,20 @@ test("independent reciprocal ko pairs are not enough to classify triple or quadr
   assert.equal(quadruple.koPairs, 4);
 });
 
-test("cycle classifier identifies eternal-life and two-stone-ko candidates", () => {
-  const eternalLife = classifyRepetitionCycle([
+test("cycle classifier rejects crossed independent single-ko pairs and retains two-stone-ko candidates", () => {
+  // Crossed reciprocal captures alone do not prove an eternal-life topology.
+  const crossedIndependentPairs = [
     koMove(BLACK, 40, [41]),
     koMove(WHITE, 42, [43]),
     koMove(BLACK, 43, [42]),
     koMove(WHITE, 41, [40]),
-  ], 4);
-  assert.equal(eternalLife.kind, "eternal-life-candidate");
-  assert.equal(eternalLife.confidence, "candidate");
+  ];
+  const crossed = classifyRepetitionCycle(crossedIndependentPairs, 4);
+  assert.equal(crossed.kind, "unclassified-long-cycle");
+  assert.equal(crossed.confidence, "unclassified");
+  assert.equal(crossed.koPairs, 2);
 
-  // Two unrelated sequential ko exchanges are not enough to call a shape
-  // eternal life; keep that ambiguous cycle unclassified.
-  assert.equal(classifyRepetitionCycle(koCycle(2), 4).kind, "unclassified-long-cycle");
-
+  // A multi-stone reciprocal capture retains its narrower candidate label.
   const twoStone = [
     koMove(BLACK, 100, [101, 102]),
     koMove(WHITE, 150, []),

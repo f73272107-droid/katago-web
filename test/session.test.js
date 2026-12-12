@@ -239,3 +239,16 @@ test("a second warning ends the game by forfeit and preserves both referee event
   assert.equal(match.refereeEvents.length, 2);
   assert.throws(() => getMatchScore(match), /cannot be area-scored/);
 });
+
+
+test("official match keeps a complete color-tagged GTP history including passes", () => {
+  let match = createMatch();
+  match = playMatchMove(match, 3, 3);
+  match = passMatchTurn(match);
+  match = playMatchMove(match, 4, 4);
+  assert.deepEqual(match.gtpHistory, [
+    { color: BLACK, point: 3 * 19 + 3, pass: false },
+    { color: WHITE, pass: true },
+    { color: BLACK, point: 4 * 19 + 4, pass: false },
+  ]);
+});

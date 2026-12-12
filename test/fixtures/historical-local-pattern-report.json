@@ -1,0 +1,658 @@
+{
+  "schemaVersion": 1,
+  "description": "Programmatically reconstructed from project SGF fixtures. This is a reproducible computational audit, not independent human referee review.",
+  "tripleKo1975": {
+    "moveCount": 156,
+    "koCaptureEvents": [
+      {
+        "move": 145,
+        "color": "B",
+        "playedSgf": "ja",
+        "playedGo": "K19",
+        "capturedSgf": "ia",
+        "capturedGo": "J19",
+        "region": {
+          "bounds": {
+            "left": "G",
+            "right": "M",
+            "topRow": 19,
+            "bottomRow": 17
+          },
+          "before": {
+            "columns": [
+              "G",
+              "H",
+              "J",
+              "K",
+              "L",
+              "M"
+            ],
+            "rows": [
+              "19 . X O . O X",
+              "18 X X X O . X",
+              "17 O O O O O O"
+            ],
+            "text": "19 . X O . O X\n18 X X X O . X\n17 O O O O O O"
+          },
+          "after": {
+            "columns": [
+              "G",
+              "H",
+              "J",
+              "K",
+              "L",
+              "M"
+            ],
+            "rows": [
+              "19 . X . X O X",
+              "18 X X X O . X",
+              "17 O O O O O O"
+            ],
+            "text": "19 . X . X O X\n18 X X X O . X\n17 O O O O O O"
+          }
+        }
+      },
+      {
+        "move": 146,
+        "color": "W",
+        "playedSgf": "sc",
+        "playedGo": "T17",
+        "capturedSgf": "sd",
+        "capturedGo": "T16",
+        "region": {
+          "bounds": {
+            "left": "R",
+            "right": "T",
+            "topRow": 19,
+            "bottomRow": 14
+          },
+          "before": {
+            "columns": [
+              "R",
+              "S",
+              "T"
+            ],
+            "rows": [
+              "19 X O .",
+              "18 X O X",
+              "17 X X .",
+              "16 X O X",
+              "15 X O O",
+              "14 X O O"
+            ],
+            "text": "19 X O .\n18 X O X\n17 X X .\n16 X O X\n15 X O O\n14 X O O"
+          },
+          "after": {
+            "columns": [
+              "R",
+              "S",
+              "T"
+            ],
+            "rows": [
+              "19 X O .",
+              "18 X O X",
+              "17 X X O",
+              "16 X O .",
+              "15 X O O",
+              "14 X O O"
+            ],
+            "text": "19 X O .\n18 X O X\n17 X X O\n16 X O .\n15 X O O\n14 X O O"
+          }
+        }
+      },
+      {
+        "move": 148,
+        "color": "W",
+        "playedSgf": "ia",
+        "playedGo": "J19",
+        "capturedSgf": "ja",
+        "capturedGo": "K19",
+        "region": {
+          "bounds": {
+            "left": "G",
+            "right": "M",
+            "topRow": 19,
+            "bottomRow": 17
+          },
+          "before": {
+            "columns": [
+              "G",
+              "H",
+              "J",
+              "K",
+              "L",
+              "M"
+            ],
+            "rows": [
+              "19 . X . X O X",
+              "18 X X X O . X",
+              "17 O O O O O O"
+            ],
+            "text": "19 . X . X O X\n18 X X X O . X\n17 O O O O O O"
+          },
+          "after": {
+            "columns": [
+              "G",
+              "H",
+              "J",
+              "K",
+              "L",
+              "M"
+            ],
+            "rows": [
+              "19 . X O . O X",
+              "18 X X X O . X",
+              "17 O O O O O O"
+            ],
+            "text": "19 . X O . O X\n18 X X X O . X\n17 O O O O O O"
+          }
+        }
+      },
+      {
+        "move": 149,
+        "color": "B",
+        "playedSgf": "sd",
+        "playedGo": "T16",
+        "capturedSgf": "sc",
+        "capturedGo": "T17",
+        "region": {
+          "bounds": {
+            "left": "R",
+            "right": "T",
+            "topRow": 19,
+            "bottomRow": 14
+          },
+          "before": {
+            "columns": [
+              "R",
+              "S",
+              "T"
+            ],
+            "rows": [
+              "19 X . X",
+              "18 X . X",
+              "17 X X O",
+              "16 X O .",
+              "15 X O O",
+              "14 X O O"
+            ],
+            "text": "19 X . X\n18 X . X\n17 X X O\n16 X O .\n15 X O O\n14 X O O"
+          },
+          "after": {
+            "columns": [
+              "R",
+              "S",
+              "T"
+            ],
+            "rows": [
+              "19 X . X",
+              "18 X . X",
+              "17 X X .",
+              "16 X O X",
+              "15 X O O",
+              "14 X O O"
+            ],
+            "text": "19 X . X\n18 X . X\n17 X X .\n16 X O X\n15 X O O\n14 X O O"
+          }
+        }
+      },
+      {
+        "move": 152,
+        "color": "W",
+        "playedSgf": "sc",
+        "playedGo": "T17",
+        "capturedSgf": "sd",
+        "capturedGo": "T16",
+        "region": {
+          "bounds": {
+            "left": "R",
+            "right": "T",
+            "topRow": 19,
+            "bottomRow": 14
+          },
+          "before": {
+            "columns": [
+              "R",
+              "S",
+              "T"
+            ],
+            "rows": [
+              "19 X X X",
+              "18 X . X",
+              "17 X X .",
+              "16 X O X",
+              "15 X O O",
+              "14 X O O"
+            ],
+            "text": "19 X X X\n18 X . X\n17 X X .\n16 X O X\n15 X O O\n14 X O O"
+          },
+          "after": {
+            "columns": [
+              "R",
+              "S",
+              "T"
+            ],
+            "rows": [
+              "19 X X X",
+              "18 X . X",
+              "17 X X O",
+              "16 X O .",
+              "15 X O O",
+              "14 X O O"
+            ],
+            "text": "19 X X X\n18 X . X\n17 X X O\n16 X O .\n15 X O O\n14 X O O"
+          }
+        }
+      },
+      {
+        "move": 153,
+        "color": "B",
+        "playedSgf": "ja",
+        "playedGo": "K19",
+        "capturedSgf": "ia",
+        "capturedGo": "J19",
+        "region": {
+          "bounds": {
+            "left": "G",
+            "right": "M",
+            "topRow": 19,
+            "bottomRow": 17
+          },
+          "before": {
+            "columns": [
+              "G",
+              "H",
+              "J",
+              "K",
+              "L",
+              "M"
+            ],
+            "rows": [
+              "19 . X O . O X",
+              "18 X X X O . X",
+              "17 O O O O O O"
+            ],
+            "text": "19 . X O . O X\n18 X X X O . X\n17 O O O O O O"
+          },
+          "after": {
+            "columns": [
+              "G",
+              "H",
+              "J",
+              "K",
+              "L",
+              "M"
+            ],
+            "rows": [
+              "19 . X . X O X",
+              "18 X X X O . X",
+              "17 O O O O O O"
+            ],
+            "text": "19 . X . X O X\n18 X X X O . X\n17 O O O O O O"
+          }
+        }
+      },
+      {
+        "move": 155,
+        "color": "B",
+        "playedSgf": "sd",
+        "playedGo": "T16",
+        "capturedSgf": "sc",
+        "capturedGo": "T17",
+        "region": {
+          "bounds": {
+            "left": "R",
+            "right": "T",
+            "topRow": 19,
+            "bottomRow": 14
+          },
+          "before": {
+            "columns": [
+              "R",
+              "S",
+              "T"
+            ],
+            "rows": [
+              "19 X X X",
+              "18 X . X",
+              "17 X X O",
+              "16 X O .",
+              "15 X O O",
+              "14 X O O"
+            ],
+            "text": "19 X X X\n18 X . X\n17 X X O\n16 X O .\n15 X O O\n14 X O O"
+          },
+          "after": {
+            "columns": [
+              "R",
+              "S",
+              "T"
+            ],
+            "rows": [
+              "19 X X X",
+              "18 X . X",
+              "17 X X .",
+              "16 X O X",
+              "15 X O O",
+              "14 X O O"
+            ],
+            "text": "19 X X X\n18 X . X\n17 X X .\n16 X O X\n15 X O O\n14 X O O"
+          }
+        }
+      },
+      {
+        "move": 156,
+        "color": "W",
+        "playedSgf": "ia",
+        "playedGo": "J19",
+        "capturedSgf": "ja",
+        "capturedGo": "K19",
+        "region": {
+          "bounds": {
+            "left": "G",
+            "right": "M",
+            "topRow": 19,
+            "bottomRow": 17
+          },
+          "before": {
+            "columns": [
+              "G",
+              "H",
+              "J",
+              "K",
+              "L",
+              "M"
+            ],
+            "rows": [
+              "19 . X . X O X",
+              "18 X X X O . X",
+              "17 O O O O O O"
+            ],
+            "text": "19 . X . X O X\n18 X X X O . X\n17 O O O O O O"
+          },
+          "after": {
+            "columns": [
+              "G",
+              "H",
+              "J",
+              "K",
+              "L",
+              "M"
+            ],
+            "rows": [
+              "19 . X O . O X",
+              "18 X X X O . X",
+              "17 O O O O O O"
+            ],
+            "text": "19 . X O . O X\n18 X X X O . X\n17 O O O O O O"
+          }
+        }
+      }
+    ],
+    "fullBoardRepeats": [],
+    "note": "Eight journal-annotated one-stone ko-capture moves; each crop is a local window around the played and captured points."
+  },
+  "eternalLife1993": {
+    "moveCount": 333,
+    "cycleCoordinatesSgf": [
+      "ar",
+      "es",
+      "cs",
+      "aq",
+      "bs",
+      "ds"
+    ],
+    "cycleCoordinatesGo": [
+      "A2",
+      "E1",
+      "C1",
+      "A3",
+      "B1",
+      "D1"
+    ],
+    "cycleMoves": [
+      {
+        "move": 323,
+        "color": "B",
+        "coordSgf": "ar",
+        "coordGo": "A2",
+        "capturedSgf": [
+          "aq"
+        ],
+        "capturedGo": [
+          "A3"
+        ]
+      },
+      {
+        "move": 324,
+        "color": "W",
+        "coordSgf": "es",
+        "coordGo": "E1",
+        "capturedSgf": [],
+        "capturedGo": []
+      },
+      {
+        "move": 325,
+        "color": "B",
+        "coordSgf": "cs",
+        "coordGo": "C1",
+        "capturedSgf": [
+          "ds",
+          "es"
+        ],
+        "capturedGo": [
+          "D1",
+          "E1"
+        ]
+      },
+      {
+        "move": 326,
+        "color": "W",
+        "coordSgf": "aq",
+        "coordGo": "A3",
+        "capturedSgf": [
+          "ar"
+        ],
+        "capturedGo": [
+          "A2"
+        ]
+      },
+      {
+        "move": 327,
+        "color": "B",
+        "coordSgf": "bs",
+        "coordGo": "B1",
+        "capturedSgf": [],
+        "capturedGo": []
+      },
+      {
+        "move": 328,
+        "color": "W",
+        "coordSgf": "ds",
+        "coordGo": "D1",
+        "capturedSgf": [
+          "cs",
+          "bs"
+        ],
+        "capturedGo": [
+          "C1",
+          "B1"
+        ]
+      }
+    ],
+    "localRegion": {
+      "bounds": {
+        "left": "A",
+        "right": "E",
+        "topRow": 3,
+        "bottomRow": 1
+      },
+      "snapshots": [
+        {
+          "afterMove": 322,
+          "board": {
+            "columns": [
+              "A",
+              "B",
+              "C",
+              "D",
+              "E"
+            ],
+            "rows": [
+              "3 O X O X X",
+              "2 . O O X X",
+              "1 O . . O ."
+            ],
+            "text": "3 O X O X X\n2 . O O X X\n1 O . . O ."
+          }
+        },
+        {
+          "afterMove": 323,
+          "board": {
+            "columns": [
+              "A",
+              "B",
+              "C",
+              "D",
+              "E"
+            ],
+            "rows": [
+              "3 . X O X X",
+              "2 X O O X X",
+              "1 O . . O ."
+            ],
+            "text": "3 . X O X X\n2 X O O X X\n1 O . . O ."
+          }
+        },
+        {
+          "afterMove": 324,
+          "board": {
+            "columns": [
+              "A",
+              "B",
+              "C",
+              "D",
+              "E"
+            ],
+            "rows": [
+              "3 . X O X X",
+              "2 X O O X X",
+              "1 O . . O O"
+            ],
+            "text": "3 . X O X X\n2 X O O X X\n1 O . . O O"
+          }
+        },
+        {
+          "afterMove": 325,
+          "board": {
+            "columns": [
+              "A",
+              "B",
+              "C",
+              "D",
+              "E"
+            ],
+            "rows": [
+              "3 . X O X X",
+              "2 X O O X X",
+              "1 O . X . ."
+            ],
+            "text": "3 . X O X X\n2 X O O X X\n1 O . X . ."
+          }
+        },
+        {
+          "afterMove": 326,
+          "board": {
+            "columns": [
+              "A",
+              "B",
+              "C",
+              "D",
+              "E"
+            ],
+            "rows": [
+              "3 O X O X X",
+              "2 . O O X X",
+              "1 O . X . ."
+            ],
+            "text": "3 O X O X X\n2 . O O X X\n1 O . X . ."
+          }
+        },
+        {
+          "afterMove": 327,
+          "board": {
+            "columns": [
+              "A",
+              "B",
+              "C",
+              "D",
+              "E"
+            ],
+            "rows": [
+              "3 O X O X X",
+              "2 . O O X X",
+              "1 O X X . ."
+            ],
+            "text": "3 O X O X X\n2 . O O X X\n1 O X X . ."
+          }
+        },
+        {
+          "afterMove": 328,
+          "board": {
+            "columns": [
+              "A",
+              "B",
+              "C",
+              "D",
+              "E"
+            ],
+            "rows": [
+              "3 O X O X X",
+              "2 . O O X X",
+              "1 O . . O ."
+            ],
+            "text": "3 O X O X X\n2 . O O X X\n1 O . . O ."
+          }
+        }
+      ]
+    },
+    "fullBoardRepeats": [
+      {
+        "priorMove": 322,
+        "repeatAtMove": 328,
+        "period": 6
+      },
+      {
+        "priorMove": 323,
+        "repeatAtMove": 329,
+        "period": 6
+      },
+      {
+        "priorMove": 324,
+        "repeatAtMove": 330,
+        "period": 6
+      },
+      {
+        "priorMove": 325,
+        "repeatAtMove": 331,
+        "period": 6
+      },
+      {
+        "priorMove": 326,
+        "repeatAtMove": 332,
+        "period": 6
+      },
+      {
+        "priorMove": 327,
+        "repeatAtMove": 333,
+        "period": 6
+      }
+    ],
+    "fullBoardRepeatVerified": true
+  },
+  "sourceLimitations": {
+    "cwi1975ArchiveBytes": "not retrieved",
+    "cwi1993ArchiveBytes": "not retrieved",
+    "humanIndependentRefereeReview": "pending"
+  }
+}

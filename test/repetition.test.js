@@ -86,8 +86,8 @@ test("Chinese-rules terminal flow requires agreement on dead stones before area 
   game = proposeDeadStones(game, WHITE, [at(5, 5)]);
   assert.equal(game.phase, "finished");
   const score = scoreArea(game);
-  assert.equal(score.black, 1);
-  assert.equal(score.white, 1);
+  assert.equal(score.black, 180.5);
+  assert.equal(score.white, 180.5);
   assert.equal(score.komi, 7.5);
   assert.equal(score.blackMinusWhite, -7.5);
   assert.equal(score.winner, WHITE);
@@ -110,7 +110,7 @@ test("a disputed life-and-death position resumes play instead of being auto-scor
   assert.equal(game.toPlay, WHITE);
 });
 
-test("Chinese area scoring leaves shared neutral points unassigned", () => {
+test("Chinese area scoring shares neutral points equally", () => {
   const board = Array(361).fill(EMPTY);
   for (let y = 0; y < 19; y += 1) {
     for (let x = 0; x < 9; x += 1) board[at(x, y)] = BLACK;
@@ -122,8 +122,8 @@ test("Chinese area scoring leaves shared neutral points unassigned", () => {
   game = proposeDeadStones(game, BLACK, []);
   game = proposeDeadStones(game, WHITE, []);
   const score = scoreArea(game);
-  assert.equal(score.black, 171);
-  assert.equal(score.white, 171);
+  assert.equal(score.black, 180.5);
+  assert.equal(score.white, 180.5);
   assert.equal(score.blackMinusWhite, -7.5);
 });
 

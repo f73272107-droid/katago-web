@@ -3,9 +3,12 @@ import assert from "node:assert/strict";
 import {
   BLACK, WHITE, BOARD_SIZE, createGame, getGroup, isLegalMove,
   playMove, passTurn, isGameOver, scoreArea, pointToIndex,
+  proposeDeadStones, resumePlayAfterDispute,
 } from "../src/game.js";
 
-test("creates an empty 19x19 board with Chinese-rule komi", () => {
+const idx = (x, y) => pointToIndex(x, y);
+
+test("creates an empty 19x19 board with 7.5 komi", () => {
   const game = createGame();
   assert.equal(game.board.length, BOARD_SIZE * BOARD_SIZE);
   assert.ok(game.board.every((point) => point === 0));
@@ -22,53 +25,154 @@ test("rejects out-of-range, occupied, and out-of-turn moves", () => {
   assert.equal(isLegalMove(after, 3, 3), false);
 });
 
-test("joins adjacent same-color stones into one group", () => {
+test("calculates connected groups and distinct liberties", () => {
   let game = createGame();
   game = playMove(game, 3, 3);
   game = playMove(game, 10, 10);
   game = playMove(game, 3, 4);
-  const group = getGroup(game.board, pointToIndex(3, 3));
+  const group = getGroup(game.board, idx(3, 3));
   assert.equal(group.color, BLACK);
   assert.equal(group.stones.length, 2);
-  assert.ok(group.liberties.size > 0);
+  assert.equal(group.liberties.size, 6);
 });
 
-test("captures a surrounded stone and records the capture", () => {
+test("captures a stone on the board edge", () => {
   let game = createGame();
   game = playMove(game, 1, 0); // B
   game = playMove(game, 0, 0); // W
   game = playMove(game, 10, 10); // B
   game = playMove(game, 0, 1); // W
   game = playMove(game, 1, 1); // B captures W at (0,0)
-  assert.equal(game.board[pointToIndex(0, 0)], 0);
+  assert.equal(game.board[idx(0, 0)], 0);
   assert.equal(game.captures[BLACK], 1);
 });
 
+test("captures an entire connected group, not just one stone", () => {
+  const board = Array(361).fill(0);
+  board[idx(1, 1)] = WHITE;
+  board[idx(1, 2)] = WHITE;
+  board[idx(0, 1)] = BLACK;
+  board[idx(0, 2)] = BLACK;
+  board[idx(1, 0)] = BLACK;
+  board[idx(1, 3)] = BLACK;
+  board[idx(2, 1)] = BLACK;
+  board[idx(2, 2)] = BLACK;
+  const game = createGame({ board, toPlay: BLACK });
+  const next = playMove(game, 0, 0);
+  assert.equal(next.board[idx(1, 1)], EMPTY);
+  assert.equal(next.board[idx(1, 2)], EMPTY);
+  assert.equal(next.captures[BLACK], 2);
+});
+
 test("rejects suicide", () => {
-  let game = createGame();
-  game = playMove(game, 1, 0); // B
-  game = playMove(game, 10, 10); // W
-  game = playMove(game, 0, 1); // B
-  game = playMove(game, 10, 11); // W
-  assert.equal(isLegalMove(game, 0, 0), false);
+  const board = Array(361).fill(0);
+  board[idx(1, 0)] = WHITE;
+  board[idx(0, 1)] = WHITE;
+  board[idx(2, 1)] = WHITE;
+  board[idx(1, 2)] = WHITE;
+  const game = createGame({ board, toPlay: BLACK });
+  assert.equal(isLegalMove(game, 1, 1), false);
 });
 
-test("two consecutive passes end the game", () => {
+test("allows a move that captures even if the played stone had no liberties before capture", () => {
+  const board = Array(361).fill(0);
+  board[idx(0, 1)] = WHITE;
+  board[idx(1, 0)] = WHITE;
+  board[idx(2, 1)] = WHITE;
+  const game = createGame({ board, toPlay: BLACK });
+  assert.equal(isLegalMove(game, 1, 1), true);
+  const next = playMove(game, 1, 1);
+  assert.equal(next.board[idx(1, 1)], BLACK);
+  assert.equal(next.captures[BLACK], 3);
+});
+
+test("prevents immediate ko recapture by situational superko", () => {
+  const board = Array(361).fill(0);
+  board[idx(1, 1)] = WHITE;
+  board[idx(0, 1)] = BLACK;
+  board[idx(1, 0)] = BLACK;
+  board[idx(2, 1)] = BLACK;
+  board[idx(0, 2)] = WHITE;
+  board[idx(2, 2)] = WHITE;
+  board[idx(1, 3)] = WHITE;
+  const game = createGame({ board, toPlay: BLACK });
+  const capture = playMove(game, 1, 2);
+  assert.equal(capture.board[idx(1, 1)], EMPTY);
+  assert.equal(isLegalMove(capture, 1, 1), false);
+});
+
+test("two passes enter scoring and prohibit further board moves", () => {
   let game = createGame();
   game = passTurn(game);
+  assert.equal(game.phase, "playing");
+  game = passTurn(game);
+  assert.equal(game.phase, "scoring");
   assert.equal(isGameOver(game), false);
-  game = passTurn(game);
-  assert.equal(isGameOver(game), true);
-  assert.throws(() => passTurn(game), /ended/);
+  assert.equal(isLegalMove(game, 3, 3), false);
+  assert.throws(() => passTurn(game), /playing phase/);
 });
 
-test("area scoring counts stones, surrounded empty points, and komi", () => {
-  const game = createGame();
-  const result = scoreArea(game);
-  assert.equal(result.black, 0);
-  assert.equal(result.white, 0);
-  assert.equal(result.komi, 7.5);
-  assert.equal(result.winner, WHITE);
+test("passing is not rejected by the superko repetition table", () => {
+  let game = createGame();
+  game = passTurn(game);
+  game = passTurn(game);
+  assert.equal(game.phase, "scoring");
+});
+
+test("dead-stone agreement finalizes the game and removes agreed groups for scoring", () => {
+  const board = Array(361).fill(0);
+  board[idx(0, 0)] = BLACK;
+  board[idx(18, 18)] = WHITE;
+  board[idx(5, 5)] = WHITE; // proposed dead stone
+  let game = createGame({ board });
+  game = passTurn(game);
+  game = passTurn(game);
+  assert.throws(() => scoreArea(game), /agree on dead stones/);
+  game = proposeDeadStones(game, BLACK, [idx(5, 5)]);
+  assert.equal(game.phase, "scoring");
+  game = proposeDeadStones(game, WHITE, [idx(5, 5)]);
+  assert.equal(game.phase, "finished");
+  assert.ok(isGameOver(game));
+  assert.equal(game.agreedDeadStones.size, 1);
+  const score = scoreArea(game);
+  assert.equal(score.komi, 7.5);
+  assert.equal(score.black, 1);
+  assert.equal(score.white, 1);
+});
+
+test("a disagreement on dead stones can resume play", () => {
+  const board = Array(361).fill(0);
+  board[idx(5, 5)] = BLACK;
+  board[idx(10, 10)] = WHITE;
+  let game = createGame({ board });
+  game = passTurn(game);
+  game = passTurn(game);
+  game = proposeDeadStones(game, BLACK, [idx(5, 5)]);
+  game = proposeDeadStones(game, WHITE, []);
+  assert.equal(game.phase, "scoring");
+  game = resumePlayAfterDispute(game);
+  assert.equal(game.phase, "playing");
+  assert.equal(game.consecutivePasses, 0);
+  assert.equal(game.toPlay, WHITE); // second passer moves first
+});
+
+test("area scoring counts surrounded territory, stones, neutral points, and komi", () => {
+  const board = Array(361).fill(0);
+  board[idx(0, 0)] = BLACK;
+  board[idx(18, 18)] = WHITE;
+  // Black controls (1,0), (0,1), and (1,1) only if surrounded region logic
+  // reaches a single-color boundary; this minimal board intentionally leaves
+  // almost all other points neutral.
+  let game = createGame({ board });
+  game = passTurn(game);
+  game = passTurn(game);
+  game = proposeDeadStones(game, BLACK, []);
+  game = proposeDeadStones(game, WHITE, []);
+  const score = scoreArea(game);
+  assert.equal(score.black, 1);
+  assert.equal(score.white, 1);
+  assert.equal(score.blackMinusWhite, -7.5);
+  assert.equal(score.winner, WHITE);
 });
 
 test("pointToIndex validates coordinates", () => {

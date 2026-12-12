@@ -170,7 +170,7 @@ test("Chinese repetition policy distinguishes simple ko from a long cycle", asyn
 
   const replay = adjudicateRepetition(repeated, "replay");
   assert.equal(replay.phase, "replay-required");
-  assert.deepEqual(replay.result, { type: "replay", reason: "chosei" });
+  assert.deepEqual(replay.result, { type: "replay", reason: "long-cycle" });
   assert.throws(() => adjudicateRepetition(replay, "draw"), /no pending repetition/);
 });
 

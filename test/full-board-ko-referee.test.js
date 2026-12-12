@@ -13,11 +13,12 @@ const at = (x, y) => y * 19 + x;
 // genuine immediate-ko recapture rather than an arbitrary reciprocal array.
 function singleKoBoard(x, y) {
   const board = Array(19 * 19).fill(0);
-  for (const [dx, dy] of [[0, 0], [-1, 1], [1, 1], [0, 2], [-1, 0], [1, 0], [0, -1]]) {
+  for (const [dx, dy] of [[-1, 1], [1, 1], [0, 2], [-1, 0], [1, 0], [0, -1]]) {
     const px = x + dx, py = y + dy;
     assert.ok(px >= 0 && px < 19 && py >= 0 && py < 19);
-    board[at(px, py)] = (dx === 0 && dy === 1) ? WHITE : BLACK;
+    board[at(px, py)] = BLACK;
   }
+  board[at(x, y + 1)] = WHITE;
   return board;
 }
 

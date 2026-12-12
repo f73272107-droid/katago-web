@@ -134,3 +134,24 @@ test("official match API enforces the tournament's configured repetition outcome
   assert.throws(() => createMatch({ repetitionOutcomes: ["draw", "draw"] }), /non-empty unique list/);
   assert.throws(() => createMatch({ repetitionOutcomes: ["replay", "invalid"] }), /non-empty unique list/);
 });
+
+test("official match API rejects repetition outcomes excluded by tournament settings", () => {
+  const board = Array(361).fill(EMPTY);
+  const put = (x, y, color) => { board[y * 19 + x] = color; };
+  put(1, 1, WHITE);
+  put(0, 2, WHITE);
+  put(2, 2, WHITE);
+  put(1, 3, WHITE);
+  put(0, 1, BLACK);
+  put(2, 1, BLACK);
+  put(1, 0, BLACK);
+
+  const capturedBoard = playMove(createGame({ board }), 1, 2).board.join("");
+  let match = createMatch({ board, repetitionOutcomes: ["no-result"] });
+  match.positionHistory = [capturedBoard, "intervening-1", "intervening-2", board.join("")];
+  match = playMatchMove(match, 1, 2);
+  assert.equal(match.phase, "repetition-adjudication");
+  assert.throws(() => ruleOnMatchRepetition(match, "draw"), /not enabled/);
+  match = ruleOnMatchRepetition(match, "no-result");
+  assert.equal(match.result.type, "no-result");
+});

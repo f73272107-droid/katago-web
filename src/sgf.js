@@ -5,6 +5,24 @@ import {
 
 const COLOR = { B: BLACK, W: WHITE };
 
+const TEXT_PROPERTIES = new Set(["C", "GC"]);
+const SIMPLE_TEXT_PROPERTIES = new Set([
+  "AN", "BR", "BT", "CA", "CP", "DT", "EV", "GN", "N", "ON",
+  "OT", "PB", "PC", "PW", "RE", "RO", "RU", "SO", "US", "WR", "WT",
+]);
+
+function normalizePropertyValue(id, value) {
+  if (TEXT_PROPERTIES.has(id)) {
+    return value
+      .replace(/\\r\\n|\\n\\r|\\r|\\n/g, "\\n")
+      .replace(/[\\t\\v\\f ]/g, " ");
+  }
+  if (SIMPLE_TEXT_PROPERTIES.has(id)) {
+    return value.replace(/[\\t\\v\\f \\r\\n]+/g, " ");
+  }
+  return value;
+}
+
 function syntax(message, offset) {
   return new SyntaxError(`Invalid SGF at character ${offset}: ${message}`);
 }
@@ -45,14 +63,19 @@ export function parseSgfCollection(source) {
     const properties = Object.create(null);
     while (true) {
       skipWhitespace();
-      const match = /^[A-Z]+/.exec(source.slice(i));
+      // Historical SGF readers ignored lowercase letters in property IDs
+      // (for example, Black -> B and SiZe -> SZ). Consume the raw spelling,
+      // but store the normalized identifier.
+      const match = /^[A-Za-z]+/.exec(source.slice(i));
       if (!match) break;
-      const id = match[0];
-      i += id.length;
+      const rawId = match[0];
+      const id = rawId.replace(/[a-z]/g, "");
+      if (!id) throw syntax("Invalid property identifier", i);
+      i += rawId.length;
       skipWhitespace();
       if (source[i] !== "[") throw syntax(`Property ${id} has no value`, i);
       const values = [];
-      while (source[i] === "[") values.push(parseValue());
+      while (source[i] === "[") values.push(normalizePropertyValue(id, parseValue()));
       if (Object.hasOwn(properties, id)) properties[id].push(...values);
       else properties[id] = values;
     }
@@ -137,6 +160,43 @@ function buildRootGame(root, { repetitionMode = "situational-superko" } = {}) {
   const toPlay = player === undefined ? BLACK : COLOR[player];
   if (toPlay !== BLACK && toPlay !== WHITE) throw new Error(`Invalid SGF player to play: ${player}`);
   return createGame({ board, toPlay, komi, repetitionMode });
+}
+
+/**
+ * Decode SGF bytes using the root CA property. SGF syntax is ASCII-compatible;
+ * ISO-8859-1 is the FF[4] default when CA is absent. Latin-1 is decoded
+ * byte-for-codepoint here (TextDecoder aliases ISO-8859-1 to Windows-1252).
+ */
+export function decodeSgfBytes(input) {
+  const bytes = input instanceof Uint8Array
+    ? input
+    : input instanceof ArrayBuffer
+      ? new Uint8Array(input)
+      : ArrayBuffer.isView(input)
+        ? new Uint8Array(input.buffer, input.byteOffset, input.byteLength)
+        : null;
+  if (!bytes) throw new TypeError("SGF bytes must be a Uint8Array, ArrayBuffer, or byte view.");
+
+  let latin1 = "";
+  for (let offset = 0; offset < bytes.length; offset += 1) {
+    latin1 += String.fromCharCode(bytes[offset]);
+  }
+  const preliminaryTrees = parseSgfCollection(latin1);
+  const charset = one(preliminaryTrees[0].sequence[0], "CA") ?? "ISO-8859-1";
+  const normalized = charset.trim().toLowerCase().replace(/_/g, "-");
+  if (["iso-8859-1", "iso8859-1", "latin1", "latin-1", "l1", "cp819", "ibm819"].includes(normalized)) {
+    return latin1;
+  }
+  try {
+    return new TextDecoder(charset, { fatal: true }).decode(bytes);
+  } catch (error) {
+    throw new Error(`Unsupported or invalid SGF character encoding CA[${charset}]: ${error.message}`);
+  }
+}
+
+/** Parse an SGF byte stream, honoring the root CA charset declaration. */
+export function parseSgfBytes(input) {
+  return parseSgfCollection(decodeSgfBytes(input));
 }
 
 /**

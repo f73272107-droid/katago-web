@@ -110,3 +110,18 @@ test("official match API routes pass, scoring agreement, dispute and area scorin
   assert.equal(disputed.phase, "playing");
   assert.equal(disputed.consecutivePasses, 0);
 });
+
+test("match API lets the side claiming a dead group take the first dispute move", () => {
+  const board = Array(361).fill(EMPTY);
+  board[5 * 19 + 5] = BLACK;
+  board[10 * 19 + 10] = WHITE;
+  let game = createMatch({ board });
+  game = passMatchTurn(game);
+  game = passMatchTurn(game);
+  game = submitDeadStoneProposal(game, BLACK, [5 * 19 + 5]);
+  game = submitDeadStoneProposal(game, WHITE, []);
+  assert.equal(game.phase, "scoring");
+  game = resumeDisputedMatch(game, { toPlay: BLACK });
+  assert.equal(game.phase, "playing");
+  assert.equal(game.toPlay, BLACK);
+});

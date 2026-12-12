@@ -327,7 +327,7 @@ export function scoreArea(game) {
     white,
     komi: game.komi,
     blackMinusWhite,
-    winner: blackMinusWhite > 0 ? BLACK : WHITE,
+    winner: blackMinusWhite > 0 ? BLACK : blackMinusWhite < 0 ? WHITE : null,
   };
 }
 

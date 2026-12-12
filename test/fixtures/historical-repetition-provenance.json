@@ -38,14 +38,33 @@
         "projectFixtureByteIdentityVerified": false,
         "projectGitBlobSha": "2b242462d9a564b15e30d312c1ca5277faaaac76",
         "sha256": null,
-        "moveReplayIndependentlyVerified": false
+        "moveReplayIndependentlyVerified": false,
+        "projectFixtureSha256": "2151c45cb392597d2dc75cb0c6ecae75e842f1a578d40fdd465d27a0984f3803",
+        "projectFixtureByteLength": 1081,
+        "externalByteIdentityVerified": false
       },
       "independentRuling": {
         "status": "externally-corroborated-not-yet-formally-reviewed",
         "ruling": "Void / no result",
         "source": "CWI game index and British Go Journal commentary"
       },
-      "status": "pending-source-byte-verification-and-independent-replay"
+      "status": "pending-source-byte-verification-and-independent-replay",
+      "projectFixtureIntegrity": {
+        "projectFixtureByteLength": 1081,
+        "projectFixtureSha256": "2151c45cb392597d2dc75cb0c6ecae75e842f1a578d40fdd465d27a0984f3803",
+        "projectFixtureMoveNodes": 156,
+        "sgfHeader": {
+          "FF": "4",
+          "EV": "14th Judan",
+          "RO": "1",
+          "PB": "Kato Masao",
+          "PW": "Cho Chikun",
+          "RE": "Void",
+          "DT": "1975-07-10",
+          "SZ": "19",
+          "GC": "Triple ko"
+        }
+      }
     },
     {
       "caseId": "eternal-ko-1993-rin-komatsu",
@@ -83,7 +102,10 @@
         "projectFixtureByteIdentityVerified": false,
         "projectGitBlobSha": "ccf09c8588f76513000e388a7d5874b3778033a6",
         "sha256": null,
-        "moveReplayIndependentlyVerified": false
+        "moveReplayIndependentlyVerified": false,
+        "projectFixtureSha256": "1c7c1d076c5957f355ff48dd9461769763ca524ae597091e04df94210a78ba44",
+        "projectFixtureByteLength": 2501,
+        "externalByteIdentityVerified": false
       },
       "independentRuling": {
         "status": "official-historical-outcome-corroborated-move-level-referee-record-pending",
@@ -121,7 +143,21 @@
         "precision": null,
         "recall": null
       },
-      "status": "pending-source-byte-verification-and-independent-replay"
+      "status": "pending-source-byte-verification-and-independent-replay",
+      "projectFixtureIntegrity": {
+        "projectFixtureByteLength": 2501,
+        "projectFixtureSha256": "1c7c1d076c5957f355ff48dd9461769763ca524ae597091e04df94210a78ba44",
+        "projectFixtureMoveNodes": 333,
+        "sgfHeader": {
+          "SZ": "19",
+          "PB": "Rin Kaiho",
+          "PW": "Komatsu Hideki",
+          "DT": "1993-09-02",
+          "EV": "49th Honinbo league",
+          "PC": "Tokyo, Nihon Kiin, Japan"
+        },
+        "notes": "SGF RE property is Japanese text and was not independently interpreted here; external result evidence is recorded separately."
+      }
     },
     {
       "caseId": "chinese-rules-2002-diagram-4",

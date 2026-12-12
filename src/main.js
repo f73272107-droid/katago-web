@@ -48,8 +48,10 @@ function renderBoard() {
     button.type = "button";
     button.className = "point";
     button.dataset.index = String(index);
-    button.style.left = `${(x / (BOARD_SIZE - 1)) * 100}%`;
-    button.style.top = `${(y / (BOARD_SIZE - 1)) * 100}%`;
+    if (button.style) {
+      button.style.left = `${(x / (BOARD_SIZE - 1)) * 100}%`;
+      button.style.top = `${(y / (BOARD_SIZE - 1)) * 100}%`;
+    }
     button.setAttribute("role", "gridcell");
     button.setAttribute("aria-label", `${String.fromCharCode(65 + x + (x >= 8 ? 1 : 0))}${19-y}`);
     if (lastMove === index) button.classList.add("last");

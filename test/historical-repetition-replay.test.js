@@ -73,7 +73,9 @@ test("SGF setup stones, rectangular ranges, PL and pass nodes are replayed", () 
 });
 
 test("illegal suicide is reported and the board is rolled back", () => {
-  const replay = replaySgf("(;SZ[3]AB[ba][ab][bc][cb];B[bb])");
+  // White stones occupy all four orthogonal neighbors; Black has no adjacent
+  // friendly group to connect to and cannot capture any of the White stones.
+  const replay = replaySgf("(;SZ[3]AW[ba][ab][bc][cb];B[bb])");
   assert.deepEqual(replay.errors.map((error) => error.type), ["suicide"]);
   assert.equal(replay.moves[0].legal, false);
   assert.equal(replay.snapshots[0], replay.snapshots[1]);

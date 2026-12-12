@@ -36,6 +36,11 @@
           "type": "public_CWI_game_database_mirror",
           "url": "https://github.com/agomes42/Go/blob/787d105bafa91102873afc16c67019674ff45170/Cho_Chikun/1975-07-10.sgf",
           "claim": "Public mirror whose README states that its Cho Chikun professional-game SGFs are sourced from the CWI game database."
+        },
+        {
+          "type": "third_party_mirror_of_cwi_full_archive",
+          "url": "https://github.com/dltldhs03-code/baduk-ai-lab/tree/8c806a387a94b105cfbe04a59bae94b0a729cfbe/data/raw",
+          "claim": "Pinned repository commit contains a 46,179,460-byte cwi-pro-games.tgz archive described by its maintainer as downloaded from CWI on 2026-06-01. The target SGF was extracted from this third-party archive copy; direct CWI byte identity remains unverified."
         }
       ],
       "sourceIntegrity": {
@@ -52,7 +57,14 @@
         "externalMirrorGitBlobSha": "1e6ddc15c76683e6226a39a364002a4ac1950eea",
         "externalMirrorByteLength": 1115,
         "moveSequenceIdentical": true,
-        "cwiDirectSgfByteIdentity": "not verified; direct .sgf endpoint was not retrievable in this environment"
+        "cwiDirectSgfByteIdentity": "not verified; third-party archive mirror is not a direct CWI response",
+        "thirdPartyArchiveMirrorRetrieved": true,
+        "thirdPartyArchiveExtractedByteLength": 1090,
+        "thirdPartyArchiveExtractedSha256": "b61ee2c43c9c008ed5a90b977683ef77cc355147b8ac8beaeb6adc0433981544",
+        "thirdPartyArchiveExtractedGitBlobSha": "552afdad0905674c302bfce9d20c5381bf4d4e9c",
+        "thirdPartyArchiveExtractedMoveCount": 156,
+        "thirdPartyArchiveExtractedByteIdentityWithProjectFixture": false,
+        "thirdPartyArchiveExtractedMoveSequenceIdentityWithProjectFixture": true
       },
       "independentRuling": {
         "status": "externally-corroborated-not-yet-formally-reviewed",
@@ -148,6 +160,23 @@
           ]
         },
         "limitation": "The replay verifies legality and the journal-annotated one-stone captures; the local three-ko topology remains classified from the cited specialist/journal sources, not independently certified by a human referee."
+      },
+      "cwiArchiveMirrorExtraction": {
+        "archiveRepository": "dltldhs03-code/baduk-ai-lab",
+        "archiveRepositoryCommit": "8c806a387a94b105cfbe04a59bae94b0a729cfbe",
+        "archivePath": "data/raw/cwi-pro-games.tgz",
+        "archiveGitBlobSha": "483ec7664f6c0a772a59ddb5d631efd7bdb703bc",
+        "archiveByteLength": 46179460,
+        "archiveSha256": "9eef41627b38c6c7035cfb8e3ec5f6c8d63a555f735659551779df3fa1fa422d",
+        "archiveProvenance": "third-party GitHub repository describes this file as a CWI archive copy downloaded 2026-06-01; not a direct CWI server response",
+        "archiveMember": "games/unusual/triple_ko_4.sgf",
+        "savedFixture": "test/fixtures/source-copies/cwi-archive-mirror/triple_ko_4.sgf",
+        "byteLength": 1090,
+        "sha256": "b61ee2c43c9c008ed5a90b977683ef77cc355147b8ac8beaeb6adc0433981544",
+        "gitBlobSha": "552afdad0905674c302bfce9d20c5381bf4d4e9c",
+        "moveCount": 156,
+        "projectFixtureByteIdentity": false,
+        "moveSequenceIdenticalToProjectFixture": true
       }
     },
     {
@@ -184,6 +213,11 @@
           "type": "public_professional_go_dataset_mirror",
           "url": "https://github.com/wangjinzhuo/pgd/blob/b1e006b49dc286f8c513953e5caad0901cd2e895/All/1993-09-02_日本第49届本因坊循环圈比赛49th Honinbo league_林海峰Rin Kaiho_十段_小松英树Komatsu Hideki_8 dan_和棋_v1.sgf",
           "claim": "Public Professional Go Dataset mirror containing the same SGF blob as the project fixture."
+        },
+        {
+          "type": "third_party_mirror_of_cwi_full_archive",
+          "url": "https://github.com/dltldhs03-code/baduk-ai-lab/tree/8c806a387a94b105cfbe04a59bae94b0a729cfbe/data/raw",
+          "claim": "Pinned repository commit contains a 46,179,460-byte cwi-pro-games.tgz archive described by its maintainer as downloaded from CWI on 2026-06-01. The target SGF was extracted from this third-party archive copy; direct CWI byte identity remains unverified."
         }
       ],
       "sourceIntegrity": {
@@ -199,7 +233,14 @@
         "projectFixtureGitBlobSha": "ccf09c8588f76513000e388a7d5874b3778033a6",
         "externalMirrorGitBlobSha": "ccf09c8588f76513000e388a7d5874b3778033a6",
         "externalMirrorByteLength": 2501,
-        "cwiDirectSgfByteIdentity": "not verified; direct .sgf endpoint was not retrievable in this environment"
+        "cwiDirectSgfByteIdentity": "not verified; third-party archive mirror is not a direct CWI response",
+        "thirdPartyArchiveMirrorRetrieved": true,
+        "thirdPartyArchiveExtractedByteLength": 2207,
+        "thirdPartyArchiveExtractedSha256": "5d69508ad74379d2622a16dee6099867518815f9f5eaf0a54eb9c91e053077bf",
+        "thirdPartyArchiveExtractedGitBlobSha": "9f990d51c9e40da448e419c24005ba3d43c6c2ec",
+        "thirdPartyArchiveExtractedMoveCount": 333,
+        "thirdPartyArchiveExtractedByteIdentityWithProjectFixture": false,
+        "thirdPartyArchiveExtractedMoveSequenceIdentityWithProjectFixture": true
       },
       "independentRuling": {
         "status": "official-historical-outcome-corroborated-move-level-referee-record-pending",
@@ -389,6 +430,23 @@
           }
         ],
         "limitation": "The six-move whole-board repetition is independently reproduced from the SGF move sequence. The official historical ruling is externally corroborated; no independent human move-by-move referee annotation is available."
+      },
+      "cwiArchiveMirrorExtraction": {
+        "archiveRepository": "dltldhs03-code/baduk-ai-lab",
+        "archiveRepositoryCommit": "8c806a387a94b105cfbe04a59bae94b0a729cfbe",
+        "archivePath": "data/raw/cwi-pro-games.tgz",
+        "archiveGitBlobSha": "483ec7664f6c0a772a59ddb5d631efd7bdb703bc",
+        "archiveByteLength": 46179460,
+        "archiveSha256": "9eef41627b38c6c7035cfb8e3ec5f6c8d63a555f735659551779df3fa1fa422d",
+        "archiveProvenance": "third-party GitHub repository describes this file as a CWI archive copy downloaded 2026-06-01; not a direct CWI server response",
+        "archiveMember": "games/unusual/eternal_life_2.sgf",
+        "savedFixture": "test/fixtures/source-copies/cwi-archive-mirror/eternal_life_2.sgf",
+        "byteLength": 2207,
+        "sha256": "5d69508ad74379d2622a16dee6099867518815f9f5eaf0a54eb9c91e053077bf",
+        "gitBlobSha": "9f990d51c9e40da448e419c24005ba3d43c6c2ec",
+        "moveCount": 333,
+        "projectFixtureByteIdentity": false,
+        "moveSequenceIdenticalToProjectFixture": true
       }
     },
     {

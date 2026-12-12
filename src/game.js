@@ -70,6 +70,8 @@ export function createGame({ komi = KOMI, toPlay = BLACK, board: setup, repetiti
     positionHistory: [boardKey(board)],
     // One record per non-pass move; this stays index-aligned with positionHistory.
     moveHistory: [],
+    // Complete GTP replay stream, including passes; separate from cycle-analysis history.
+    gtpHistory: [],
     repetition: null,
     result: null,
     deadStoneProposals: { [BLACK]: null, [WHITE]: null },
@@ -195,6 +197,7 @@ export function playMove(game, x, y) {
     history,
     positionHistory: nextPositionHistory,
     moveHistory,
+    gtpHistory: [...(game.gtpHistory ?? []), { color, point: pointIndex(x, y), pass: false }],
     repetition,
     phase: repetition ? "repetition-adjudication" : "playing",
   };
@@ -294,6 +297,7 @@ export function passTurn(game) {
     toPlay: nextPlayer,
     consecutivePasses: game.consecutivePasses + 1,
     moveNumber: game.moveNumber + 1,
+    gtpHistory: [...(game.gtpHistory ?? []), { color: game.toPlay, pass: true }],
     phase: game.consecutivePasses + 1 === 2 ? "scoring" : "playing",
     deadStoneProposals: { [BLACK]: null, [WHITE]: null },
     agreedDeadStones: new Set(),

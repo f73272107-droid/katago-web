@@ -191,10 +191,12 @@ test("real HTTP API and browser board operations use the live KataGo service", {
     await page.waitForFunction(() =>
       document.querySelector("#start-ai-game")?.textContent.includes("开始 AI 自我对弈"),
       null, { timeout: 180000 });
-    const finalMoveNumber = Number(await page.locator("#move-number").textContent);
-    const finalAiStatus = await page.locator("#ai-status").textContent();
-    assert.ok(finalMoveNumber >= 4,
-      `actual web UI AI-vs-AI loop made consecutive referee-approved moves (moves=${finalMoveNumber}, status=${finalAiStatus})`);
+    const finalMoveText = await page.locator("#move-number").evaluate((element) => element.textContent?.trim() ?? "");
+    const finalMoveNumber = Number.parseInt(finalMoveText, 10);
+    const finalAiStatus = (await page.locator("#ai-status").innerText()).trim();
+    assert.match(finalMoveText, /^\\d+$/, `browser move counter must be numeric; received "${finalMoveText}"`);
+    assert.ok(Number.isFinite(finalMoveNumber) && finalMoveNumber >= 4,
+      `actual web UI AI-vs-AI loop made consecutive referee-approved moves (moves=${finalMoveText}, status=${finalAiStatus})`);
   } finally {
     if (browser) await browser.close();
     child.kill("SIGTERM");

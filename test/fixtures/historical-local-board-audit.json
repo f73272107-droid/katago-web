@@ -6,13 +6,34 @@
       "path": "test/fixtures/kato-masao-cho-chikun-triple-ko-1975.sgf",
       "gitBlobSha": "2b242462d9a564b15e30d312c1ca5277faaaac76",
       "moveCount": 156,
-      "projectFixtureSha256": "2151c45cb392597d2dc75cb0c6ecae75e842f1a578d40fdd465d27a0984f3803"
+      "projectFixtureSha256": "2151c45cb392597d2dc75cb0c6ecae75e842f1a578d40fdd465d27a0984f3803",
+      "archiveMirrorCopy": {
+        "path": "test/fixtures/source-copies/cwi-archive-mirror/triple_ko_4.sgf",
+        "commit": "f1a964c36634eb948ad27aaf11d93f8a4e728785",
+        "gitBlobSha": "552afdad0905674c302bfce9d20c5381bf4d4e9c",
+        "byteLength": 1090,
+        "sha256": "b61ee2c43c9c008ed5a90b977683ef77cc355147b8ac8beaeb6adc0433981544",
+        "moveCount": 156,
+        "byteIdenticalToProjectFixture": false,
+        "moveSequenceIdenticalToProjectFixture": true
+      }
     },
     "eternalLife1993": {
       "path": "test/fixtures/rin-kaiho-komatsu-hideki-eternal-ko-1993.sgf",
       "gitBlobSha": "ccf09c8588f76513000e388a7d5874b3778033a6",
       "moveCount": 333,
-      "projectFixtureSha256": "1c7c1d076c5957f355ff48dd9461769763ca524ae597091e04df94210a78ba44"
+      "projectFixtureSha256": "37361ef6b40747de57965753a59674d2a475f3bdc1f613abafe927f8c50d6c3e",
+      "projectFixtureByteLength": 2411,
+      "archiveMirrorCopy": {
+        "path": "test/fixtures/source-copies/cwi-archive-mirror/eternal_life_2.sgf",
+        "commit": "d2c2ff3a63eefed30d42727d3abc35587fb55051",
+        "gitBlobSha": "9f990d51c9e40da448e419c24005ba3d43c6c2ec",
+        "byteLength": 2207,
+        "sha256": "5d69508ad74379d2622a16dee6099867518815f9f5eaf0a54eb9c91e053077bf",
+        "moveCount": 333,
+        "byteIdenticalToProjectFixture": false,
+        "moveSequenceIdenticalToProjectFixture": true
+      }
     }
   },
   "coordinateConvention": "SGF aa is upper-left; Go coordinates A-T with I omitted, rows 19 to 1 top-to-bottom.",
@@ -448,6 +469,8 @@
     "cwi7zUrl": "https://homepages.cwi.nl/~aeb/go/games/games.7z",
     "cwi1975SgfUrl": "https://homepages.cwi.nl/~aeb/go/games/games/unusual/triple_ko_4.sgf",
     "cwi1993SgfUrl": "https://homepages.cwi.nl/~aeb/go/games/games/unusual/eternal_life_2.sgf",
-    "note": "CWI HTML index and links were verified, but archive and SGF binary downloads failed in this environment. No CWI archive SHA-256 or extracted-file hashes are claimed."
+    "note": "Two repository-preserved SGFs are attributed by their commit messages to a CWI archive mirror. The CWI archive bytes themselves were not retrieved or hashed in this session; these copies are not certified as byte-identical to CWI's current master.",
+    "archiveBytesRetrieved": false,
+    "archiveMirrorCopiesPreserved": true
   }
 }

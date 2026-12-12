@@ -204,3 +204,25 @@ test("authentic 1993 Rin Kaiho–Komatsu Hideki eternal-ko SGF replays all 333 m
     "the eternal-ko record must expose a long cycle, not only an immediate ko");
   assert.equal(replay.game.moveNumber, 333);
 });
+
+test("a pass is an intervening turn and permits a simple-ko recapture", () => {
+  const board = Array(361).fill(EMPTY);
+  board[at(1, 1)] = WHITE;
+  board[at(0, 2)] = WHITE;
+  board[at(2, 2)] = WHITE;
+  board[at(1, 3)] = WHITE;
+  board[at(0, 1)] = BLACK;
+  board[at(2, 1)] = BLACK;
+  board[at(1, 0)] = BLACK;
+
+  let game = createGame({ board, repetitionMode: "chinese-adjudication" });
+  game = playMove(game, 1, 2); // Black captures; White to play.
+  assert.equal(isLegalMove(game, 1, 1), false); // immediate recapture is forbidden.
+
+  game = passTurn(game); // White passes; Black now has an intervening turn.
+  assert.equal(game.positionHistory.length, 3);
+  assert.equal(isLegalMove(game, 1, 1), true);
+  game = playMove(game, 1, 1);
+  assert.equal(game.phase, "playing");
+  assert.equal(game.board.join(""), board.join(""));
+});

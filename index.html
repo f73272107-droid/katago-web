@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#d8b77d">
+  <title>19路围棋 · KataGo Web</title>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <main class="app">
+    <header>
+      <div>
+        <p class="eyebrow">KATAGO WEB · 19 × 19</p>
+        <h1>围棋对局</h1>
+      </div>
+      <button id="new-game" class="secondary">新对局</button>
+    </header>
+
+    <section class="game-layout">
+      <div class="board-wrap">
+        <div class="board-frame">
+          <div id="board" class="board" role="grid" aria-label="19路围棋棋盘"></div>
+        </div>
+        <p class="board-help">点击交叉点落子；进入数子阶段后，点击棋子选择需要提议移除的死子棋块。</p>
+      </div>
+
+      <aside class="panel">
+        <section class="status-card">
+          <p class="eyebrow">当前对局</p>
+          <h2 id="phase">对局进行中</h2>
+          <p id="turn" class="turn">黑棋行棋</p>
+          <dl>
+            <div><dt>手数</dt><dd id="move-number">0</dd></div>
+            <div><dt>黑棋提子</dt><dd id="black-captures">0</dd></div>
+            <div><dt>白棋提子</dt><dd id="white-captures">0</dd></div>
+            <div><dt>贴目</dt><dd>7.5</dd></div>
+          </dl>
+        </section>
+
+        <section id="actions" class="actions">
+          <button id="pass" class="primary">停着</button>
+        </section>
+
+        <section id="message" class="message" aria-live="polite">中国规则裁决模式已启用。</section>
+        <section id="score-result" class="score-result" hidden></section>
+      </aside>
+    </section>
+    <footer>规则入口：src/session.js · 中国规则 · 贴目 7.5</footer>
+  </main>
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>

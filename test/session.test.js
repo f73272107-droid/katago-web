@@ -24,6 +24,7 @@ test("official match entry defaults to Chinese-rules adjudication", () => {
   assert.equal(match.repetitionMode, "chinese-adjudication");
   assert.equal(match.komi, 7.5);
   assert.equal(match.phase, "playing");
+  assert.deepEqual(match.repetitionOutcomes, ["no-result", "draw", "extra-game"]);
 
   const next = playMatchMove(match, 3, 3);
   assert.equal(next.moveNumber, 1);
@@ -106,7 +107,8 @@ test("official match API routes pass, scoring agreement, dispute and area scorin
   disputed = submitDeadStoneProposal(disputed, BLACK, []);
   // A different empty/non-empty proposal cannot be made on an empty board;
   // disagreement/resumption is exercised by the engine's existing unit tests.
-  disputed = resumeDisputedMatch(disputed);
+  assert.throws(() => resumeDisputedMatch(disputed), /must be specified/);
+  disputed = resumeDisputedMatch(disputed, { toPlay: BLACK });
   assert.equal(disputed.phase, "playing");
   assert.equal(disputed.consecutivePasses, 0);
 });
@@ -124,4 +126,11 @@ test("match API lets the side claiming a dead group take the first dispute move"
   game = resumeDisputedMatch(game, { toPlay: BLACK });
   assert.equal(game.phase, "playing");
   assert.equal(game.toPlay, BLACK);
+});
+
+test("official match API enforces the tournament's configured repetition outcomes", () => {
+  const match = createMatch({ repetitionOutcomes: ["no-result"] });
+  assert.deepEqual(match.repetitionOutcomes, ["no-result"]);
+  assert.throws(() => createMatch({ repetitionOutcomes: ["draw", "draw"] }), /non-empty unique list/);
+  assert.throws(() => createMatch({ repetitionOutcomes: ["replay", "invalid"] }), /non-empty unique list/);
 });

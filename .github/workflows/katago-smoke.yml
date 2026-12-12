@@ -8,7 +8,7 @@ on:
     paths:
       - ".github/workflows/katago-smoke.yml"
       - "scripts/katago-gtp.js"
-      - "scripts/katago-smoke-test.js"
+      - "scripts/katago-smoke.js"
       - "src/session.js"
       - "src/game.js"
   workflow_dispatch:
@@ -90,4 +90,4 @@ jobs:
           echo "Config and model prepared; model gzip integrity check passed."
 
       - name: Run real engine, GTP, history, capture, referee and AI-vs-AI tests
-        run: node --test scripts/katago-smoke-test.js
+        run: node --test scripts/katago-smoke.js

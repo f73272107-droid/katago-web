@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "source": {
+    "kind": "third-party GitHub mirror of CWI professional-game archive",
+    "repository": "dltldhs03-code/baduk-ai-lab",
+    "commit": "8c806a387a94b105cfbe04a59bae94b0a729cfbe",
+    "path": "data/raw/cwi-pro-games.tgz",
+    "gitBlobSha": "483ec7664f6c0a772a59ddb5d631efd7bdb703bc",
+    "archiveByteLength": 46179460,
+    "archiveSha256": "9eef41627b38c6c7035cfb8e3ec5f6c8d63a555f735659551779df3fa1fa422d",
+    "provenanceNote": "The source repository describes this archive as downloaded from CWI on 2026-06-01. It is a third-party copy, not a direct CWI server response; direct CWI byte identity remains unverified."
+  },
+  "files": {
+    "1975-triple-ko": {
+      "archiveMember": "games/unusual/triple_ko_4.sgf",
+      "savedFile": "test/fixtures/source-copies/cwi-archive-mirror/triple_ko_4.sgf",
+      "byteLength": 1090,
+      "sha256": "b61ee2c43c9c008ed5a90b977683ef77cc355147b8ac8beaeb6adc0433981544",
+      "gitBlobSha": "552afdad0905674c302bfce9d20c5381bf4d4e9c",
+      "moveCount": 156,
+      "projectFixtureByteIdentical": false,
+      "projectFixtureMoveSequenceIdentical": true
+    },
+    "1993-eternal-life": {
+      "archiveMember": "games/unusual/eternal_life_2.sgf",
+      "savedFile": "test/fixtures/source-copies/cwi-archive-mirror/eternal_life_2.sgf",
+      "byteLength": 2207,
+      "sha256": "5d69508ad74379d2622a16dee6099867518815f9f5eaf0a54eb9c91e053077bf",
+      "gitBlobSha": "9f990d51c9e40da448e419c24005ba3d43c6c2ec",
+      "moveCount": 333,
+      "projectFixtureByteIdentical": false,
+      "projectFixtureMoveSequenceIdentical": true
+    }
+  },
+  "archiveExtractionWorkflow": "https://github.com/f73272107-droid/katago-web/actions/runs/48955727207",
+  "limitation": "No direct download from CWI was obtained. These fingerprints identify the third-party archive and its extracted members only."
+}

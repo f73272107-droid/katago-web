@@ -13,12 +13,23 @@ const at = (x, y) => y * 19 + x;
 // genuine immediate-ko recapture rather than an arbitrary reciprocal array.
 function singleKoBoard(x, y) {
   const board = Array(19 * 19).fill(0);
-  for (const [dx, dy] of [[-1, 1], [1, 1], [0, 2], [-1, 0], [1, 0], [0, -1]]) {
-    const px = x + dx, py = y + dy;
-    assert.ok(px >= 0 && px < 19 && py >= 0 && py < 19);
-    board[at(px, py)] = BLACK;
+  const a = [x, y], b = [x, y + 1];
+  const neighbors = ([px, py]) => [[px - 1, py], [px + 1, py], [px, py - 1], [px, py + 1]]
+    .filter(([nx, ny]) => nx >= 0 && nx < 19 && ny >= 0 && ny < 19);
+  const black = new Set([
+    ...neighbors(a).filter(([px, py]) => px !== b[0] || py !== b[1]),
+    ...neighbors(b).filter(([px, py]) => px !== a[0] || py !== a[1]),
+  ].map(([px, py]) => at(px, py)));
+  const white = new Set([at(...b)]);
+  for (const point of black) {
+    const px = point % 19, py = Math.floor(point / 19);
+    for (const [nx, ny] of neighbors([px, py])) {
+      const next = at(nx, ny);
+      if (next !== at(...a) && next !== at(...b) && !black.has(next)) white.add(next);
+    }
   }
-  board[at(x, y + 1)] = WHITE;
+  for (const point of black) board[point] = BLACK;
+  for (const point of white) board[point] = WHITE;
   return board;
 }
 

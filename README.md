@@ -14,6 +14,7 @@ testable Chinese-rules match API. KataGo integration is a later milestone.
 - Responsive browser board in `index.html` / `src/main.js`, using only the official match API for moves, passes, repetition rulings, dead-stone proposals, resumption and scoring
 - Dependency-free local server: `npm run dev` (open `http://localhost:4173`)
 - Simple ko remains illegal; long-cycle repetition pauses a live match for an explicit tournament ruling (default choices: no-result, draw or extra game)
+- Move history retains exact captured intersections; a conservative classifier displays triple-ko, quadruple-ko, eternal-life and two-stone-ko candidates for referee review, leaving ambiguous cycles unclassified
 - SGF FF[4]-style collection parsing and 19x19 main-line replay
 - Optional full-board snapshot capture after every replayed move
 - Two consecutive passes enter a scoring/dispute phase
@@ -55,8 +56,8 @@ fixture. With `captureSnapshots: true`, replay returns one immutable-by-copy
 361-point board snapshot per move, alongside player, captures, phase and
 repetition metadata. CI checks all 333 snapshots against a committed per-move SHA-256 golden manifest, as well as completeness, validity and deterministic replay.
 
-Still planned: exact topology classification for triple-ko/chosei and other
-long cycles, referee penalties for invalid moves and improper ko recaptures,
-additional independently checked professional fixtures, fuller life-and-death
-reference positions, KataGo analysis and per-move review. Do not treat the
+Still planned: diagram-validated topology classification for triple-ko/chosei
+and other long cycles, referee penalties for invalid moves and improper ko
+recaptures, additional independently checked professional fixtures, fuller
+life-and-death reference positions, KataGo analysis and per-move review. Do not treat the
 current implementation as a substitute for an official rules adjudicator.

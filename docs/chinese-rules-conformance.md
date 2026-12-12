@@ -43,13 +43,14 @@ different unit convention and should not be described as an automatic rules
 discrepancy. The compensation setting should be selected from the ruleset and
 tournament configuration rather than described as universal.
 
-The referee-aware match entry point now implements Article 18.3 immediate-ko
-recapture (ineffective move, lost turn and warning) and Article 19 forbidden
-intersection (ineffective move and lost turn). Occupied points and malformed
-coordinates remain input errors, not referee penalties. Article 24 cumulative
-warning consequences (one warning subtracts one stone; two warnings lose the
-game in this translation) and the full warning/event history display remain
-to be implemented.
+The referee-aware match entry point implements Article 18.3 immediate-ko
+recapture (ineffective move, lost turn and warning), Article 19 forbidden
+intersection (ineffective move and lost turn), and Article 24 warning
+consequences (one warning deducts one point from the offender's final count;
+two warnings forfeit the game). Referee events and warning totals are
+displayed in the browser. A human referee API can record other warning events.
+Real mobile-browser validation and a full manual referee control panel remain
+outstanding.
 
 ## Sources
 

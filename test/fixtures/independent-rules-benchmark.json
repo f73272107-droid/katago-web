@@ -94,7 +94,7 @@
     ]
   },
   "specialRepetitionBenchmarks": {
-    "status": "external-historical-sources-found; source-byte-verification-and-independent-replay-pending",
+    "status": "programmatic-replay-recorded; external-mirror-byte-identity-partially-verified; independent-human-review-pending",
     "cases": [
       {
         "caseId": "triple-ko-1975-kato-cho",
@@ -124,6 +124,11 @@
             "type": "national_go_association_journal",
             "url": "https://britgo.org/bgj/06213.html",
             "claim": "British Go Journal No. 62 (July 1984), page 13, identifies Kato Masao as Black and Cho Chikun as White, describes the game as triple ko, and links an SGF file."
+          },
+          {
+            "type": "public_CWI_game_database_mirror",
+            "url": "https://github.com/agomes42/Go/blob/787d105bafa91102873afc16c67019674ff45170/Cho_Chikun/1975-07-10.sgf",
+            "claim": "Public mirror whose README states that its Cho Chikun professional-game SGFs are sourced from the CWI game database."
           }
         ],
         "sourceIntegrity": {
@@ -134,14 +139,20 @@
           "moveReplayIndependentlyVerified": false,
           "projectFixtureSha256": "2151c45cb392597d2dc75cb0c6ecae75e842f1a578d40fdd465d27a0984f3803",
           "projectFixtureByteLength": 1081,
-          "externalByteIdentityVerified": false
+          "externalByteIdentityVerified": false,
+          "externalMirrorRetrieved": true,
+          "projectFixtureGitBlobSha": "2b242462d9a564b15e30d312c1ca5277faaaac76",
+          "externalMirrorGitBlobSha": "1e6ddc15c76683e6226a39a364002a4ac1950eea",
+          "externalMirrorByteLength": 1115,
+          "moveSequenceIdentical": true,
+          "cwiDirectSgfByteIdentity": "not verified; direct .sgf endpoint was not retrievable in this environment"
         },
         "independentRuling": {
           "status": "externally-corroborated-not-yet-formally-reviewed",
           "ruling": "Void / no result",
           "source": "CWI game index and British Go Journal commentary"
         },
-        "status": "pending-source-byte-verification-and-independent-replay",
+        "status": "external-mirror-move-sequence-and-replay-verified; byte-identity-pending",
         "projectFixtureIntegrity": {
           "projectFixtureByteLength": 1081,
           "projectFixtureSha256": "2151c45cb392597d2dc75cb0c6ecae75e842f1a578d40fdd465d27a0984f3803",
@@ -157,6 +168,79 @@
             "SZ": "19",
             "GC": "Triple ko"
           }
+        },
+        "externalMirrorVerification": {
+          "repository": "agomes42/Go",
+          "file": "Cho_Chikun/1975-07-10.sgf",
+          "sourceRepositoryCommit": "787d105bafa91102873afc16c67019674ff45170",
+          "gitBlobSha": "1e6ddc15c76683e6226a39a364002a4ac1950eea",
+          "byteLength": 1115,
+          "moveNodes": 156,
+          "byteIdenticalToProjectFixture": false,
+          "moveSequenceIdenticalToProjectFixture": true,
+          "firstMoveMismatch": null,
+          "headerDifferences": [
+            "External mirror includes RO[Winners' Section, Round 1] and PC[Nihon Ki-in, Tokyo].",
+            "Project fixture includes FF[4] and RO[1].",
+            "The SGF headers differ, while all 156 color/coordinate move tokens match."
+          ]
+        },
+        "independentReplay": {
+          "tool": "scripts/historical-replay-audit.js",
+          "status": "programmatic-replay-passed; independent human review pending",
+          "boardSize": 19,
+          "moveCount": 156,
+          "illegalMoveErrors": 0,
+          "alternationErrors": 0,
+          "suicideErrors": 0,
+          "wholeBoardRepeatedPositions": 0,
+          "journalAnnotatedKoCaptureMoves": [
+            145,
+            146,
+            148,
+            149,
+            152,
+            153,
+            155,
+            156
+          ],
+          "captureCountsAtAnnotatedMoves": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "capturedCoordinates": {
+            "145": [
+              "ia"
+            ],
+            "146": [
+              "sd"
+            ],
+            "148": [
+              "ja"
+            ],
+            "149": [
+              "sc"
+            ],
+            "152": [
+              "sd"
+            ],
+            "153": [
+              "ia"
+            ],
+            "155": [
+              "sc"
+            ],
+            "156": [
+              "ja"
+            ]
+          },
+          "limitation": "The replay verifies legality and the journal-annotated one-stone captures; the local three-ko topology remains classified from the cited specialist/journal sources, not independently certified by a human referee."
         }
       },
       {
@@ -188,17 +272,27 @@
             "type": "specialist_go_rules_database",
             "url": "https://homepages.cwi.nl/~aeb/go/rules/eternal_life.html",
             "claim": "Lists Rin Kaiho vs Komatsu Hideki on 1993-09-02 among eternal-life no-result games; describes the local position and six-move repetition period."
+          },
+          {
+            "type": "public_professional_go_dataset_mirror",
+            "url": "https://github.com/wangjinzhuo/pgd/blob/b1e006b49dc286f8c513953e5caad0901cd2e895/All/1993-09-02_日本第49届本因坊循环圈比赛49th Honinbo league_林海峰Rin Kaiho_十段_小松英树Komatsu Hideki_8 dan_和棋_v1.sgf",
+            "claim": "Public Professional Go Dataset mirror containing the same SGF blob as the project fixture."
           }
         ],
         "sourceIntegrity": {
           "externalRawBytesRetrieved": false,
-          "projectFixtureByteIdentityVerified": false,
+          "projectFixtureByteIdentityVerified": true,
           "projectGitBlobSha": "ccf09c8588f76513000e388a7d5874b3778033a6",
           "sha256": null,
           "moveReplayIndependentlyVerified": false,
           "projectFixtureSha256": "1c7c1d076c5957f355ff48dd9461769763ca524ae597091e04df94210a78ba44",
           "projectFixtureByteLength": 2501,
-          "externalByteIdentityVerified": false
+          "externalByteIdentityVerified": true,
+          "externalMirrorRetrieved": true,
+          "projectFixtureGitBlobSha": "ccf09c8588f76513000e388a7d5874b3778033a6",
+          "externalMirrorGitBlobSha": "ccf09c8588f76513000e388a7d5874b3778033a6",
+          "externalMirrorByteLength": 2501,
+          "cwiDirectSgfByteIdentity": "not verified; direct .sgf endpoint was not retrievable in this environment"
         },
         "independentRuling": {
           "status": "official-historical-outcome-corroborated-move-level-referee-record-pending",
@@ -232,11 +326,46 @@
               333
             ]
           ],
-          "independentMoveAnnotations": [],
+          "independentMoveAnnotations": "programmatically replayed from SGF; no second-person annotation",
           "precision": null,
-          "recall": null
+          "recall": null,
+          "independentReplayIntervals": [
+            [
+              322,
+              328
+            ],
+            [
+              323,
+              329
+            ],
+            [
+              324,
+              330
+            ],
+            [
+              325,
+              331
+            ],
+            [
+              326,
+              332
+            ],
+            [
+              327,
+              333
+            ]
+          ],
+          "period": 6,
+          "cycleCoordinates": [
+            "ar",
+            "es",
+            "cs",
+            "aq",
+            "bs",
+            "ds"
+          ]
         },
-        "status": "pending-source-byte-verification-and-independent-replay",
+        "status": "public-mirror-byte-identity-and-independent-replay-verified; archival-source-byte-check-and-human-review-pending",
         "projectFixtureIntegrity": {
           "projectFixtureByteLength": 2501,
           "projectFixtureSha256": "1c7c1d076c5957f355ff48dd9461769763ca524ae597091e04df94210a78ba44",
@@ -250,6 +379,109 @@
             "PC": "Tokyo, Nihon Kiin, Japan"
           },
           "notes": "SGF RE property is Japanese text and was not independently interpreted here; external result evidence is recorded separately."
+        },
+        "externalMirrorVerification": {
+          "repository": "wangjinzhuo/pgd",
+          "file": "All/1993-09-02_日本第49届本因坊循环圈比赛49th Honinbo league_林海峰Rin Kaiho_十段_小松英树Komatsu Hideki_8 dan_和棋_v1.sgf",
+          "sourceRepositoryCommit": "b1e006b49dc286f8c513953e5caad0901cd2e895",
+          "gitBlobSha": "ccf09c8588f76513000e388a7d5874b3778033a6",
+          "byteLength": 2501,
+          "moveNodes": 333,
+          "byteIdenticalToProjectFixture": true,
+          "limitation": "This establishes identity with the public PGD mirror, not with a Nihon Ki-in archival master file or the direct CWI .sgf endpoint."
+        },
+        "independentReplay": {
+          "tool": "scripts/historical-replay-audit.js",
+          "status": "programmatic-replay-passed; independent human review pending",
+          "boardSize": 19,
+          "moveCount": 333,
+          "illegalMoveErrors": 0,
+          "alternationErrors": 0,
+          "suicideErrors": 0,
+          "fullBoardRepeatIntervals": [
+            [
+              322,
+              328
+            ],
+            [
+              323,
+              329
+            ],
+            [
+              324,
+              330
+            ],
+            [
+              325,
+              331
+            ],
+            [
+              326,
+              332
+            ],
+            [
+              327,
+              333
+            ]
+          ],
+          "repeatPeriod": 6,
+          "repeatingCycleCoordinates": [
+            "ar",
+            "es",
+            "cs",
+            "aq",
+            "bs",
+            "ds"
+          ],
+          "repeatingCycleMoves": [
+            {
+              "move": 323,
+              "color": "B",
+              "coord": "ar",
+              "captured": [
+                "aq"
+              ]
+            },
+            {
+              "move": 324,
+              "color": "W",
+              "coord": "es",
+              "captured": []
+            },
+            {
+              "move": 325,
+              "color": "B",
+              "coord": "cs",
+              "captured": [
+                "ds",
+                "es"
+              ]
+            },
+            {
+              "move": 326,
+              "color": "W",
+              "coord": "aq",
+              "captured": [
+                "ar"
+              ]
+            },
+            {
+              "move": 327,
+              "color": "B",
+              "coord": "bs",
+              "captured": []
+            },
+            {
+              "move": 328,
+              "color": "W",
+              "coord": "ds",
+              "captured": [
+                "cs",
+                "bs"
+              ]
+            }
+          ],
+          "limitation": "The six-move whole-board repetition is independently reproduced from the SGF move sequence. The official historical ruling is externally corroborated; no independent human move-by-move referee annotation is available."
         }
       },
       {
@@ -263,6 +495,8 @@
           "Do not infer local pattern names or move sequences from quadrant position."
         ]
       }
-    ]
+    ],
+    "evidenceLedger": "test/fixtures/historical-repetition-provenance.json",
+    "replayAuditor": "scripts/historical-replay-audit.js"
   }
 }

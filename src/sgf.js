@@ -15,7 +15,7 @@ export function parseSgfCollection(source) {
   let i = 0;
 
   const skipWhitespace = () => {
-    while (i < source.length && /\\s/.test(source[i])) i += 1;
+    while (i < source.length && /\s/.test(source[i])) i += 1;
   };
 
   const parseValue = () => {
@@ -24,14 +24,14 @@ export function parseSgfCollection(source) {
     let value = "";
     while (i < source.length) {
       const ch = source[i++];
-      if (ch === "]") return value;
+      if (ch === "\\") {
       if (ch === "\\") {
         if (i >= source.length) break;
         const escaped = source[i++];
         // FF[4]: escaped line breaks are removed; other escaped chars survive.
-        if (escaped === "\\r") {
-          if (source[i] === "\\n") i += 1;
-        } else if (escaped !== "\\n") value += escaped;
+        if (escaped === "\r") {
+          if (source[i] === "\n") i += 1;
+        } else if (escaped !== "\n") value += escaped;
       } else {
         value += ch;
       }

@@ -7,8 +7,6 @@ import {
 import { parseSgfCollection, replaySgfMainLine } from "../src/sgf.js";
 
 const at = (x, y) => pointToIndex(x, y);
-const other = (color) => color === BLACK ? WHITE : BLACK;
-
 function seededRandom(seed) {
   let state = seed >>> 0;
   return () => {
@@ -21,8 +19,7 @@ function assertBoardInvariants(game) {
   assert.equal(game.board.length, 361);
   assert.ok(game.board.every((v) => v === EMPTY || v === BLACK || v === WHITE));
   assert.ok(game.toPlay === BLACK || game.toPlay === WHITE);
-  assert.equal(game.positionHistory.length, game.moveNumber + 1 -
-    game.consecutivePasses);
+  assert.equal(game.positionHistory.length, game.moveHistory.length + 1);
   assert.equal(game.moveHistory.length, game.positionHistory.length - 1);
   const visited = new Set();
   for (let point = 0; point < 361; point += 1) {

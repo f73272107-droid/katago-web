@@ -59,9 +59,10 @@ function renderActions() {
   if (match.phase === "playing") {
     addAction("停着", "pass", "primary", true);
   } else if (match.phase === "repetition-adjudication") {
-    addAction("裁决为和棋", "draw", "primary");
-    addAction("裁决为无胜负", "no-result", "secondary");
-    addAction("裁决为加赛", "extra-game", "secondary");
+    const labels = { draw: "裁决为和棋", "no-result": "裁决为无胜负", "extra-game": "裁决为加赛", replay: "裁决为重赛" };
+    for (const ruling of match.repetitionOutcomes) {
+      addAction(labels[ruling], ruling, ruling === "draw" ? "primary" : "secondary");
+    }
   } else if (match.phase === "scoring") {
     addAction("黑方确认死子", "black-proposal", "primary");
     addAction("白方确认死子", "white-proposal", "secondary");
@@ -90,7 +91,7 @@ function render() {
   })[match.phase] ?? match.phase;
   scoreElement.hidden = true;
   if (match.phase === "repetition-adjudication") {
-    messageElement.textContent = `检测到长循环（循环长度 ${match.repetition.cycleLength}）。对局已暂停，请作出和棋或重赛裁决。`;
+    messageElement.textContent = `检测到长循环（循环长度 ${match.repetition.cycleLength}）。对局已暂停，请按本场赛事补充规定裁决。`;
   } else if (match.phase === "scoring") {
     messageElement.textContent = "请在棋盘上点击死棋棋块进行选择，再分别提交黑方和白方的死子提议。双方提议一致后结束对局。";
   } else if (match.phase === "finished") {

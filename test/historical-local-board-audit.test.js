@@ -24,7 +24,7 @@ const localPatch = (snapshot, center, radius = 3) => {
   }
   const left = Math.max(0, x0 - radius);
   const top = Math.max(0, y0 - radius);
-  return { topLeft: `${goColumn(left)}${19 - top}`, rows };
+  return { origin: `${goColumn(left)}${19 - top}`, rows };
 };
 
 test("1975 triple-ko audit stores before/after local boards for all eight annotated ko captures", async () => {

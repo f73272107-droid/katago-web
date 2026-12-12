@@ -181,13 +181,13 @@ export function adjudicateRepetition(game, ruling) {
   if (game.phase !== "repetition-adjudication" || !game.repetition) {
     throw new Error("There is no pending repetition to adjudicate.");
   }
-  if (ruling !== "draw" && ruling !== "replay") {
-    throw new TypeError("Ruling must be draw or replay.");
+  if (!["draw", "no-result", "extra-game", "replay"].includes(ruling)) {
+    throw new TypeError("Ruling must be draw, no-result, extra-game, or replay.");
   }
-  if (ruling === "draw") {
-    return { ...game, phase: "finished", result: { type: "draw", reason: game.repetition.kind } };
+  if (ruling === "draw" || ruling === "no-result") {
+    return { ...game, phase: "finished", result: { type: ruling, reason: game.repetition.kind } };
   }
-  return { ...game, phase: "replay-required", result: { type: "replay", reason: game.repetition.kind } };
+  return { ...game, phase: "replay-required", result: { type: ruling, reason: game.repetition.kind } };
 }
 
 export function passTurn(game) {
@@ -279,7 +279,7 @@ export function resumePlayAfterDispute(game, { toPlay = opponentOf(game.toPlay) 
  * empty regions. Requires agreement on dead stones before final scoring.
  */
 export function scoreArea(game) {
-  if (game.result?.type === "draw" || game.result?.type === "replay") {
+  if (["draw", "no-result", "extra-game", "replay"].includes(game.result?.type)) {
     throw new Error("A repetition ruling cannot be area-scored.");
   }
   if (game.phase !== "finished") {

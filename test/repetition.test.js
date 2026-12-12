@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   BLACK, WHITE, EMPTY, createGame, isLegalMove, playMove, passTurn,
-  proposeDeadStones, resumePlayAfterDispute, scoreArea, pointToIndex,
+  proposeDeadStones, resumePlayAfterDispute, scoreArea, pointToIndex, adjudicateRepetition,
 } from "../src/game.js";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";

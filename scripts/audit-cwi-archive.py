@@ -36,7 +36,7 @@ def main():
     with tarfile.open(archive_path, "r:gz") as tar:
         members = [m for m in tar.getmembers() if m.isfile()]
         for case_id, filename in TARGETS.items():
-            matches = [m for m in members if m.name.replace("\\\\", "/").endswith("/unusual/" + filename) or m.name.replace("\\\\", "/") == "unusual/" + filename]
+            matches = [m for m in members if m.name.replace("\\", "/").endswith("/unusual/" + filename) or m.name.replace("\\\\", "/") == "unusual/" + filename]
             if len(matches) != 1:
                 raise SystemExit(f"{filename}: expected exactly one archive member, found {len(matches)}")
             stream = tar.extractfile(matches[0])

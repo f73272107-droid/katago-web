@@ -15,7 +15,7 @@ TARGETS = {
     "1975-triple-ko": "triple_ko_4.sgf",
     "1993-eternal-life": "eternal_life_2.sgf",
 }
-MOVE_RE = re.compile(rb";([BW])\\[([a-s]{2})?\\]")
+MOVE_RE = re.compile(rb";([BW])\[([a-s]{2})?\]")
 
 def sha256(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
@@ -36,7 +36,7 @@ def main():
     with tarfile.open(archive_path, "r:gz") as tar:
         members = [m for m in tar.getmembers() if m.isfile()]
         for case_id, filename in TARGETS.items():
-            matches = [m for m in members if m.name.replace("\\", "/").endswith("/unusual/" + filename) or m.name.replace("\\\\", "/") == "unusual/" + filename]
+            matches = [m for m in members if m.name.replace("\\", "/").endswith("/unusual/" + filename) or m.name.replace("\\", "/") == "unusual/" + filename]
             if len(matches) != 1:
                 raise SystemExit(f"{filename}: expected exactly one archive member, found {len(matches)}")
             stream = tar.extractfile(matches[0])
@@ -83,7 +83,7 @@ def main():
         },
         "files": extracted,
     }
-    (output_dir / "cwi-archive-extraction-report.json").write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+    (output_dir / "cwi-archive-extraction-report.json").write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(json.dumps(report, ensure_ascii=False, indent=2))
 
 if __name__ == "__main__":

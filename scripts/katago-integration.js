@@ -177,7 +177,12 @@ test("real HTTP API and browser board operations use the live KataGo service", {
     assert.equal(await page.locator("#board .stone").count(), 2,
       "the real browser board displays both the human and KataGo stones");
 
-    // Switch to AI-vs-AI mode and verify the actual page loop advances the board.
+    // Wait until the human-vs-AI response has fully released the UI,
+    // then start AI-vs-AI from a clean board to avoid racing the prior request.
+    await page.waitForFunction(() =>
+      !document.querySelector("#board .point")?.disabled,
+      null, { timeout: 30000 });
+    await page.locator("#new-game").click();
     await page.locator("#play-mode").selectOption("ai-vs-ai");
     await page.locator("#start-ai-game").click();
     await page.waitForFunction(() => Number(document.querySelector("#move-number")?.textContent) >= 4,
@@ -186,8 +191,10 @@ test("real HTTP API and browser board operations use the live KataGo service", {
     await page.waitForFunction(() =>
       document.querySelector("#start-ai-game")?.textContent.includes("开始 AI 自我对弈"),
       null, { timeout: 180000 });
-    assert.ok(Number(await page.locator("#move-number").textContent) >= 4,
-      "actual web UI AI-vs-AI loop made consecutive referee-approved moves");
+    const finalMoveNumber = Number(await page.locator("#move-number").textContent);
+    const finalAiStatus = await page.locator("#ai-status").textContent();
+    assert.ok(finalMoveNumber >= 4,
+      `actual web UI AI-vs-AI loop made consecutive referee-approved moves (moves=${finalMoveNumber}, status=${finalAiStatus})`);
   } finally {
     if (browser) await browser.close();
     child.kill("SIGTERM");

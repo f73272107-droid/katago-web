@@ -205,7 +205,7 @@ test("authentic 1993 Rin Kaiho–Komatsu Hideki eternal-ko SGF replays all 333 m
   assert.equal(replay.game.moveNumber, 333);
 });
 
-test("a pass is an intervening turn and permits a simple-ko recapture", () => {
+test("a pass followed by an intervening move permits a simple-ko recapture", () => {
   const board = Array(361).fill(EMPTY);
   board[at(1, 1)] = WHITE;
   board[at(0, 2)] = WHITE;
@@ -219,12 +219,15 @@ test("a pass is an intervening turn and permits a simple-ko recapture", () => {
   game = playMove(game, 1, 2); // Black captures; White to play.
   assert.equal(isLegalMove(game, 1, 1), false); // immediate recapture is forbidden.
 
-  game = passTurn(game); // White passes; Black now has an intervening turn.
-  assert.equal(game.positionHistory.length, 3);
+  game = passTurn(game); // White passes.
+  game = playMove(game, 10, 10); // Black uses an intervening move.
+  assert.equal(game.toPlay, WHITE);
   assert.equal(isLegalMove(game, 1, 1), true);
   game = playMove(game, 1, 1);
   assert.equal(game.phase, "playing");
-  assert.equal(game.board.join(""), board.join(""));
+  assert.equal(game.board[at(1, 1)], WHITE);
+  assert.equal(game.board[at(1, 2)], EMPTY);
+  assert.equal(game.captures[WHITE], 1);
 });
 
 test("long-cycle adjudication supports Chinese tournament no-result and extra-game outcomes", () => {

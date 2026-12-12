@@ -1,0 +1,169 @@
+import {
+  BOARD_SIZE, EMPTY, BLACK, WHITE, getGroup,
+} from "./game.js";
+import {
+  createMatch, playMatchMove, passMatchTurn, ruleOnMatchRepetition,
+  submitDeadStoneProposal, resumeDisputedMatch, getMatchScore,
+} from "./session.js";
+
+const boardElement = document.querySelector("#board");
+const phaseElement = document.querySelector("#phase");
+const turnElement = document.querySelector("#turn");
+const moveElement = document.querySelector("#move-number");
+const blackCapturesElement = document.querySelector("#black-captures");
+const whiteCapturesElement = document.querySelector("#white-captures");
+const actionsElement = document.querySelector("#actions");
+const messageElement = document.querySelector("#message");
+const scoreElement = document.querySelector("#score-result");
+
+let match = createMatch();
+let selectedDead = new Set();
+let lastMove = null;
+
+const colorName = (color) => color === BLACK ? "黑棋" : "白棋";
+const indexToPoint = (index) => ({ x: index % BOARD_SIZE, y: Math.floor(index / BOARD_SIZE) });
+
+function addAction(label, action, className = "secondary", wide = false) {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.textContent = label;
+  button.dataset.action = action;
+  button.className = wide ? className + " wide" : className;
+  actionsElement.append(button);
+}
+
+function renderBoard() {
+  boardElement.replaceChildren();
+  for (let index = 0; index < match.board.length; index += 1) {
+    const { x, y } = indexToPoint(index);
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "point";
+    button.dataset.index = String(index);
+    button.setAttribute("role", "gridcell");
+    button.setAttribute("aria-label", `${String.fromCharCode(65 + x + (x >= 8 ? 1 : 0))}${19-y}`);
+    if (lastMove === index) button.classList.add("last");
+    if (selectedDead.has(index)) button.classList.add("selected");
+    const stone = match.board[index];
+    if (stone !== EMPTY) {
+      const span = document.createElement("span");
+      span.className = "stone " + (stone === BLACK ? "black" : "white");
+      button.append(span);
+    }
+    boardElement.append(button);
+  }
+}
+
+function renderActions() {
+  actionsElement.replaceChildren();
+  if (match.phase === "playing") {
+    addAction("停着", "pass", "primary", true);
+  } else if (match.phase === "repetition-adjudication") {
+    addAction("裁决为和棋", "draw", "primary");
+    addAction("裁决为重赛", "replay", "secondary");
+  } else if (match.phase === "scoring") {
+    addAction("黑方确认死子", "black-proposal", "primary");
+    addAction("白方确认死子", "white-proposal", "secondary");
+    addAction("双方有争议，继续下棋", "resume", "secondary", true);
+  } else if (match.phase === "finished") {
+    addAction("计算中国规则数子结果", "score", "primary", true);
+  } else if (match.phase === "replay-required") {
+    addAction("开始新一局", "new", "primary", true);
+  }
+}
+
+function render() {
+  renderBoard();
+  renderActions();
+  moveElement.textContent = String(match.moveNumber);
+  blackCapturesElement.textContent = String(match.captures[BLACK]);
+  whiteCapturesElement.textContent = String(match.captures[WHITE]);
+  turnElement.textContent = match.phase === "playing" ? colorName(match.toPlay) + "行棋" : "当前阶段： " + match.phase;
+  phaseElement.textContent = ({
+    playing: "对局进行中",
+    scoring: "终局死子确认",
+    finished: "对局已结束",
+    "repetition-adjudication": "长循环待裁决",
+    "replay-required": "需要重赛",
+  })[match.phase] ?? match.phase;
+  scoreElement.hidden = true;
+  if (match.phase === "repetition-adjudication") {
+    messageElement.textContent = `检测到长循环（循环长度 ${match.repetition.cycleLength}）。对局已暂停，请作出和棋或重赛裁决。`;
+  } else if (match.phase === "scoring") {
+    messageElement.textContent = "请在棋盘上点击死棋棋块进行选择，再分别提交黑方和白方的死子提议。双方提议一致后结束对局。";
+  } else if (match.phase === "finished") {
+    messageElement.textContent = match.result?.type === "draw" ? "长循环裁决：和棋。" : "双方已确认死子，等待最终数子。";
+  } else if (match.phase === "replay-required") {
+    messageElement.textContent = "长循环裁决要求重赛。当前局面不进行计分。";
+  } else {
+    messageElement.textContent = "中国规则裁决模式已启用。双方连续停着后进入死子确认。";
+  }
+}
+
+function toggleDeadGroup(index) {
+  const group = getGroup(match.board, index);
+  if (group.stones.length === 0) return;
+  const allSelected = group.stones.every((stone) => selectedDead.has(stone));
+  for (const stone of group.stones) {
+    if (allSelected) selectedDead.delete(stone);
+    else selectedDead.add(stone);
+  }
+}
+
+boardElement.addEventListener("click", (event) => {
+  const point = event.target.closest("button[data-index]");
+  if (!point) return;
+  const index = Number(point.dataset.index);
+  if (match.phase === "playing") {
+    const { x, y } = indexToPoint(index);
+    try {
+      match = playMatchMove(match, x, y);
+      lastMove = index;
+      render();
+    } catch (error) {
+      messageElement.textContent = error.message;
+    }
+  } else if (match.phase === "scoring") {
+    toggleDeadGroup(index);
+    renderBoard();
+  }
+});
+
+actionsElement.addEventListener("click", (event) => {
+  const action = event.target.closest("button[data-action]")?.dataset.action;
+  if (!action) return;
+  try {
+    if (action === "pass") match = passMatchTurn(match);
+    else if (action === "draw" || action === "replay") match = ruleOnMatchRepetition(match, action);
+    else if (action === "black-proposal") match = submitDeadStoneProposal(match, BLACK, [...selectedDead]);
+    else if (action === "white-proposal") match = submitDeadStoneProposal(match, WHITE, [...selectedDead]);
+    else if (action === "resume") match = resumeDisputedMatch(match);
+    else if (action === "score") {
+      const result = getMatchScore(match);
+      scoreElement.hidden = false;
+      scoreElement.textContent = `黑：${result.black} 目；白：${result.white} 目（贴目 ${result.komi}）。${result.winner === BLACK ? "黑胜" : "白胜"}。`;
+    } else if (action === "new") {
+      match = createMatch();
+      selectedDead = new Set();
+      lastMove = null;
+    }
+    if (match.phase !== "scoring") selectedDead.clear();
+    render();
+    if (action === "score") {
+      const result = getMatchScore(match);
+      scoreElement.hidden = false;
+      scoreElement.textContent = `黑：${result.black} 目；白：${result.white} 目（贴目 ${result.komi}）。${result.winner === BLACK ? "黑胜" : "白胜"}。`;
+    }
+  } catch (error) {
+    messageElement.textContent = error.message;
+  }
+});
+
+document.querySelector("#new-game").addEventListener("click", () => {
+  match = createMatch();
+  selectedDead = new Set();
+  lastMove = null;
+  render();
+});
+
+render();

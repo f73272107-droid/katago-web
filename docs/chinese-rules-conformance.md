@@ -9,12 +9,12 @@ a source comparison, not a claim of tournament certification.
 | Topic | Rule text | Current implementation | Status |
 |---|---|---|---|
 | Board and liberties | 19x19; adjacent same-color stones form groups; groups without liberties are removed. | 361-point board, group/liberty traversal, capture and suicide tests. | Covered by engine tests. |
-| Ordinary ko | Immediate recapture is forbidden. | Chinese-adjudication mode rejects a board repetition at distance 2. | Covered by repetition tests. |
-| Long cycles | 2002 Article 20 treats triple-ko, four-ko, eternal-life and similar full-board repetitions as exceptional cases, with event-specific supplementary outcomes. The 1988 text lists referee draw/replay as possible outcomes. | A repeated board after a longer cycle is applied provisionally, then the live match pauses for a draw/replay ruling. | Partial; not a universal tournament ruling. |
+| Ordinary ko | Article 20.1 forbids immediate recapture without a ko threat; the referee rule also specifies loss of turn and a warning. | The engine rejects immediate recapture; a ko recapture is legal after an intervening turn sequence. It does not yet model referee warnings or forfeited turns. | Board legality covered; tournament penalty workflow partial. |
+| Long cycles | Article 20.3 names triple ko, quadruple ko, eternal life and two-stone ko; tournament supplements may choose no-result, draw or additional competition. | The engine detects a repeated board after a longer cycle. The match API has a configurable allowed-outcomes list; default is no-result, draw and extra-game. | Outcome selection configurable; exact cycle topology is not yet classified. |
 | End of game | Both sides agree there are no more moves; two consecutive passes are the normal signal. | Two passes enter the scoring phase. A dispute can resume play. | Covered by session tests. |
-| Life and death | Players agree on dead groups; disagreement is settled by further actual play. | Whole-group proposals must match; a dispute resumes play, with the side asserting the dead group choosing who plays first in the browser UI. | Covered at API level; tournament referee workflows remain future work. |
+| Life and death | Article 21.4 requires agreement; if disputed, play resumes and the player who thinks the stones are dead plays first. | Whole-group proposals must match; the match API requires the first player to be specified, and the browser offers Black-first or White-first. | Covered at API level; more life-and-death reference positions are needed. |
 | Area scoring | Remove agreed dead stones, count living stones and enclosed points; points between both colors are shared equally. | The scorer removes agreed dead stones, counts stones and single-color regions, and splits mixed-boundary regions 50/50. | Covered by neutral-region and tie tests. |
-| Result | Compare each side's total with 180.5; exact equality is a draw before any compensation/komi adjustment. | Scores are compared after the configured 7.5-point komi; an exact adjusted tie returns a null winner. | Covered by tests. |
+| Result | Article 9 compares each side with 180.5; Article 11 in the cited 2002 translation specifies a 3¾-stone compensation for Black. | The project deliberately retains the user-confirmed 7.5-point komi setting; exact adjusted ties return a null winner. | Area-count mechanics covered; compensation differs from the cited 2002 Article 11 and must be treated as a configurable competition setting. |
 
 ## Important long-cycle policy limitation
 
@@ -25,22 +25,35 @@ rules may choose no-result, a draw or an additional competition. The 1988
 translation separately describes a referee draw/replay option and notes a
 tension with its general repetition prohibition.
 
-The app now exposes no-result, draw and extra-game outcomes in its browser
-adjudication panel, while retaining replay as a compatibility option in the
-engine API. The event organizer's published supplementary rules must determine
-which outcomes are available in a particular competition. The engine still
-does not classify exact repetition topology; it detects a long-cycle board
-repeat and pauses for an explicit ruling.
+The app exposes no-result, draw and extra-game outcomes in its browser
+adjudication panel. Each match stores its permitted outcomes; the UI shows only
+those options, and the session API rejects a ruling not enabled for that match.
+Replay remains a compatibility option for older rule variants. The event
+organizer's published supplementary rules must determine which outcomes are
+available in a particular competition. The engine still does not classify exact
+repetition topology; it detects a long-cycle board repeat and pauses for an
+explicit ruling.
+
+The project's configured 7.5-point komi is an explicit product requirement.
+It is not identical to the 3¾-stone compensation stated in Article 11 of the
+cited 2002 English translation. The compensation setting should therefore be
+selected from the ruleset and tournament configuration rather than described
+as a universal feature of Chinese rules.
+
+The engine also models illegal moves by rejecting them. It does not yet
+implement all referee penalties described in Articles 18–20, such as a warning
+and loss of turn for an improper ko recapture or an invalid move on a forbidden
+intersection.
 
 ## Sources
 
 1. Chinese Weiqi Association rules page (Chinese), especially Articles 6–9,
    20–21: https://wqwh.weiqi.org.cn/rules/
-2. 1988 Chinese Weiqi Association rules translation, hosted by Carnegie
+2. 2002 Chinese Rules of Weiqi translation, approved by the Chinese Weiqi
+   Association and hosted by the Singapore Weiqi Association:
+   https://weiqi.org.sg/wp-content/uploads/2025/09/The-Chinese-Rules-of-Weiqi.pdf
+3. 1988 Chinese Weiqi Association rules translation, hosted by Carnegie
    Mellon: https://www.cs.cmu.edu/afs/cs.cmu.edu/Web/People/wjh/go/rules/Chinese.html
-3. 2002 Chinese Go Competition Rules text (reproduced copy), especially
-   Articles 6–9 and 20–21:
-   https://m.sohu.com/a/664574520_100152520/
 
 ## Automated checks
 

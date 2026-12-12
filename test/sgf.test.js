@@ -57,6 +57,24 @@ test("applies FF[4] Text and SimpleText whitespace and soft-linebreak semantics"
   assert.equal(root.C[0], "first second\nthirdfourth");
 });
 
+test("preserves repeated spaces while normalizing Text and SimpleText line endings", () => {
+  const tab = String.fromCharCode(9);
+  const crlf = "\r\n";
+  const sgf = \`(;FF[4]SZ[19]PB[Alpha  Beta\${tab}Gamma\${crlf}Delta]C[Alpha  Beta\${tab}Gamma\${crlf}Delta]XX[unknown][second])\`;
+  const [tree] = parseSgfCollection(sgf);
+  const root = tree.sequence[0];
+  assert.equal(root.PB[0], "Alpha  Beta Gamma Delta");
+  assert.equal(root.C[0], "Alpha  Beta Gamma\nDelta");
+  assert.deepEqual(root.XX, ["unknown", "second"]);
+});
+
+test("unescapes closing brackets, backslashes, and composed-value colons", () => {
+  const [tree] = parseSgfCollection(
+    String.raw\`(;FF[4]SZ[19]C[escaped\\] bracket and \\\\ slash \\: colon])\`,
+  );
+  assert.equal(tree.sequence[0].C[0], "escaped] bracket and \\\\ slash : colon");
+});
+
 test("normalizes historical mixed-case property identifiers without corrupting parser offsets", () => {
   const [tree] = parseSgfCollection("(;GaMe[1]SiZe[19]Black[aa])");
   const root = tree.sequence[0];

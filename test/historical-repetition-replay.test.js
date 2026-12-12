@@ -124,7 +124,7 @@ test("selects a requested game from an SGF collection", () => {
 });
 
 test("normalizes historical mixed-case SGF property identifiers", () => {
-  const replay = replaySgf("(;gAmE[1]sIzE[5];b[aa])");
+  const replay = replaySgf("(;GaMe[1]SiZe[5];Black[aa])");
   assert.equal(replay.moveCount, 1);
   assert.deepEqual(replay.errors, []);
 });

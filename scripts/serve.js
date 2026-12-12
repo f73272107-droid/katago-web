@@ -49,7 +49,7 @@ const server = createServer(async (request, response) => {
       return;
     }
     const pathname = decodeURIComponent(url.pathname);
-    const relative = pathname === "/" ? "index.html" : pathname.replace(/^\\/+/, "");
+    const relative = pathname === "/" ? "index.html" : pathname.replace(/^\/+/, "");
     const file = resolve(root, relative);
     if (file !== root && !file.startsWith(root + sep)) {
       response.writeHead(403).end("Forbidden");
@@ -67,7 +67,7 @@ const server = createServer(async (request, response) => {
     }
   }
 }).listen(Number(process.env.PORT ?? 4173), process.env.HOST ?? "0.0.0.0", () => {
-  process.stdout.write(`KataGo Web: http://localhost:${process.env.PORT ?? 4173}\\n`);
+  process.stdout.write(`KataGo Web: http://localhost:${process.env.PORT ?? 4173}\n`);
 });
 
 process.on("SIGINT", async () => { await katago.close(); server.close(); });

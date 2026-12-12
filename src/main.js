@@ -2,7 +2,7 @@ import {
   BOARD_SIZE, EMPTY, BLACK, WHITE, getGroup,
 } from "./game.js";
 import {
-  createMatch, playMatchMove, passMatchTurn, ruleOnMatchRepetition,
+  createMatch, attemptMatchMove, passMatchTurn, ruleOnMatchRepetition,
   submitDeadStoneProposal, resumeDisputedMatch, getMatchScore,
 } from "./session.js";
 
@@ -141,8 +141,17 @@ boardElement.addEventListener("click", (event) => {
   if (match.phase === "playing") {
     const { x, y } = indexToPoint(index);
     try {
-      match = playMatchMove(match, x, y);
-      lastMove = index;
+      const attempt = attemptMatchMove(match, x, y);
+      match = attempt.game;
+      if (attempt.accepted) {
+        lastMove = index;
+        messageElement.textContent = "";
+      } else {
+        const event = attempt.event;
+        messageElement.textContent = event.type === "immediate-ko-recapture"
+          ? "裁判判罚：单劫未找劫材即回提，本手无效，失去本次着手权并警告一次。"
+          : "裁判判罚：禁入点着手无效，失去本次着手权。";
+      }
       render();
     } catch (error) {
       messageElement.textContent = error.message;

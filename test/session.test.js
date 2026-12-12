@@ -1,0 +1,72 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { dirname, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import { BLACK, WHITE, EMPTY, createGame, playMove } from "../src/game.js";
+import {
+  createMatch, playMatchMove, passMatchTurn, ruleOnMatchRepetition,
+} from "../src/session.js";
+import { parseSgfCollection, replaySgfMainLine } from "../src/sgf.js";
+
+const fixture = resolve(dirname(fileURLToPath(import.meta.url)),
+  "fixtures/rin-kaiho-komatsu-hideki-eternal-ko-1993.sgf");
+
+test("official match entry defaults to Chinese-rules adjudication", () => {
+  const match = createMatch();
+  assert.equal(match.repetitionMode, "chinese-adjudication");
+  assert.equal(match.komi, 7.5);
+  assert.equal(match.phase, "playing");
+
+  const next = playMatchMove(match, 3, 3);
+  assert.equal(next.moveNumber, 1);
+  assert.equal(next.toPlay, WHITE);
+  assert.equal(next.repetitionMode, "chinese-adjudication");
+  assert.throws(() => playMatchMove(createGame(), 3, 3), /createMatch/);
+});
+
+test("official match entry supports passes and exposes explicit repetition ruling", () => {
+  const passed = passMatchTurn(createMatch());
+  assert.equal(passed.toPlay, WHITE);
+  assert.equal(passed.consecutivePasses, 1);
+
+  const board = Array(361).fill(EMPTY);
+  board[3 * 19 + 3] = BLACK;
+  const seed = createMatch({ board });
+  const after = playMatchMove(seed, 4, 3);
+  assert.equal(after.phase, "playing");
+
+  // A referee decision is accepted only for an actual pending long cycle.
+  assert.throws(() => ruleOnMatchRepetition(after, "draw"), /no pending repetition/);
+});
+
+test("1993 professional eternal-ko record emits a complete deterministic snapshot after every move", () => {
+  const source = readFileSync(fixture, "utf8");
+  const [tree] = parseSgfCollection(source);
+  const options = {
+    repetitionMode: "chinese-adjudication",
+    continueAfterRepetition: true,
+    captureSnapshots: true,
+  };
+  const first = replaySgfMainLine(tree, options);
+  const second = replaySgfMainLine(tree, options);
+
+  assert.equal(first.moves.length, 333);
+  assert.equal(first.snapshots.length, 333);
+  assert.equal(first.game.moveNumber, 333);
+  assert.ok(first.repetitions.length > 0);
+  assert.deepEqual(first.snapshots, second.snapshots);
+
+  for (let i = 0; i < first.snapshots.length; i += 1) {
+    const snapshot = first.snapshots[i];
+    assert.equal(snapshot.moveNumber, i + 1, `snapshot ${i + 1} move number`);
+    assert.equal(snapshot.board.length, 361, `snapshot ${i + 1} board size`);
+    assert.ok(snapshot.board.every((stone) => [EMPTY, BLACK, WHITE].includes(stone)),
+      `snapshot ${i + 1} contains only valid stones`);
+    assert.equal(snapshot.color, first.moves[i].color);
+    assert.equal(snapshot.pass, first.moves[i].pass);
+    assert.deepEqual(snapshot.captures, first.snapshots[i].captures);
+  }
+  assert.deepEqual(first.snapshots.at(-1).board, first.game.board);
+  assert.equal(first.snapshots.at(-1).toPlay, first.game.toPlay);
+});

@@ -94,7 +94,7 @@ test("attributed CWI archive-mirror copies preserve the same move sequences but 
       moves: 333,
     },
   ];
-  const moveTokens = (sgf) => [...sgf.matchAll(/;([BW])\\[([a-s]{2})?\\]/g)].map((m) => `${m[1]}[${m[2] || ""}]`);
+  const moveTokens = (sgf) => [...sgf.matchAll(/;([BW])\[([a-s]{2})?\]/g)].map((m) => `${m[1]}[${m[2] || ""}]`);
   const hash = (data) => createHash("sha256").update(data).digest("hex");
   for (const item of cases) {
     const project = await readFixture(item.project);

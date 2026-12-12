@@ -93,4 +93,6 @@ test("invalid coordinates and out-of-turn moves are explicitly reported", () => 
   assert.deepEqual(replay.errors.map((error) => error.type), ["turn-order", "out-of-bounds"]);
   assert.equal(replay.moves[0].legal, false);
   assert.equal(replay.moves[1].legal, false);
+  assert.equal(replay.snapshots[0], replay.snapshots[1], "out-of-turn move must not change the board");
+  assert.equal(replay.snapshots[1], replay.snapshots[2], "invalid-coordinate move must not change the board");
 });

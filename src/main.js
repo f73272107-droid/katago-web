@@ -7,6 +7,8 @@ import {
 } from "./session.js";
 
 const boardElement = document.querySelector("#board");
+const columnLabelsElement = document.querySelector("#column-labels");
+const rowLabelsElement = document.querySelector("#row-labels");
 const phaseElement = document.querySelector("#phase");
 const turnElement = document.querySelector("#turn");
 const moveElement = document.querySelector("#move-number");
@@ -38,6 +40,21 @@ function addAction(label, action, className = "secondary", wide = false) {
   button.dataset.action = action;
   button.className = wide ? className + " wide" : className;
   actionsElement.append(button);
+}
+
+function renderCoordinates() {
+  const columns = Array.from({ length: BOARD_SIZE }, (_, x) =>
+    String.fromCharCode(65 + x + (x >= 8 ? 1 : 0)));
+  columnLabelsElement.replaceChildren(...columns.map((label) => {
+    const span = document.createElement("span");
+    span.textContent = label;
+    return span;
+  }));
+  rowLabelsElement.replaceChildren(...Array.from({ length: BOARD_SIZE }, (_, y) => {
+    const span = document.createElement("span");
+    span.textContent = String(BOARD_SIZE - y);
+    return span;
+  }));
 }
 
 function renderBoard() {
@@ -212,4 +229,5 @@ document.querySelector("#new-game").addEventListener("click", () => {
   render();
 });
 
+renderCoordinates();
 render();

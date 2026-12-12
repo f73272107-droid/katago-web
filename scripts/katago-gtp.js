@@ -105,6 +105,7 @@ export class KataGoGtp {
     }
     await this.command("boardsize 19");
     await this.command("clear_board");
+    await this.command("kata-set-rules chinese");
     await this.command(`komi ${komi}`);
     for (const move of history) {
       if (!move || !["B", "W"].includes(move.color)) throw new TypeError("Invalid move history.");

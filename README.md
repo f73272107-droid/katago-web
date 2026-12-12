@@ -57,10 +57,9 @@ fixture. With `captureSnapshots: true`, replay returns one immutable-by-copy
 repetition metadata. CI checks all 333 snapshots against a committed per-move SHA-256 golden manifest, as well as completeness, validity and deterministic replay.
 
 Still planned: diagram-validated topology classification for triple-ko/chosei
-and other long cycles, referee penalties for invalid moves and improper ko
-recaptures, additional independently checked professional fixtures, fuller
-life-and-death reference positions, KataGo analysis and per-move review. Do not treat the
-current implementation as a substitute for an official rules adjudicator.
+and other long cycles, independent professional-game move annotations, fuller
+life-and-death reference positions, KataGo analysis and per-move review. Do not
+treat the current implementation as a substitute for an official rules adjudicator.
 
 
 ## Referee penalties and special-cycle references

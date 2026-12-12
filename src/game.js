@@ -179,7 +179,9 @@ export function playMove(game, x, y) {
     ? classifyRepetitionCycle(cycleMoves, cycleLength)
     : null;
   const repetition = cycleLength !== null && cycleLength > 2
-    ? { cycleLength, firstPositionIndex: previous, repeatedAtMove: game.moveNumber + 1,
+    ? { cycleLength, firstPositionIndex: previous,
+        cycleStartMoveNumber: previous === 0 ? 0 : game.moveHistory[previous - 1]?.moveNumber ?? 0,
+        repeatedAtMove: game.moveNumber + 1,
         kind: "long-cycle", classification }
     : null;
 

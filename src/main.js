@@ -290,6 +290,7 @@ playModeElement.addEventListener("change", () => {
   startAiGameButton.hidden = playModeElement.value !== "ai-vs-ai";
   aiStatusElement.textContent = "对弈模式已切换。";
   renderBoard();
+  void runAiResponseIfNeeded();
 });
 
 fetch("/api/katago/health").then((response) => response.json()).then((status) => {

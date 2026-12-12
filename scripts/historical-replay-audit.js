@@ -3,7 +3,7 @@ const COORDINATES = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ";
 function parseCollection(source) {
   let index = 0;
   const trees = [];
-  const skip = () => { while (/\\s/.test(source[index] || "")) index += 1; };
+  const skip = () => { while (/\s/.test(source[index] || "")) index += 1; };
   const readValue = () => {
     if (source[index] !== "[") throw new Error(`Expected '[' at SGF offset ${index}`);
     index += 1;
@@ -11,12 +11,12 @@ function parseCollection(source) {
     while (index < source.length) {
       const char = source[index++];
       if (char === "]") return value;
-      if (char === "\\\\") {
+      if (char === "\\") {
         if (index < source.length) {
           const escaped = source[index++];
-          if (escaped === "\\r") {
-            if (source[index] === "\\n") index += 1;
-          } else if (escaped !== "\\n") value += escaped;
+          if (escaped === "\r") {
+            if (source[index] === "\n") index += 1;
+          } else if (escaped !== "\n") value += escaped;
         }
       } else value += char;
     }
@@ -36,7 +36,7 @@ function parseCollection(source) {
         const properties = {};
         while (index < source.length) {
           skip();
-          const match = source.slice(index).match(/^([A-Z]+)(?=\\s*\\[)/);
+          const match = source.slice(index).match(/^([A-Z]+)(?=\s*\[)/);
           if (!match) break;
           const name = match[1];
           index += name.length;

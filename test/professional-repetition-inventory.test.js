@@ -38,7 +38,7 @@ test("emit reproducible 1993 professional-record repetition interval inventory",
     lastRepeatedAtMove: 333,
     lastDetectedStartMoveNumber: 327,
     cycleLength: 6,
-    classification: "unclassified-long-cycle",
+    classification: "eternal-life-candidate",
     repetitionCount: 6,
   });
 });

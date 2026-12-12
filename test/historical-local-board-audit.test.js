@@ -87,9 +87,9 @@ test("attributed CWI archive-mirror copies preserve the same move sequences but 
     {
       project: "rin-kaiho-komatsu-hideki-eternal-ko-1993.sgf",
       mirror: "source-copies/cwi-archive-mirror/eternal_life_2.sgf",
-      projectBytes: 2411,
+      projectBytes: 2501,
       mirrorBytes: 2207,
-      projectSha256: "37361ef6b40747de57965753a59674d2a475f3bdc1f613abafe927f8c50d6c3e",
+      projectSha256: "1c7c1d076c5957f355ff48dd9461769763ca524ae597091e04df94210a78ba44",
       mirrorSha256: "5d69508ad74379d2622a16dee6099867518815f9f5eaf0a54eb9c91e053077bf",
       moves: 333,
     },

@@ -313,6 +313,11 @@ export function scoreArea(game) {
       const owner = borderingColors.values().next().value;
       if (owner === BLACK) black += region.length;
       else white += region.length;
+    } else if (borderingColors.size === 2) {
+      // Chinese Rules Article 9: points between living Black and White
+      // groups are shared equally rather than discarded as neutral.
+      black += region.length / 2;
+      white += region.length / 2;
     }
   }
 

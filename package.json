@@ -6,7 +6,8 @@
   "description": "A 19x19 Go rules engine and web interface, with KataGo integration planned.",
   "scripts": {
     "test": "node --test",
-    "test:coverage": "node --experimental-test-coverage --test"
+    "test:coverage": "node --experimental-test-coverage --test",
+    "dev": "node scripts/serve.js"
   },
   "engines": {
     "node": ">=20"

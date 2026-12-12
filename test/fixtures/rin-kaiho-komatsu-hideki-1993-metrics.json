@@ -1,0 +1,70 @@
+{
+  "schemaVersion": 1,
+  "dataset": "rin-kaiho-komatsu-hideki-1993",
+  "scope": "independent replay of the 333-move SGF main line",
+  "localShapeAnnotations": {
+    "moveLevel": {
+      "positive": 0,
+      "negative": 0,
+      "unclassified": 6,
+      "unit": "repeated-board intervals whose local ko topology has no independent move-level label"
+    },
+    "episodeLevel": {
+      "positive": 1,
+      "negative": 0,
+      "unclassified": 0,
+      "label": "eternal-ko-episode",
+      "unit": "whole-game episode; source SGF comment and independent historical commentary"
+    },
+    "excludedFromLocalShapeDenominator": 327,
+    "excludedReason": "plies with no whole-board repetition are not local-shape negative examples",
+    "precision": null,
+    "recall": null,
+    "reasonMetricsUnavailable": "No independent per-move expert labels for local ko topology."
+  },
+  "wholeBoardRepetitionDetection": {
+    "replayedMoveCount": 333,
+    "uniqueBoardSnapshotsIncludingInitialPosition": 328,
+    "nonRepeatingMoveSnapshots": 327,
+    "repeatedBoardSnapshots": 6,
+    "repeatIntervals": [
+      {
+        "start": 322,
+        "end": 328,
+        "period": 6
+      },
+      {
+        "start": 323,
+        "end": 329,
+        "period": 6
+      },
+      {
+        "start": 324,
+        "end": 330,
+        "period": 6
+      },
+      {
+        "start": 325,
+        "end": 331,
+        "period": 6
+      },
+      {
+        "start": 326,
+        "end": 332,
+        "period": 6
+      },
+      {
+        "start": 327,
+        "end": 333,
+        "period": 6
+      }
+    ],
+    "sustainedEpisodes": 1,
+    "unit": "exact whole-board snapshots; repeatOf references the earlier move number"
+  },
+  "interpretation": [
+    "The six repeated snapshots are six interval detections within one sustained six-move-period episode, not six independent games.",
+    "The one episode-level eternal-ko label does not supply six move-level local-shape labels.",
+    "The 327 non-repeating move snapshots are not local-shape negative examples."
+  ]
+}

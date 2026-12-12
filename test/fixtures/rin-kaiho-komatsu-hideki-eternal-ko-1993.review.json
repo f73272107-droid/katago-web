@@ -1,0 +1,34 @@
+{
+  "record": "Rin Kaiho - Komatsu Hideki",
+  "date": "1993-09-02",
+  "event": "49th Honinbo league",
+  "sourceFile": "rin-kaiho-komatsu-hideki-eternal-ko-1993.sgf",
+  "moveCount": 333,
+  "gameLevelSourceComment": "Game ruled no result due to eternal ko, and each player awarded 1/2 point.",
+  "gameLevelClassification": "eternal-ko",
+  "gameLevelClassificationSource": "Original SGF comment",
+  "moveLevelManualReview": "pending",
+  "engineDetectedCycle": {
+    "firstCycleStartMove": 322,
+    "firstRepeatedAtMove": 328,
+    "lastCycleStartMove": 327,
+    "lastRepeatedAtMove": 333,
+    "period": 6,
+    "overlappingRepeatedPositions": 6,
+    "engineClassification": "unclassified-long-cycle",
+    "reasonForConservativeFallback": "The former two-stone-ko heuristic also matched this known eternal-ko record; the heuristic was restricted to a four-move signature to avoid this false positive."
+  },
+  "moveIntervalPairs": [
+    [322, 328],
+    [323, 329],
+    [324, 330],
+    [325, 331],
+    [326, 332],
+    [327, 333]
+  ],
+  "independentMoveAnnotations": [],
+  "falsePositiveCount": null,
+  "falseNegativeCount": null,
+  "unclassifiedCount": 6,
+  "note": "The SGF comment supports only a game-level eternal-ko label. It does not independently annotate the board, local ko topology, or expected label after each move. Do not compute per-move classifier accuracy from this record until the six interval pairs are manually reviewed."
+}

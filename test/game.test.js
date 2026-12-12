@@ -282,3 +282,21 @@ test("pointToIndex validates coordinates", () => {
   assert.equal(pointToIndex(18, 18), 360);
   assert.throws(() => pointToIndex(19, 0), RangeError);
 });
+
+test("Chinese area scoring reports an exact draw instead of assigning White the win", () => {
+  const board = Array(361).fill(EMPTY);
+  // Symmetric territory: one black stone and one white stone, with the
+  // remaining connected neutral region split evenly.
+  board[idx(0, 0)] = BLACK;
+  board[idx(18, 18)] = WHITE;
+  let game = createGame({ board, komi: 0 });
+  game = passTurn(game);
+  game = passTurn(game);
+  game = proposeDeadStones(game, BLACK, []);
+  game = proposeDeadStones(game, WHITE, []);
+  const score = scoreArea(game);
+  assert.equal(score.black, 180.5);
+  assert.equal(score.white, 180.5);
+  assert.equal(score.blackMinusWhite, 0);
+  assert.equal(score.winner, null);
+});

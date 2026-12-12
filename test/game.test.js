@@ -37,7 +37,6 @@ test("calculates connected groups and distinct liberties", () => {
 });
 
 test("captures a stone on the board edge", () => {
-  let game = createGame();
   const board = Array(361).fill(0);
   board[idx(0, 0)] = WHITE;
   board[idx(1, 0)] = BLACK;
@@ -185,6 +184,86 @@ test("area scoring counts surrounded territory, stones, neutral points, and komi
   assert.equal(score.white, 1);
   assert.equal(score.blackMinusWhite, -7.5);
   assert.equal(score.winner, WHITE);
+});
+
+
+test("superko history persists across intervening moves", () => {
+  const game = createGame();
+  const earlier = game.board.slice();
+  earlier[idx(4, 4)] = BLACK;
+  const afterBlack = earlier.join("") + ":" + WHITE;
+  game.history.add(afterBlack);
+  const after = playMove(game, 4, 4);
+  assert.equal(after.history.has(afterBlack), true);
+  assert.equal(isLegalMove(after, 4, 4), false);
+});
+
+test("dead-stone proposals normalize any point in the same connected group", () => {
+  const board = Array(361).fill(0);
+  board[idx(5, 5)] = BLACK;
+  board[idx(5, 6)] = BLACK;
+  let game = createGame({ board });
+  game = passTurn(game);
+  game = passTurn(game);
+  game = proposeDeadStones(game, BLACK, [idx(5, 5)]);
+  game = proposeDeadStones(game, WHITE, [idx(5, 6)]);
+  assert.equal(game.phase, "finished");
+  assert.equal(game.agreedDeadStones.size, 2);
+});
+
+test("dead-stone proposals reject empty intersections and invalid indices", () => {
+  let game = createGame();
+  game = passTurn(game);
+  game = passTurn(game);
+  assert.throws(() => proposeDeadStones(game, BLACK, [idx(2, 2)]), /empty point/);
+  assert.throws(() => proposeDeadStones(game, BLACK, [361]), RangeError);
+});
+
+test("players can revise a disputed dead-stone proposal and then agree", () => {
+  const board = Array(361).fill(0);
+  board[idx(5, 5)] = BLACK;
+  board[idx(10, 10)] = WHITE;
+  let game = createGame({ board });
+  game = passTurn(game);
+  game = passTurn(game);
+  game = proposeDeadStones(game, BLACK, [idx(5, 5)]);
+  game = proposeDeadStones(game, WHITE, []);
+  assert.equal(game.phase, "scoring");
+  game = proposeDeadStones(game, WHITE, [idx(5, 5)]);
+  assert.equal(game.phase, "finished");
+  assert.equal(game.agreedDeadStones.size, 1);
+});
+
+test("Chinese area scoring awards a fully surrounded single-point region", () => {
+  const board = Array(361).fill(BLACK);
+  board[idx(9, 9)] = EMPTY;
+  let game = createGame({ board, komi: 7.5 });
+  game = passTurn(game);
+  game = passTurn(game);
+  game = proposeDeadStones(game, BLACK, []);
+  game = proposeDeadStones(game, WHITE, []);
+  const score = scoreArea(game);
+  assert.equal(score.black, 361);
+  assert.equal(score.white, 0);
+  assert.equal(score.blackMinusWhite, 353.5);
+  assert.equal(score.winner, BLACK);
+});
+
+test("Chinese area scoring leaves a shared neutral region unassigned", () => {
+  const board = Array(361).fill(EMPTY);
+  for (let y = 0; y < 19; y += 1) {
+    for (let x = 0; x < 9; x += 1) board[idx(x, y)] = BLACK;
+    for (let x = 10; x < 19; x += 1) board[idx(x, y)] = WHITE;
+  }
+  let game = createGame({ board, komi: 7.5 });
+  game = passTurn(game);
+  game = passTurn(game);
+  game = proposeDeadStones(game, BLACK, []);
+  game = proposeDeadStones(game, WHITE, []);
+  const score = scoreArea(game);
+  assert.equal(score.black, 171);
+  assert.equal(score.white, 171);
+  assert.equal(score.blackMinusWhite, -7.5);
 });
 
 test("pointToIndex validates coordinates", () => {

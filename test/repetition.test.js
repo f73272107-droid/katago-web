@@ -159,13 +159,13 @@ test("Chinese repetition policy distinguishes simple ko from a long cycle", asyn
   chosei.positionHistory = [key, "intervening-A", "intervening-B", board.join("")];
   const repeated = playMove(chosei, 1, 2);
   assert.equal(repeated.phase, "repetition-adjudication");
-  assert.equal(repeated.repetition.kind, "chosei");
+  assert.equal(repeated.repetition.kind, "long-cycle");
   assert.equal(repeated.repetition.cycleLength, 4);
   assert.throws(() => playMove(repeated, 1, 1), /Illegal move/);
 
   const drawn = adjudicateRepetition(repeated, "draw");
   assert.equal(drawn.phase, "finished");
-  assert.deepEqual(drawn.result, { type: "draw", reason: "chosei" });
+  assert.deepEqual(drawn.result, { type: "draw", reason: "long-cycle" });
   assert.throws(() => scoreArea(drawn), /cannot be area-scored/);
 
   const replay = adjudicateRepetition(repeated, "replay");
@@ -174,14 +174,14 @@ test("Chinese repetition policy distinguishes simple ko from a long cycle", asyn
   assert.throws(() => adjudicateRepetition(replay, "draw"), /no pending repetition/);
 });
 
-test("Chinese repetition policy classifies a six-ply repeated position as triple-ko", () => {
+test("Chinese repetition policy flags a six-ply repeat for adjudication without guessing its shape", () => {
   const board = makeKoFixture();
   const captured = playMove(createGame({ board }), 1, 2).board;
   const game = createGame({ board, repetitionMode: "chinese-adjudication" });
   game.positionHistory = [captured.join(""), "p1", "p2", "p3", "p4", board.join("")];
   const repeated = playMove(game, 1, 2);
   assert.equal(repeated.phase, "repetition-adjudication");
-  assert.equal(repeated.repetition.kind, "triple-ko");
+  assert.equal(repeated.repetition.kind, "long-cycle");
   assert.equal(repeated.repetition.cycleLength, 6);
 });
 

@@ -55,13 +55,14 @@ test("1993 eternal-life audit stores six local and full-board cycle snapshots", 
   const replay = replaySgf(sgf);
   assert.equal(report.eternalLife1993.snapshots.length, 6);
   for (let index = 0; index < 6; index += 1) {
-    const moveNumber = 323 + index;
+    const stateAfterMove = 322 + index;
+    const nextMove = stateAfterMove + 1;
     const item = report.eternalLife1993.snapshots[index];
-    assert.equal(item.move, moveNumber);
-    assert.equal(item.fullBoardSnapshot, replay.snapshots[moveNumber]);
-    assert.equal(item.playedGo, goCoord(replay.moves[moveNumber - 1].coord));
-    assert.deepEqual(item.capturedSgf, replay.moves[moveNumber - 1].captured);
-    assert.equal(replay.snapshots[moveNumber], replay.snapshots[moveNumber + 6]);
+    assert.equal(item.stateAfterMove, stateAfterMove);
+    assert.equal(item.fullBoardSnapshot, replay.snapshots[stateAfterMove]);
+    assert.equal(item.nextMoveGo, goCoord(replay.moves[nextMove - 1].coord));
+    assert.deepEqual(item.nextMoveCapturedSgf, replay.moves[nextMove - 1].captured);
+    assert.equal(replay.snapshots[stateAfterMove], replay.snapshots[stateAfterMove + 6]);
   }
   assert.equal(report.eternalLife1993.allSixFullBoardPairsIdentical, true);
   assert.deepEqual(

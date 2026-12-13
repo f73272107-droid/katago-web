@@ -18,7 +18,7 @@ function fromGtpVertex(vertex) {
   const value = String(vertex).trim().toUpperCase();
   if (value === "PASS") return { type: "pass" };
   if (value === "RESIGN") return { type: "resign" };
-  const match = /^([A-HJ-T])(\\d{1,2})$/.exec(value);
+  const match = /^([A-HJ-T])(\d{1,2})$/.exec(value);
   if (!match) throw new Error("KataGo 返回了无效的 GTP 坐标：" + value);
   const columnCode = match[1].charCodeAt(0);
   const x = columnCode - 65 - (columnCode > 73 ? 1 : 0);

@@ -45,6 +45,7 @@ jobs:
             find unpacked -maxdepth 3 -type f -print
             exit 1
           fi
+          CFG="$(realpath "$CFG")"
           echo "KATAGO_CFG=$CFG" >> "$GITHUB_ENV"
           "$KATAGO_BIN" version
 

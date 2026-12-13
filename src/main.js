@@ -1,6 +1,7 @@
 import {
   BOARD_SIZE, EMPTY, BLACK, WHITE, getGroup,
 } from "./game.js";
+import { requestKataGoMove } from "./katago-client.js";
 import {
   createMatch, attemptMatchMove, passMatchTurn, ruleOnMatchRepetition,
   submitDeadStoneProposal, resumeDisputedMatch, getMatchScore,
@@ -24,9 +25,17 @@ let match = createMatch();
 let selectedDead = new Set();
 let lastMove = null;
 const undoHistory = [];
+const engineMoves = [];
+const workerUrl = document.querySelector('meta[name="katago-worker-url"]')?.content ?? "";
+let engineBusy = false;
+
+function toGtpVertex(index) {
+  const { x, y } = indexToPoint(index);
+  return String.fromCharCode(65 + x + (x >= 8 ? 1 : 0)) + (BOARD_SIZE - y);
+}
 
 function saveUndoState() {
-  undoHistory.push({ match, selectedDead: new Set(selectedDead), lastMove });
+  undoHistory.push({ match, selectedDead: new Set(selectedDead), lastMove, engineMoves: [...engineMoves] });
   undoButton.disabled = false;
 }
 
@@ -36,6 +45,7 @@ function undoMove() {
   match = previous.match;
   selectedDead = new Set(previous.selectedDead);
   lastMove = previous.lastMove;
+  engineMoves.splice(0, engineMoves.length, ...previous.engineMoves);
   messageElement.textContent = "已悔棋，恢复到上一步之前的局面。";
   render();
   undoButton.disabled = undoHistory.length === 0;
@@ -104,7 +114,9 @@ function renderBoard() {
 function renderActions() {
   actionsElement.replaceChildren();
   if (match.phase === "playing") {
-    addAction("停着", "pass", "primary", true);
+    addAction("停着", "pass", "secondary");
+    addAction(engineBusy ? "KataGo 计算中…" : "KataGo AI 落子", "katago", "primary", true);
+    actionsElement.querySelector('[data-action="katago"]').disabled = engineBusy;
   } else if (match.phase === "repetition-adjudication") {
     const labels = { draw: "裁决为和棋", "no-result": "裁决为无胜负", "extra-game": "裁决为加赛", replay: "裁决为重赛" };
     for (const ruling of match.repetitionOutcomes) {
@@ -189,8 +201,15 @@ boardElement.addEventListener("click", (event) => {
   if (match.phase === "playing") {
     const { x, y } = indexToPoint(index);
     try {
+      const color = match.toPlay;
       const attempt = attemptMatchMove(match, x, y);
-      if (attempt.accepted) saveUndoState();
+      if (attempt.accepted) {
+        saveUndoState();
+        engineMoves.push({ color: color === BLACK ? "B" : "W", vertex: toGtpVertex(index) });
+      } else if (attempt.event?.turnForfeited) {
+        saveUndoState();
+        engineMoves.push({ color: color === BLACK ? "B" : "W", vertex: "PASS" });
+      }
       match = attempt.game;
       if (attempt.accepted) {
         lastMove = index;
@@ -211,11 +230,42 @@ boardElement.addEventListener("click", (event) => {
   }
 });
 
-actionsElement.addEventListener("click", (event) => {
+actionsElement.addEventListener("click", async (event) => {
   const action = event.target.closest("button[data-action]")?.dataset.action;
   if (!action) return;
   try {
-    if (action === "pass") { saveUndoState(); match = passMatchTurn(match); }
+    if (action === "katago") {
+      if (engineBusy) return;
+      if (!workerUrl) throw new Error("尚未配置 KataGo Worker 地址，请先完成部署配置。");
+      engineBusy = true;
+      renderActions();
+      messageElement.textContent = "已提交 GitHub Actions，正在启动 KataGo 并分析当前局面…";
+      try {
+        const color = match.toPlay;
+        const result = await requestKataGoMove(workerUrl, {
+          nextPlayer: color === BLACK ? "B" : "W",
+          moves: engineMoves,
+        }, { timeoutMs: 300000 });
+        if (match.phase !== "playing" || match.toPlay !== color) throw new Error("棋局在 AI 思考期间发生变化，请重新请求。");
+        saveUndoState();
+        if (result.type === "pass") match = passMatchTurn(match);
+        else {
+          const attempt = attemptMatchMove(match, result.x, result.y);
+          if (!attempt.accepted) throw new Error("KataGo 返回的着法未通过规则引擎校验，已拒绝落子。");
+          match = attempt.game;
+          lastMove = result.y * BOARD_SIZE + result.x;
+        }
+        engineMoves.push({ color: color === BLACK ? "B" : "W", vertex: result.vertex });
+        const analysis = result.analysis ?? {};
+        messageElement.textContent = `KataGo 已落子 ${result.vertex}；访问量 ${analysis.visits ?? "未知"}；胜率字段 ${analysis.winrate ?? "未提供"}；领先目数 ${analysis.scoreLead ?? "未提供"}。`;
+      } finally { engineBusy = false; }
+    }
+    else if (action === "pass") {
+      const color = match.toPlay;
+      saveUndoState();
+      match = passMatchTurn(match);
+      engineMoves.push({ color: color === BLACK ? "B" : "W", vertex: "PASS" });
+    }
     else if (["draw", "no-result", "extra-game", "replay"].includes(action)) match = ruleOnMatchRepetition(match, action);
     else if (action === "black-proposal") match = submitDeadStoneProposal(match, BLACK, [...selectedDead]);
     else if (action === "white-proposal") match = submitDeadStoneProposal(match, WHITE, [...selectedDead]);
@@ -227,6 +277,7 @@ actionsElement.addEventListener("click", (event) => {
       scoreElement.textContent = `黑：${result.black} 目；白：${result.white} 目（贴目 ${result.komi}）；警告扣分：黑 ${result.warningPenalties[BLACK]}、白 ${result.warningPenalties[WHITE]}。 ${result.winner === BLACK ? "黑胜" : result.winner === WHITE ? "白胜" : "和棋"}。`;
     } else if (action === "new") {
       undoHistory.length = 0;
+      engineMoves.length = 0;
       match = createMatch();
       selectedDead = new Set();
       lastMove = null;
@@ -247,6 +298,7 @@ document.querySelector("#undo").addEventListener("click", undoMove);
 
 document.querySelector("#new-game").addEventListener("click", () => {
   undoHistory.length = 0;
+  engineMoves.length = 0;
   match = createMatch();
   selectedDead = new Set();
   lastMove = null;

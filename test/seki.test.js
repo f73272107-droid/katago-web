@@ -44,8 +44,8 @@ test("classifies a complete, independently specified mutual-liberty shape as a s
 
 test("reports exact stones and distinct shared liberties for the target groups", () => {
   const board = makeSekiFixture();
-  const targetBlack = new Set([idx(8, 9), idx(9, 9)]);
-  const targetWhite = new Set([idx(7, 10), idx(8, 10)]);
+  const targetBlack = new Set([idx(7, 10), idx(8, 10)]);
+  const targetWhite = new Set([idx(8, 9), idx(9, 9)]);
   const targetLiberties = new Set([idx(7, 9), idx(9, 10)]);
   const candidate = findSimpleSekiCandidates(board).find((item) =>
     item.blackStones.length === 2 &&

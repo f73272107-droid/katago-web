@@ -44,7 +44,7 @@
 5. Dead-stone tests cover agreement/disagreement state transitions, but sourced independently adjudicated life-and-death, seki, and dispute reference positions remain insufficient.
 6. Scoring benchmarks are synthetic hand-authored cases. Point-by-point ledgers and a second independent calculation are still required.
 7. Real Android/mobile-browser validation and a full manual referee control workflow remain outstanding.
-8. The current CI workflow runs `npm test`, not the separate `npm run test:coverage`; no measured coverage percentage is currently recorded.
+8. Coverage is now measured by the QA-branch `npm run test:coverage` workflow. The latest recorded aggregate is 96.13% lines, 88.77% branches, and 97.84% functions across all instrumented files; this includes tests, helpers, and scripts, not production source alone.
 
 Source audit: `docs/chinese-rules-conformance.md`, `docs/rules-evidence-audit-2026-12-12.md`, and `docs/diagram-4-evidence-audit-followup-2026-12-12.md`.
 

@@ -39,6 +39,8 @@ function validateGame(value) {
 export default {
   async fetch(request, env) {
     const cors = corsHeaders(request, env);
+    const origin = request.headers.get("Origin");
+    if (origin && origin !== env.ALLOWED_ORIGIN) return json({ error: "Origin not allowed" }, 403);
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: cors });
     const url = new URL(request.url);
     if (url.pathname === "/api/katago/request" && request.method === "POST") {
@@ -46,6 +48,18 @@ export default {
       try { body = await request.json(); } catch { return json({ error: "请求必须是有效 JSON。" }, 400, cors); }
       const error = validateGame(body);
       if (error) return json({ error }, 400, cors);
+      const clientIp = request.headers.get("CF-Connecting-IP") || "unknown";
+      const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(clientIp));
+      const ipHash = [...new Uint8Array(digest)].map((byte) => byte.toString(16).padStart(2, "0")).join("");
+      const rateKey = "rate:" + ipHash;
+      const now = Date.now();
+      const lastRequest = Number(await env.JOBS.get(rateKey) || 0);
+      if (now - lastRequest < 10000) return json({ error: "请求过于频繁，请稍后再试。" }, 429, cors);
+      const dailyKey = rateKey + ":" + new Date().toISOString().slice(0, 10);
+      const dailyCount = Number(await env.JOBS.get(dailyKey) || 0);
+      if (dailyCount >= 20) return json({ error: "今日 KataGo 请求次数已达到限制。" }, 429, cors);
+      await env.JOBS.put(rateKey, String(now), { expirationTtl: 20 });
+      await env.JOBS.put(dailyKey, String(dailyCount + 1), { expirationTtl: 86400 });
       const requestId = crypto.randomUUID();
       const state = { moves: body.moves, nextPlayer: body.nextPlayer, createdAt: new Date().toISOString() };
       await env.JOBS.put("job:" + requestId, JSON.stringify({ status: "queued", requestId, createdAt: state.createdAt }), { expirationTtl: 86400 });

@@ -61,3 +61,41 @@ test("HTTP assistant endpoint rejects malformed JSON", async (t) => {
   assert.equal(response.status, 400);
   assert.match((await response.json()).error, /有效的 JSON/);
 });
+
+
+test("web page serves the assistant module wired to the Node.js API", async (t) => {
+  const base = await withServer(t, {
+    answer: async (question) => ({
+      answer: "联调成功：" + question,
+      mode: "gemma",
+      warning: ""
+    })
+  });
+
+  const page = await fetch(base + "/");
+  assert.equal(page.status, 200);
+  const html = await page.text();
+  assert.match(html, /src="\.\/src\/assistant-ui\.js"/);
+  assert.match(html, /id="assistant-form"/);
+  assert.match(html, /id="assistant-messages"/);
+
+  const moduleResponse = await fetch(base + "/src/assistant-ui.js");
+  assert.equal(moduleResponse.status, 200);
+  assert.match(moduleResponse.headers.get("content-type"), /javascript/);
+  const moduleSource = await moduleResponse.text();
+  assert.match(moduleSource, /fetch\("\/api\/assistant"/);
+  assert.match(moduleSource, /buildMockReply\(question\)/);
+  assert.doesNotMatch(moduleSource, /GEMMA_URL|GEMMA_MODEL|OLLAMA_URL/);
+
+  const apiResponse = await fetch(base + "/api/assistant", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ question: "网页与后端联调" })
+  });
+  assert.equal(apiResponse.status, 200);
+  assert.deepEqual(await apiResponse.json(), {
+    answer: "联调成功：网页与后端联调",
+    mode: "gemma",
+    warning: ""
+  });
+});

@@ -241,12 +241,13 @@ actionsElement.addEventListener("click", async (event) => {
       renderActions();
       messageElement.textContent = "已提交 GitHub Actions，正在启动 KataGo 并分析当前局面…";
       try {
+        const submittedMatch = match;
         const color = match.toPlay;
         const result = await requestKataGoMove(workerUrl, {
           nextPlayer: color === BLACK ? "B" : "W",
           moves: engineMoves,
         }, { timeoutMs: 300000 });
-        if (match.phase !== "playing" || match.toPlay !== color) throw new Error("棋局在 AI 思考期间发生变化，请重新请求。");
+        if (match !== submittedMatch || match.phase !== "playing" || match.toPlay !== color) throw new Error("棋局在 AI 思考期间发生变化，请重新请求。");
         saveUndoState();
         if (result.type === "pass") match = passMatchTurn(match);
         else {
@@ -258,7 +259,7 @@ actionsElement.addEventListener("click", async (event) => {
         engineMoves.push({ color: color === BLACK ? "B" : "W", vertex: result.vertex });
         const analysis = result.analysis ?? {};
         messageElement.textContent = `KataGo 已落子 ${result.vertex}；访问量 ${analysis.visits ?? "未知"}；胜率字段 ${analysis.winrate ?? "未提供"}；领先目数 ${analysis.scoreLead ?? "未提供"}。`;
-      } finally { engineBusy = false; }
+      } finally { engineBusy = false; renderActions(); }
     }
     else if (action === "pass") {
       const color = match.toPlay;

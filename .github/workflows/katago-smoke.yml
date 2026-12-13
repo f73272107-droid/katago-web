@@ -32,6 +32,7 @@ jobs:
           echo '993b642601e806037003d11e43775e7b4fc65281aed9b9469b7122f18fc16811  katago.zip' | sha256sum --check
           unzip -q katago.zip -d unpacked
           KATAGO_BIN="$(find unpacked -type f -name katago -print -quit)"
+          if [ -n "$KATAGO_BIN" ]; then KATAGO_BIN="$(realpath "$KATAGO_BIN")"; fi
           if [ -z "$KATAGO_BIN" ]; then
             echo 'KataGo executable not found in release archive' >&2
             exit 1

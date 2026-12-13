@@ -52,7 +52,7 @@ export function createHttpServer(assistant = createAssistantService()) {
         response.writeHead(405).end("Method not allowed");
         return;
       }
-      const relative = pathname === "/" ? "index.html" : decodeURIComponent(pathname).replace(/^\\/+/, "");
+      const relative = pathname === "/" ? "index.html" : decodeURIComponent(pathname).replace(/^\/+/, "");
       const file = resolve(root, relative);
       if (file !== root && !file.startsWith(root + sep)) {
         response.writeHead(403).end("Forbidden");
@@ -74,6 +74,6 @@ export function createHttpServer(assistant = createAssistantService()) {
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
   const port = Number(process.env.PORT ?? 4173);
   createHttpServer().listen(port, "0.0.0.0", () => {
-    process.stdout.write("KataGo Web listening on port " + port + "\\n");
+    process.stdout.write("KataGo Web listening on port " + port + "\n");
   });
 }

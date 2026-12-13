@@ -50,3 +50,22 @@ After these fixes, the CPU smoke workflow passed on the PR head commit immediate
 - Artifact ID: 16663078414
 - Retention expiry: 2026-12-20
 - Artifact page: https://github.com/f73272107-droid/katago-web/actions/runs/49084240461/artifacts/16663078414
+
+## Post-merge verification on main
+
+A second smoke test was run after PR #3 was merged. The workflow was configured to run on pushes to `main`, and this run used the post-merge main commit.
+
+- Main commit: 554a32b45c208b64595f45f6411c798c6dd8ed03
+- Workflow run: https://github.com/f73272107-droid/katago-web/actions/runs/49084542327
+- Result: PASS
+- GTP response: `= R16`
+- KataGo process exit code: `0`
+- Runner start: 2026-12-13 07:58:14 UTC
+- Workflow completion: 2026-12-13 07:58:52 UTC
+- End-to-end duration: approximately 38 seconds
+- Artifact ID: 16663009344
+- Artifact expiry: 2026-12-20
+
+The main-branch Tests, Browser Tests, and deployment workflows for the same commit also completed successfully.
+
+This confirms the real KataGo CPU engine and model can run in GitHub Actions after the PR merge. It does not yet connect a live browser request to a running engine: GitHub Actions jobs are temporary, and the current workflow is a smoke-test job.

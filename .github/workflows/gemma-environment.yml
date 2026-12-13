@@ -1,0 +1,62 @@
+name: Gemma Environment Acceptance
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/gemma-environment.yml"
+      - "scripts/gemma-smoke.js"
+      - "docker-compose.gemma.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  gemma-cpu-smoke:
+    name: Start Ollama, pull Gemma, and run inference
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      ollama:
+        image: ollama/ollama:latest
+        ports:
+          - 11434:11434
+    env:
+      OLLAMA_URL: http://127.0.0.1:11434
+      GEMMA_MODEL: gemma3:1b
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Wait for Ollama API
+        shell: bash
+        run: |
+          for attempt in {1..60}; do
+            if curl --fail --silent "$OLLAMA_URL/api/tags" >/dev/null; then
+              echo "Ollama API is ready."
+              exit 0
+            fi
+            echo "Waiting for Ollama API ($attempt/60)..."
+            sleep 2
+          done
+          echo "Ollama did not become ready within 120 seconds." >&2
+          exit 1
+
+      - name: Download the Gemma model
+        shell: bash
+        run: |
+          response="$(curl --fail --silent --show-error \
+            -H "Content-Type: application/json" \
+            -d "{\"model\":\"$GEMMA_MODEL\",\"stream\":false}" \
+            "$OLLAMA_URL/api/pull")"
+          echo "$response"
+          test "$(echo "$response" | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{try{process.stdout.write(JSON.parse(s).status||"")}catch{process.exit(1)}})')" = "success"
+
+      - name: Verify model download and run real inference
+        run: node scripts/gemma-smoke.js

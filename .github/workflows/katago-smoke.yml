@@ -1,0 +1,98 @@
+name: KataGo CPU smoke test
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  katago-smoke:
+    # GitHub-hosted Linux runner; this is a one-off job, not a persistent server.
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Install download and archive tools
+        run: sudo apt-get update && sudo apt-get install -y curl unzip
+
+      - name: Download and verify KataGo CPU build
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/katago"
+          cd "$RUNNER_TEMP/katago"
+          curl --fail --location --retry 3 \
+            'https://github.com/lightvector/KataGo/releases/download/v1.18.1/katago-v1.18.1-eigen-linux-x64.zip' \
+            -o katago.zip
+          echo '993b642601e806037003d11e43775e7b4fc65281aed9b9469b7122f18fc16811  katago.zip' | sha256sum --check
+          unzip -q katago.zip -d unpacked
+          KATAGO_BIN="$(find unpacked -type f -name katago -print -quit)"
+          if [ -z "$KATAGO_BIN" ]; then
+            echo 'KataGo executable not found in release archive' >&2
+            exit 1
+          fi
+          chmod +x "$KATAGO_BIN"
+          echo "KATAGO_BIN=$KATAGO_BIN" >> "$GITHUB_ENV"
+          CFG="$(find unpacked -type f -name default_gtp.cfg -print -quit)"
+          if [ -z "$CFG" ]; then
+            echo 'default_gtp.cfg not found in release archive' >&2
+            find unpacked -maxdepth 3 -type f -print
+            exit 1
+          fi
+          echo "KATAGO_CFG=$CFG" >> "$GITHUB_ENV"
+          "$KATAGO_BIN" version
+
+      - name: Download current KataGo neural network
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 3 \
+            'https://media.katagotraining.org/uploaded/networks/models/kata1/kata1-tf3-b11c768-s12652M-d6659M.bin.gz' \
+            -o "$RUNNER_TEMP/katago/model.bin.gz"
+          gzip -t "$RUNNER_TEMP/katago/model.bin.gz"
+          echo "KATAGO_MODEL=$RUNNER_TEMP/katago/model.bin.gz" >> "$GITHUB_ENV"
+
+      - name: Run one real 19x19 GTP move
+        shell: bash
+        run: |
+          set -euo pipefail
+          {
+            printf 'boardsize 19\n'
+            printf 'kata-set-rules chinese\n'
+            printf 'komi 7.5\n'
+            printf 'clear_board\n'
+            printf 'kata-set-param maxVisits 4\n'
+            printf 'genmove B\n'
+            printf 'quit\n'
+          } | "$KATAGO_BIN" gtp -model "$KATAGO_MODEL" -config "$KATAGO_CFG" \
+            2> "$RUNNER_TEMP/katago/stderr.log" \
+            | tee "$RUNNER_TEMP/katago/gtp-output.txt"
+          grep -Eq '^= [A-T][0-9]+' "$RUNNER_TEMP/katago/gtp-output.txt" || {
+            echo 'No valid GTP move was returned.' >&2
+            cat "$RUNNER_TEMP/katago/stderr.log" >&2
+            exit 1
+          }
+          {
+            echo 'KataGo binary: v1.18.1 Eigen CPU'
+            echo 'Board: 19x19'
+            echo 'Rules: Chinese'
+            echo 'Komi: 7.5'
+            echo 'Smoke-test search budget: 4 visits (connection test only; not a strength benchmark)'
+            echo
+            echo 'GTP output:'
+            cat "$RUNNER_TEMP/katago/gtp-output.txt"
+            echo
+            echo 'Engine stderr:'
+            cat "$RUNNER_TEMP/katago/stderr.log"
+          } > "$RUNNER_TEMP/katago/result.txt"
+
+      - name: Upload smoke-test result
+        uses: actions/upload-artifact@v4
+        with:
+          name: katago-cpu-smoke-result
+          path: ${{ runner.temp }}/katago/result.txt
+          if-no-files-found: error
+          retention-days: 7

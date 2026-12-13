@@ -61,7 +61,8 @@ jobs:
       - name: Run one real 19x19 GTP move
         shell: bash
         run: |
-          set -euo pipefail
+          set +e
+          set -o pipefail
           {
             printf 'boardsize 19\n'
             printf 'kata-set-rules chinese\n'
@@ -73,17 +74,20 @@ jobs:
           } | "$KATAGO_BIN" gtp -model "$KATAGO_MODEL" -config "$KATAGO_CFG" \
             2> "$RUNNER_TEMP/katago/stderr.log" \
             | tee "$RUNNER_TEMP/katago/gtp-output.txt"
-          grep -Eq '^= [A-T][0-9]+' "$RUNNER_TEMP/katago/gtp-output.txt" || {
-            echo 'No valid GTP move was returned.' >&2
-            cat "$RUNNER_TEMP/katago/stderr.log" >&2
-            exit 1
-          }
+          PIPE_STATUS=("${PIPESTATUS[@]}")
+          ENGINE_EXIT=${PIPE_STATUS[1]:-1}
+          echo "KataGo process exit code: $ENGINE_EXIT"
+          echo '--- KataGo stderr ---'
+          cat "$RUNNER_TEMP/katago/stderr.log"
+          echo '--- GTP stdout ---'
+          cat "$RUNNER_TEMP/katago/gtp-output.txt"
           {
             echo 'KataGo binary: v1.18.1 Eigen CPU'
             echo 'Board: 19x19'
             echo 'Rules: Chinese'
             echo 'Komi: 7.5'
             echo 'Smoke-test search budget: 4 visits (connection test only; not a strength benchmark)'
+            echo "KataGo process exit code: $ENGINE_EXIT"
             echo
             echo 'GTP output:'
             cat "$RUNNER_TEMP/katago/gtp-output.txt"
@@ -91,8 +95,11 @@ jobs:
             echo 'Engine stderr:'
             cat "$RUNNER_TEMP/katago/stderr.log"
           } > "$RUNNER_TEMP/katago/result.txt"
+          if [ "$ENGINE_EXIT" -ne 0 ]; then exit "$ENGINE_EXIT"; fi
+          grep -Eq '^= [A-T][0-9]+' "$RUNNER_TEMP/katago/gtp-output.txt" || exit 1
 
       - name: Upload smoke-test result
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: katago-cpu-smoke-result

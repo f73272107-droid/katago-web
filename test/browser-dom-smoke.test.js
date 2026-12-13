@@ -14,6 +14,20 @@ class FakeElement {
   }
   append(...items) { for (const item of items) item.parent = this; this.children.push(...items); }
   replaceChildren(...items) { this.children = [...items]; for (const item of items) item.parent = this; }
+  querySelector(selector) {
+    if (selector === "[data-action=\"katago\"]") {
+      const visit = (element) => {
+        for (const child of element.children) {
+          if (child.dataset.action === "katago") return child;
+          const nested = visit(child);
+          if (nested) return nested;
+        }
+        return null;
+      };
+      return visit(this);
+    }
+    return null;
+  }
   setAttribute(name, value) { this.attributes[name] = value; }
   addEventListener(name, callback) { this.listeners[name] = callback; }
   closest(selector) {

@@ -3,7 +3,7 @@ name: KataGo CPU smoke test
 on:
   workflow_dispatch:
   push:
-    branches: [feat/katago-engine-adapter]
+    branches: [feat/katago-engine-adapter, main]
 
 permissions:
   contents: read

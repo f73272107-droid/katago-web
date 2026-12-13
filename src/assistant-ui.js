@@ -1,3 +1,5 @@
+import { buildMockReply } from "./assistant.js";
+
 const form = document.querySelector("#assistant-form");
 const input = document.querySelector("#assistant-input");
 const messages = document.querySelector("#assistant-messages");
@@ -38,15 +40,16 @@ if (form && input && messages) {
         body: JSON.stringify({ question })
       });
       const data = await response.json();
-      const pending = messages.querySelector(".assistant-pending");
-      pending?.remove();
+      messages.querySelector(".assistant-pending")?.remove();
       if (!response.ok) throw new Error(data.error || "助手请求失败。");
       addMessage("assistant-reply", data.answer || "助手没有返回内容。");
       if (modeLabel) modeLabel.textContent = data.mode === "gemma" ? "Gemma 实时回答" : "模拟备用模式";
       if (data.warning) addMessage("assistant-warning", data.warning);
     } catch (error) {
       messages.querySelector(".assistant-pending")?.remove();
-      addMessage("assistant-warning", error.message || "服务暂时不可用。");
+      addMessage("assistant-reply", buildMockReply(question));
+      if (modeLabel) modeLabel.textContent = "本地模拟备用模式";
+      addMessage("assistant-warning", "Node.js 助手接口当前不可访问，已使用本地模拟回答。");
     } finally {
       input.disabled = false;
       if (sendButton) sendButton.disabled = false;

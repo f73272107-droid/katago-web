@@ -417,3 +417,54 @@ export function pointToIndex(x, y) {
   }
   return pointIndex(x, y);
 }
+
+
+/**
+ * Find conservative simple-seki structural candidates on a complete 19x19 board.
+ *
+ * This is deliberately NOT a general life-and-death solver. A pair is reported
+ * only when two adjacent, opposite-colour groups have exactly the same set of
+ * at least two liberties (no private liberties for either group). Ko threats,
+ * outside liberties, approach-move tactics, and game history are not solved.
+ * Callers must treat results as candidates for review, not a final referee
+ * ruling. A complete board is required; unknown values are rejected.
+ */
+export function findSimpleSekiCandidates(board) {
+  if (!Array.isArray(board) || board.length !== BOARD_SIZE * BOARD_SIZE ||
+      board.some((stone) => ![EMPTY, BLACK, WHITE].includes(stone))) {
+    throw new TypeError("Seki analysis requires a complete 361-point board with values 0, 1, or 2; unknown points are not allowed.");
+  }
+
+  const groups = [];
+  const visited = new Set();
+  for (let point = 0; point < board.length; point += 1) {
+    if (board[point] === EMPTY || visited.has(point)) continue;
+    const group = getGroup(board, point);
+    for (const stone of group.stones) visited.add(stone);
+    groups.push(group);
+  }
+
+  const candidates = [];
+  for (let i = 0; i < groups.length; i += 1) {
+    const first = groups[i];
+    if (first.liberties.size < 2) continue;
+    for (let j = i + 1; j < groups.length; j += 1) {
+      const second = groups[j];
+      if (first.color === second.color || !sameSet(first.liberties, second.liberties)) continue;
+
+      const secondStones = new Set(second.stones);
+      const adjacent = first.stones.some((stone) =>
+        neighbors(stone).some((next) => secondStones.has(next)));
+      if (!adjacent) continue;
+
+      candidates.push({
+        kind: "simple-seki-candidate",
+        confidence: "structural-only",
+        blackStones: (first.color === BLACK ? first.stones : second.stones).slice().sort((a, b) => a - b),
+        whiteStones: (first.color === WHITE ? first.stones : second.stones).slice().sort((a, b) => a - b),
+        sharedLiberties: [...first.liberties].sort((a, b) => a - b),
+      });
+    }
+  }
+  return candidates;
+}

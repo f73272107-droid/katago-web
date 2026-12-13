@@ -14,11 +14,7 @@ jobs:
       - name: Run tests and save output
         run: npm test 2>&1 | tee test-output.log
       - name: Explain test output with Gemini (optional)
-        if: ${{ env.GEMINI_API_KEY != '' && env.GEMINI_MODEL != '' }}
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
         run: node scripts/gemini-review.js < test-output.log
-      - name: Explain why Gemini was skipped
-        if: ${{ secrets.GEMINI_API_KEY == '' || vars.GEMINI_MODEL == '' }}
-        run: echo "Gemini skipped; tests still ran."

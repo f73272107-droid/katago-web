@@ -83,7 +83,7 @@ jobs:
               "analyzeTurns": [len(moves)]
           }
           with open(os.path.join(os.environ["RUNNER_TEMP"], "katago", "request.jsonl"), "w") as f:
-              f.write(json.dumps(request) + "\\n")
+              f.write(json.dumps(request) + "\n")
           PY
           START="$(date +%s)"
           "$KATAGO_BIN" analysis -model "$KATAGO_MODEL" -config "$KATAGO_CFG" < "$RUNNER_TEMP/katago/request.jsonl" > "$RUNNER_TEMP/katago/analysis.jsonl" 2> "$RUNNER_TEMP/katago/stderr.log"

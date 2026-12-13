@@ -81,14 +81,14 @@ test("browser module completes pass, dead-stone agreement, and Chinese area scor
     board.children[0].click();
     clickAction("pass");
     clickAction("pass");
-    assert.match(elements.get("phase").textContent, /scoring/);
+    assert.equal(elements.get("phase").textContent, "终局死子确认");
     assert.ok(elements.get("actions").children.some((child) => child.dataset.action === "black-proposal"));
 
     // Select the black group and have both sides agree that it is dead.
     elements.get("board").children[0].click();
     clickAction("black-proposal");
     clickAction("white-proposal");
-    assert.match(elements.get("phase").textContent, /finished/);
+    assert.equal(elements.get("phase").textContent, "对局已结束");
     assert.ok(elements.get("actions").children.some((child) => child.dataset.action === "score"));
 
     clickAction("score");

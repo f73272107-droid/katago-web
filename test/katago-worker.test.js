@@ -1,0 +1,102 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import worker, { validateGame } from "../cloudflare/katago-worker.js";
+
+function makeEnv() {
+  const values = new Map();
+  return {
+    JOBS: {
+      async put(key, value) { values.set(key, value); },
+      async get(key) { return values.get(key) ?? null; },
+    },
+    GITHUB_TOKEN: "test-token",
+    GITHUB_REPOSITORY: "owner/repo",
+    GITHUB_WORKFLOW_FILE: "katago-request.yml",
+    GITHUB_REF: "main",
+    CALLBACK_SECRET: "callback-secret",
+    ALLOWED_ORIGIN: "https://example.pages.dev",
+    values,
+  };
+}
+
+test("validates complete alternating move history", () => {
+  assert.equal(validateGame({ nextPlayer: "B", moves: [] }), null);
+  assert.equal(validateGame({ nextPlayer: "B", moves: [
+    { color: "B", vertex: "d4" }, { color: "W", vertex: "Q16" },
+  ] }), null);
+  assert.match(validateGame({ nextPlayer: "W", moves: [] }), /不一致/);
+  assert.match(validateGame({ nextPlayer: "B", moves: [{ color: "W", vertex: "D4" }] }), /顺序/);
+  assert.match(validateGame({ nextPlayer: "W", moves: [{ color: "B", vertex: "I4" }] }), /坐标/);
+  assert.match(validateGame({ nextPlayer: "W", moves: Array(1001).fill({ color: "B", vertex: "PASS" }) }), /1000/);
+});
+
+test("dispatches an Actions workflow without exposing the GitHub token in the response", async () => {
+  const env = makeEnv();
+  let dispatch;
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async (url, options) => {
+    dispatch = { url, options };
+    return new Response(null, { status: 204 });
+  };
+  try {
+    const request = new Request("https://worker.example/api/katago/request", {
+      method: "POST",
+      headers: { "content-type": "application/json", origin: "https://example.pages.dev" },
+      body: JSON.stringify({ nextPlayer: "W", moves: [{ color: "B", vertex: "D4" }] }),
+    });
+    const response = await worker.fetch(request, env);
+    assert.equal(response.status, 202);
+    const payload = await response.json();
+    assert.match(payload.requestId, /^[0-9a-f-]{36}$/i);
+    assert.equal(payload.status, "queued");
+    assert.match(dispatch.url, /actions\/workflows\/katago-request.yml\/dispatches$/);
+    assert.equal(dispatch.options.headers.authorization, "Bearer test-token");
+    assert.equal(dispatch.options.headers["x-github-api-version"], "2022-11-28");
+    assert.equal((await env.JOBS.get("job:" + payload.requestId)).includes("queued"), true);
+    assert.equal(JSON.stringify(payload).includes("test-token"), false);
+    assert.equal(response.headers.get("access-control-allow-origin"), "https://example.pages.dev");
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test("rejects malformed game state before dispatch", async () => {
+  const env = makeEnv();
+  const originalFetch = globalThis.fetch;
+  let called = false;
+  globalThis.fetch = async () => { called = true; return new Response(null, { status: 204 }); };
+  try {
+    const response = await worker.fetch(new Request("https://worker.example/api/katago/request", {
+      method: "POST", headers: { "content-type": "application/json" },
+      body: JSON.stringify({ nextPlayer: "W", moves: [] }),
+    }), env);
+    assert.equal(response.status, 400);
+    assert.equal(called, false);
+  } finally { globalThis.fetch = originalFetch; }
+});
+
+test("stores a callback result and serves it to the browser", async () => {
+  const env = makeEnv();
+  const requestId = "123e4567-e89b-42d3-a456-426614174000";
+  await env.JOBS.put("job:" + requestId, JSON.stringify({ status: "queued", requestId }));
+  const callback = await worker.fetch(new Request("https://worker.example/internal/katago/result", {
+    method: "POST",
+    headers: { authorization: "Bearer callback-secret", "content-type": "application/json" },
+    body: JSON.stringify({ requestId, status: "completed", move: "Q16", analysis: { visits: 1000, winrate: 0.52 } }),
+  }), env);
+  assert.equal(callback.status, 200);
+  const status = await worker.fetch(new Request("https://worker.example/api/katago/result/" + requestId), env);
+  assert.equal(status.status, 200);
+  const result = await status.json();
+  assert.equal(result.status, "completed");
+  assert.equal(result.move, "Q16");
+  assert.equal(result.analysis.visits, 1000);
+});
+
+test("rejects callbacks without the shared secret", async () => {
+  const env = makeEnv();
+  const response = await worker.fetch(new Request("https://worker.example/internal/katago/result", {
+    method: "POST", headers: { "content-type": "application/json" }, body: "{}",
+  }), env);
+  assert.equal(response.status, 401);
+});

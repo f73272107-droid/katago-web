@@ -57,3 +57,18 @@ Go move analysis.
 Gemini/Gemma are language assistants only. KataGo remains the planned engine
 for move generation, win-rate estimates and per-move review. The rules modules
 are not modified by these integrations.
+
+
+## Server-side browser assistant
+
+The browser posts questions to `POST /api/assistant`. The Node.js server validates
+input and calls Ollama at the private `GEMMA_URL` address. The model endpoint is
+never placed in browser JavaScript. If Gemma is not configured, unavailable, or
+times out, the server returns the existing mock response and marks the mode as
+`mock`. API tests cover successful model output, empty input, unavailable service,
+and timeout fallback.
+
+For a persistent host deployment, see
+[gemma-server-deployment.md](gemma-server-deployment.md) and
+`docker-compose.production.yml`. This is a deployment template only; a server
+must still be provisioned and started by the project owner.

@@ -1,24 +1,56 @@
-import { buildMockReply } from "./assistant.js";
-
 const form = document.querySelector("#assistant-form");
 const input = document.querySelector("#assistant-input");
 const messages = document.querySelector("#assistant-messages");
-const moveNumber = document.querySelector("#move-number");
+const sendButton = form?.querySelector('button[type="submit"]');
+const modeLabel = document.querySelector("#assistant-mode");
+
+function addMessage(className, content) {
+  const element = document.createElement("p");
+  element.className = className;
+  element.textContent = content;
+  messages.append(element);
+  messages.scrollTop = messages.scrollHeight;
+}
 
 if (form && input && messages) {
-  form.addEventListener("submit", (event) => {
+  form.addEventListener("submit", async (event) => {
     event.preventDefault();
     const question = input.value.trim();
-    if (!question) return;
-    const user = document.createElement("p");
-    user.className = "user-question";
-    user.textContent = question;
-    const reply = document.createElement("p");
-    reply.className = "assistant-reply";
-    reply.textContent = buildMockReply(question, { moveNumber: Number(moveNumber?.textContent ?? 0) });
-    messages.append(user, reply);
-    messages.scrollTop = messages.scrollHeight;
+    if (!question) {
+      addMessage("assistant-warning", "请先输入问题。");
+      return;
+    }
+    if (question.length > 500) {
+      addMessage("assistant-warning", "问题不能超过500个字符。");
+      return;
+    }
+
+    addMessage("user-question", question);
     input.value = "";
-    input.focus();
+    input.disabled = true;
+    if (sendButton) sendButton.disabled = true;
+    addMessage("assistant-pending", "正在请求助手……");
+
+    try {
+      const response = await fetch("/api/assistant", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ question })
+      });
+      const data = await response.json();
+      const pending = messages.querySelector(".assistant-pending");
+      pending?.remove();
+      if (!response.ok) throw new Error(data.error || "助手请求失败。");
+      addMessage("assistant-reply", data.answer || "助手没有返回内容。");
+      if (modeLabel) modeLabel.textContent = data.mode === "gemma" ? "Gemma 实时回答" : "模拟备用模式";
+      if (data.warning) addMessage("assistant-warning", data.warning);
+    } catch (error) {
+      messages.querySelector(".assistant-pending")?.remove();
+      addMessage("assistant-warning", error.message || "服务暂时不可用。");
+    } finally {
+      input.disabled = false;
+      if (sendButton) sendButton.disabled = false;
+      input.focus();
+    }
   });
 }

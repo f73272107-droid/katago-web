@@ -19,10 +19,11 @@
 - Workflow command: `npm test`, Node.js 20 on Ubuntu.
 - Run URL: https://github.com/f73272107-droid/katago-web/actions/runs/49033217579
 - Test log: 148 tests, 148 passed, 0 failed, 0 cancelled, 0 skipped, 0 todo (duration about 2.85 seconds).
-- Coverage run #1: [Coverage run](https://github.com/f73272107-droid/katago-web/actions/runs/49049940991), commit `099607c4a34882023282324252e43361ddc5ca72`, completed successfully.
-- Native Node coverage report (all instrumented files, including tests and scripts): lines 96.86%, branches 90.30%, functions 98.34%.
-- Core source highlights: `src/game.js` lines 99.05%, branches 95.24%; `src/session.js` lines 98.86%, branches 75.81%; `src/sgf.js` lines 96.42%, branches 84.80%; `src/main.js` lines 64.98%, branches 54.76%; `src/local-repetition-audit.js` lines 86.11%, branches 60.00%.
-- Important: the aggregate includes test files and scripts, so 96.86% is not the production-source-only coverage. `src/main.js` and local repetition-audit branches are clear coverage priorities.
+- Coverage run #1: [Coverage run](https://github.com/f73272107-droid/katago-web/actions/runs/49049940991), commit `099607c4a34882023282324252e43361ddc5ca72`, completed successfully: 148/148 tests.
+- Coverage run #2 after adding a browser-flow test: [Coverage run #2](https://github.com/f73272107-droid/katago-web/actions/runs/49050156221), commit `3174fc7a94b4d26d8ad2ccd94703f8a605b874b2`, completed successfully: 149/149 tests.
+- Latest all-instrumented-files report: lines 96.13%, branches 88.77%, functions 97.84%. This aggregate includes tests, helper files, and scripts; it is not production-source-only coverage.
+- Core source highlights in latest report: `src/game.js` lines 99.05%, branches 95.24%; `src/session.js` lines 98.86%, branches 75.81%; `src/sgf.js` lines 96.42%, branches 84.80%; `src/local-repetition-audit.js` lines 86.11%, branches 60.00%. The new browser-flow import of `src/main.js` reports 82.10% lines / 59.74% branches; the earlier independent import instance reports 64.98% / 54.76%. `src/main.js` remains a coverage priority.
+- `test/browser-dom-smoke.test.js` now exercises a board move, two passes, dead-stone agreement, scoring, and new-game reset. The first attempt failed because the test expected internal English phase names while the UI displays Chinese labels; the assertion was corrected and both workflows then passed.
 
 ## Existing automated coverage inventory
 
@@ -79,7 +80,8 @@ Source audit: `docs/chinese-rules-conformance.md`, `docs/rules-evidence-audit-20
 |---|---|---|---|---|---|---|
 | 2026-12-12 | Baseline before window | `5fe4d920153ba26c790cfb1d6a93561bf296bed8` | [Run #280](https://github.com/f73272107-droid/katago-web/actions/runs/49033217579) | PASS; 148/148 tests | No failure in this run | Evidence gaps listed above |
 
-| 2026-12-13 | Week 1 baseline | `099607c4a34882023282324252e43361ddc5ca72` | [Coverage run #1](https://github.com/f73272107-droid/katago-web/actions/runs/49049940991) | PASS; 148/148 tests; all-file coverage 96.86% lines / 90.30% branches / 98.34% functions | Added dedicated native coverage workflow; no rule-code changes | Aggregate includes tests/scripts; `src/main.js` line coverage 64.98%, branch 54.76%; remaining evidence gaps still open |
+| 2026-12-13 | Week 1 baseline | `099607c4a34882023282324252e43361ddc5ca72` | [Coverage run #1](https://github.com/f73272107-droid/katago-web/actions/runs/49049940991) | PASS; 148/148 tests; all-file coverage 96.86% lines / 90.30% branches / 98.34% functions | Added dedicated native coverage workflow | Aggregate includes tests/scripts; evidence gaps open |
+| 2026-12-13 | Week 1 UI-flow expansion | `3174fc7a94b4d26d8ad2ccd94703f8a605b874b2` | [Tests run](https://github.com/f73272107-droid/katago-web/actions/runs/49050156224) / [Coverage run](https://github.com/f73272107-droid/katago-web/actions/runs/49050156221) | PASS; 149/149 tests; all-instrumented coverage 96.13% lines / 88.77% branches / 97.84% functions | Added browser pass → scoring → dead-stone agreement → score → new-game test; corrected localized phase assertions after first run failed | `src/main.js` branch coverage remains low; historical source, independent review, and independent scoring gaps remain open |
 
 ## Status checklist
 

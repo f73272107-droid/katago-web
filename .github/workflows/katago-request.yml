@@ -127,22 +127,28 @@ jobs:
           REQUEST_ID: ${{ inputs.request_id }}
           CALLBACK_URL: ${{ secrets.KATAGO_WORKER_CALLBACK_URL }}
           CALLBACK_SECRET: ${{ secrets.KATAGO_WORKER_CALLBACK_SECRET }}
+          ELAPSED_SECONDS: ${{ steps.engine.outputs.elapsed_seconds }}
         run: |
           set -euo pipefail
           if [ -z "$CALLBACK_URL" ] || [ -z "$CALLBACK_SECRET" ]; then
             echo "Worker callback secrets are not configured; result cannot be returned."
             exit 1
           fi
+          mkdir -p "$RUNNER_TEMP/katago"
           if [ -f "$RUNNER_TEMP/katago/result.json" ]; then
             python3 - <<'PY' > "$RUNNER_TEMP/katago/callback.json"
           import json, os
           result=json.load(open(os.path.join(os.environ["RUNNER_TEMP"],"katago","result.json")))
-          print(json.dumps({"requestId":os.environ["REQUEST_ID"],"status":"completed",**result,"elapsedMs":None}))
+          seconds=os.environ.get("ELAPSED_SECONDS","")
+          elapsed=int(seconds)*1000 if seconds.isdigit() else None
+          print(json.dumps({"requestId":os.environ["REQUEST_ID"],"status":"completed",**result,"elapsedMs":elapsed}))
           PY
           else
             python3 - <<'PY' > "$RUNNER_TEMP/katago/callback.json"
           import json, os
-          print(json.dumps({"requestId":os.environ["REQUEST_ID"],"status":"failed","error":"KataGo analysis failed; inspect workflow logs."}))
+          seconds=os.environ.get("ELAPSED_SECONDS","")
+          elapsed=int(seconds)*1000 if seconds.isdigit() else None
+          print(json.dumps({"requestId":os.environ["REQUEST_ID"],"status":"failed","error":"KataGo analysis failed; inspect workflow logs.","elapsedMs":elapsed}))
           PY
           fi
           curl --fail --silent --show-error --retry 3 "$CALLBACK_URL" \

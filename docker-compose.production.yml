@@ -1,0 +1,41 @@
+services:
+  ollama:
+    image: ollama/ollama:latest
+    restart: unless-stopped
+    volumes:
+      - ollama_data:/root/.ollama
+    expose:
+      - "11434"
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+
+  gemma-init:
+    image: ollama/ollama:latest
+    depends_on:
+      ollama:
+        condition: service_healthy
+    environment:
+      OLLAMA_HOST: http://ollama:11434
+    entrypoint: ["/bin/sh", "-c"]
+    command: ["ollama pull gemma3:1b"]
+    restart: "no"
+
+  web:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      gemma-init:
+        condition: service_completed_successfully
+    environment:
+      PORT: "4173"
+      GEMMA_URL: http://ollama:11434
+      GEMMA_MODEL: gemma3:1b
+      GEMMA_TIMEOUT_MS: "60000"
+    ports:
+      - "4173:4173"
+
+volumes:
+  ollama_data:

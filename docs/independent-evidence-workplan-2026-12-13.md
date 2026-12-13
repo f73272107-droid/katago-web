@@ -107,3 +107,13 @@ These references support rule/format interpretation. They do not prove that a pa
 ## Current conclusion
 
 This register is a workplan and evidence-control record, not proof that the gaps have been closed. At creation, E-01 through E-09 remain open to the extent stated in the status column. Do not mark any item complete merely because this document or another automated test has been added.
+
+
+## 2026-12-13 single-reviewer update
+
+- Three 361-point preliminary scoring CSVs have been completed by the current single record-keeper and committed separately. Summary: empty board 0–0 with 361 unowned points; two-sided columns 171–171 with 19 dame; agreed-dead-stone fixture Black 9, White 0, 352 open exterior points unowned. With project komi 7.5 to White, preliminary outcomes are White +7.5, White +7.5, and Black +1.5 respectively.
+- Files: `docs/scoring-first-pass-single-reviewer-empty-board-2026-12-13.csv`, `docs/scoring-first-pass-single-reviewer-two-sided-neutral-2026-12-13.csv`, `docs/scoring-first-pass-single-reviewer-agreed-dead-stone-2026-12-13.csv`.
+- Audit note: `docs/single-reviewer-preliminary-scoring-audit-2026-12-13.md`.
+- All three are explicitly marked **single-reviewer preliminary; independent review pending**. Original blank templates remain unchanged.
+- Diagram 4 point-by-point transcription is still not complete; no coordinates or corner classifications are being guessed. E-04 remains open. E-08 remains open pending independent scoring review.
+- Latest observed CI at this update: Tests #291 and Coverage #10 were still in progress on commit `581f4fa728297188f15d07b06fb535ef348a0746`; earlier Tests #290 and Coverage #9 passed on `6712e5c30f22fcdede823593d994e043537efd82`. Do not treat #291/#10 as passed until their final status is checked.

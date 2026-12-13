@@ -38,6 +38,20 @@ and speed depend on the host. This is a local runtime template, not a free
 always-on GitHub-hosted service. Do not expose port 11434 publicly without an
 authenticated gateway.
 
+## C. GitHub Actions environment acceptance
+
+The dedicated `Gemma Environment Acceptance` workflow starts an Ollama service
+container on a GitHub-hosted Ubuntu runner, waits for its API, downloads
+`gemma3:1b`, then runs `scripts/gemma-smoke.js` to verify that a real chat
+inference returns the expected marker. It can be run manually from the Actions
+tab and also runs when its workflow/configuration files change on `main`.
+The job has a 30-minute limit and uses the temporary CI runner; it does not
+create a persistent public model server.
+
+A green result proves only that this small Gemma model ran on that CI runner.
+It does not prove production capacity, GPU acceleration, or suitability for
+Go move analysis.
+
 ## Boundary with KataGo
 
 Gemini/Gemma are language assistants only. KataGo remains the planned engine

@@ -109,6 +109,18 @@ function renderBoard() {
     }
     boardElement.append(button);
   }
+
+  // Draw the nine standard hoshi (star) points on a 19x19 board.
+  for (const y of [3, 9, 15]) {
+    for (const x of [3, 9, 15]) {
+      const star = document.createElement("span");
+      star.className = "star-point";
+      star.style.left = ((x / (BOARD_SIZE - 1)) * 100) + "%";
+      star.style.top = ((y / (BOARD_SIZE - 1)) * 100) + "%";
+      star.setAttribute("aria-hidden", "true");
+      boardElement.append(star);
+    }
+  }
 }
 
 function renderActions() {

@@ -93,6 +93,7 @@ function renderBoard() {
     button.type = "button";
     button.className = "point";
     button.dataset.index = String(index);
+    if ([3, 9, 15].includes(x) && [3, 9, 15].includes(y)) button.classList.add("hoshi");
     if (button.style) {
       button.style.left = `${(x / (BOARD_SIZE - 1)) * 100}%`;
       button.style.top = `${(y / (BOARD_SIZE - 1)) * 100}%`;
@@ -108,18 +109,6 @@ function renderBoard() {
       button.append(span);
     }
     boardElement.append(button);
-  }
-
-  // Draw the nine standard hoshi (star) points on a 19x19 board.
-  for (const y of [3, 9, 15]) {
-    for (const x of [3, 9, 15]) {
-      const star = document.createElement("span");
-      star.className = "star-point";
-      star.style.left = ((x / (BOARD_SIZE - 1)) * 100) + "%";
-      star.style.top = ((y / (BOARD_SIZE - 1)) * 100) + "%";
-      star.setAttribute("aria-hidden", "true");
-      boardElement.append(star);
-    }
   }
 }
 

@@ -1,4 +1,10 @@
 {
+  "vars": {
+    "ALLOWED_ORIGIN": "https://f73272107-droid.github.io",
+    "GITHUB_REPOSITORY": "f73272107-droid/katago-web",
+    "GITHUB_WORKFLOW_FILE": "katago-request.yml",
+    "GITHUB_REF": "main"
+  },
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "katago-worker",
   "main": "cloudflare/katago-worker.js",

@@ -1,0 +1,100 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {
+  GAME_STORAGE_KEY,
+  serializeGameState,
+  deserializeGameState,
+  saveGameState,
+  loadGameState,
+} from "../src/game-storage.js";
+
+function makeStorage() {
+  const values = new Map();
+  return {
+    getItem(key) { return values.get(key) ?? null; },
+    setItem(key, value) { values.set(key, String(value)); },
+  };
+}
+
+function sampleState() {
+  const board = Array(361).fill(0);
+  board[2 * 19 + 17] = 1; // R17
+  board[3 * 19 + 3] = 2;  // D16
+  return {
+    match: {
+      board,
+      toPlay: 1,
+      history: new Set(["initial", "after-two-moves"]),
+      deadStoneProposals: { 1: new Set([41]), 2: null },
+      agreedDeadStones: new Set(),
+    },
+    selectedDead: [41],
+    lastMove: 60,
+    undoHistory: [{
+      match: { board: Array(361).fill(0), history: new Set(["initial"]) },
+      selectedDead: new Set(),
+      lastMove: null,
+      engineMoves: [],
+    }],
+    engineMoves: [
+      { color: "B", vertex: "R17" },
+      { color: "W", vertex: "D16" },
+    ],
+  };
+}
+
+test("serialization round-trips match Sets and undo snapshots", () => {
+  const state = sampleState();
+  const restored = deserializeGameState(serializeGameState({
+    version: 1,
+    ...state,
+  }));
+
+  assert.deepEqual(restored.match.board, state.match.board);
+  assert.ok(restored.match.history instanceof Set);
+  assert.deepEqual([...restored.match.history], [...state.match.history]);
+  assert.ok(restored.match.deadStoneProposals[1] instanceof Set);
+  assert.deepEqual([...restored.match.deadStoneProposals[1]], [41]);
+  assert.ok(restored.undoHistory[0].match.history instanceof Set);
+  assert.ok(restored.undoHistory[0].selectedDead instanceof Set);
+  assert.deepEqual(restored.engineMoves, state.engineMoves);
+});
+
+test("save and load use the stable browser storage key", () => {
+  const storage = makeStorage();
+  const state = sampleState();
+
+  assert.equal(saveGameState(state, storage), true);
+  assert.ok(storage.getItem(GAME_STORAGE_KEY));
+  const restored = loadGameState(storage);
+
+  assert.equal(restored.version, 1);
+  assert.equal(restored.match.board[2 * 19 + 17], 1);
+  assert.equal(restored.match.board[3 * 19 + 3], 2);
+  assert.deepEqual(restored.engineMoves, state.engineMoves);
+  assert.equal(restored.lastMove, state.lastMove);
+});
+
+test("invalid or missing saved data does not prevent a fresh game", () => {
+  const storage = makeStorage();
+  assert.equal(loadGameState(storage), null);
+
+  storage.setItem(GAME_STORAGE_KEY, "{broken");
+  assert.equal(loadGameState(storage), null);
+
+  storage.setItem(GAME_STORAGE_KEY, JSON.stringify({
+    version: 1,
+    match: { board: [0], toPlay: 1 },
+    selectedDead: [],
+    undoHistory: [],
+    engineMoves: [],
+  }));
+  assert.equal(loadGameState(storage), null);
+});
+
+test("storage write failures are reported without throwing", () => {
+  const blockedStorage = {
+    setItem() { throw new Error("storage disabled"); },
+  };
+  assert.equal(saveGameState(sampleState(), blockedStorage), false);
+});

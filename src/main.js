@@ -2,6 +2,7 @@ import {
   BOARD_SIZE, EMPTY, BLACK, WHITE, getGroup,
 } from "./game.js";
 import { requestKataGoMove } from "./katago-client.js";
+import { loadGameState, saveGameState } from "./game-storage.js";
 import {
   createMatch, attemptMatchMove, passMatchTurn, ruleOnMatchRepetition,
   submitDeadStoneProposal, resumeDisputedMatch, getMatchScore,
@@ -28,6 +29,26 @@ const undoHistory = [];
 const engineMoves = [];
 const workerUrl = document.querySelector('meta[name="katago-worker-url"]')?.content ?? "";
 let engineBusy = false;
+
+// Restore the complete match, including Sets used by repetition and scoring rules.
+const restoredGame = loadGameState();
+if (restoredGame) {
+  match = restoredGame.match;
+  selectedDead = new Set(restoredGame.selectedDead);
+  lastMove = restoredGame.lastMove ?? null;
+  undoHistory.push(...restoredGame.undoHistory);
+  engineMoves.push(...restoredGame.engineMoves);
+}
+
+function persistCurrentGame() {
+  saveGameState({
+    match,
+    selectedDead: [...selectedDead],
+    lastMove,
+    undoHistory,
+    engineMoves,
+  });
+}
 
 function toGtpVertex(index) {
   const { x, y } = indexToPoint(index);
@@ -136,6 +157,7 @@ function renderActions() {
 }
 
 function render() {
+  persistCurrentGame();
   renderBoard();
   renderActions();
   moveElement.textContent = String(match.moveNumber);
@@ -227,6 +249,7 @@ boardElement.addEventListener("click", (event) => {
     }
   } else if (match.phase === "scoring") {
     toggleDeadGroup(index);
+    persistCurrentGame();
     renderBoard();
   }
 });

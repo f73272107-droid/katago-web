@@ -32,11 +32,19 @@ jobs:
           echo '993b642601e806037003d11e43775e7b4fc65281aed9b9469b7122f18fc16811  katago.zip' | sha256sum --check
           unzip -q katago.zip -d unpacked
           BIN="$(find unpacked -type f -name katago -print -quit)"
-          CFG="$(find unpacked -type f -name default_gtp.cfg -print -quit)"
-          test -n "$BIN" && test -n "$CFG"
+          test -n "$BIN"
           chmod +x "$BIN"
           echo "KATAGO_BIN=$(realpath "$BIN")" >> "$GITHUB_ENV"
-          echo "KATAGO_CFG=$(realpath "$CFG")" >> "$GITHUB_ENV"
+          curl --fail --location --retry 3 \
+            'https://raw.githubusercontent.com/lightvector/KataGo/v1.18.1/cpp/configs/analysis_example.cfg' \
+            -o "$RUNNER_TEMP/katago/analysis.cfg"
+          grep -q '^numAnalysisThreads[[:space:]]*=' "$RUNNER_TEMP/katago/analysis.cfg"
+          grep -q '^numSearchThreadsPerAnalysisThread[[:space:]]*=' "$RUNNER_TEMP/katago/analysis.cfg"
+          sed -i -E \
+            -e 's/^numAnalysisThreads[[:space:]]*=.*/numAnalysisThreads = 1/' \
+            -e 's/^numSearchThreadsPerAnalysisThread[[:space:]]*=.*/numSearchThreadsPerAnalysisThread = 2/' \
+            "$RUNNER_TEMP/katago/analysis.cfg"
+          echo "KATAGO_CFG=$RUNNER_TEMP/katago/analysis.cfg" >> "$GITHUB_ENV"
 
       - name: Download neural network
         run: |

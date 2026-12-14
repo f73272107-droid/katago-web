@@ -45,3 +45,6 @@ footer{font-size:12px;color:#877e70;margin-top:22px}
 .assistant-pending{background:#f5f2ec;color:#71695f}
 .assistant-warning{background:#fff1e8;color:#8a421f}
 .assistant-form button:disabled{opacity:.5}
+
+/* Ensure the 19th grid line is visible on the right and bottom edges. */
+.board::after{content:"";position:absolute;inset:0;border-right:1px solid #4c3c27;border-bottom:1px solid #4c3c27;pointer-events:none}

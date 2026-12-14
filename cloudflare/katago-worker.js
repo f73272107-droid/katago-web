@@ -43,6 +43,19 @@ export default {
     if (origin && origin !== env.ALLOWED_ORIGIN) return json({ error: "Origin not allowed" }, 403);
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: cors });
     const url = new URL(request.url);
+    if (url.pathname === "/health" && request.method === "GET") {
+      return json({
+        ok: true,
+        originAllowed: !origin || origin === env.ALLOWED_ORIGIN,
+        hasJobsBinding: !!env.JOBS,
+        hasAllowedOrigin: !!env.ALLOWED_ORIGIN,
+        hasGitHubRepository: !!env.GITHUB_REPOSITORY,
+        hasGitHubWorkflowFile: !!env.GITHUB_WORKFLOW_FILE,
+        hasGitHubRef: !!env.GITHUB_REF,
+        hasGitHubToken: !!env.GITHUB_TOKEN,
+        hasCallbackSecret: !!env.CALLBACK_SECRET,
+      }, 200, cors);
+    }
     if (url.pathname === "/api/katago/request" && request.method === "POST") {
       let body;
       try { body = await request.json(); } catch { return json({ error: "请求必须是有效 JSON。" }, 400, cors); }

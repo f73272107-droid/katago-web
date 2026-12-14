@@ -270,7 +270,7 @@ actionsElement.addEventListener("click", async (event) => {
         const result = await requestKataGoMove(workerUrl, {
           nextPlayer: color === BLACK ? "B" : "W",
           moves: engineMoves,
-        }, { timeoutMs: 300000 });
+        }, { timeoutMs: 1800000 });
         if (match !== submittedMatch || match.phase !== "playing" || match.toPlay !== color) throw new Error("棋局在 AI 思考期间发生变化，请重新请求。");
         saveUndoState();
         if (result.type === "pass") match = passMatchTurn(match);

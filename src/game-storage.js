@@ -30,9 +30,10 @@ export function deserializeGameState(raw) {
   return saved;
 }
 
-export function saveGameState(state, storage = globalThis.localStorage) {
+export function saveGameState(state, storage) {
   try {
-    storage.setItem(GAME_STORAGE_KEY, serializeGameState({
+    const targetStorage = storage ?? globalThis.localStorage;
+    targetStorage.setItem(GAME_STORAGE_KEY, serializeGameState({
       version: 1,
       ...state,
     }));
@@ -42,9 +43,10 @@ export function saveGameState(state, storage = globalThis.localStorage) {
   }
 }
 
-export function loadGameState(storage = globalThis.localStorage) {
+export function loadGameState(storage) {
   try {
-    const raw = storage.getItem(GAME_STORAGE_KEY);
+    const targetStorage = storage ?? globalThis.localStorage;
+    const raw = targetStorage.getItem(GAME_STORAGE_KEY);
     return raw ? deserializeGameState(raw) : null;
   } catch {
     return null;

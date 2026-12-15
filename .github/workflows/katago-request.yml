@@ -22,19 +22,32 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Cache KataGo CPU build and neural network
+        id: katago-cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/katago-v1.18.1
+          key: katago-v1.18.1-eigen-linux-x64-kata1-tf3-b11c768-s12652M-d6659M
+
       - name: Download and verify KataGo CPU build
         shell: bash
         run: |
           set -euo pipefail
-          mkdir -p "$RUNNER_TEMP/katago"
-          cd "$RUNNER_TEMP/katago"
-          curl --fail --location --retry 3 'https://github.com/lightvector/KataGo/releases/download/v1.18.1/katago-v1.18.1-eigen-linux-x64.zip' -o katago.zip
-          echo '993b642601e806037003d11e43775e7b4fc65281aed9b9469b7122f18fc16811  katago.zip' | sha256sum --check
-          unzip -q katago.zip -d unpacked
-          BIN="$(find unpacked -type f -name katago -print -quit)"
-          test -n "$BIN"
-          chmod +x "$BIN"
-          echo "KATAGO_BIN=$(realpath "$BIN")" >> "$GITHUB_ENV"
+          CACHE_DIR="$HOME/.cache/katago-v1.18.1"
+          mkdir -p "$CACHE_DIR" "$RUNNER_TEMP/katago"
+          if [ ! -x "$CACHE_DIR/katago" ]; then
+            echo "KataGo cache miss: downloading CPU build"
+            cd "$RUNNER_TEMP/katago"
+            curl --fail --location --retry 3 'https://github.com/lightvector/KataGo/releases/download/v1.18.1/katago-v1.18.1-eigen-linux-x64.zip' -o katago.zip
+            echo '993b642601e806037003d11e43775e7b4fc65281aed9b9469b7122f18fc16811  katago.zip' | sha256sum --check
+            unzip -q katago.zip -d unpacked
+            BIN="$(find unpacked -type f -name katago -print -quit)"
+            test -n "$BIN"
+            install -m 0755 "$BIN" "$CACHE_DIR/katago"
+          else
+            echo "KataGo CPU build restored from cache"
+          fi
+          echo "KATAGO_BIN=$CACHE_DIR/katago" >> "$GITHUB_ENV"
           curl --fail --location --retry 3 \
             'https://raw.githubusercontent.com/lightvector/KataGo/v1.18.1/cpp/configs/analysis_example.cfg' \
             -o "$RUNNER_TEMP/katago/analysis.cfg"
@@ -47,11 +60,19 @@ jobs:
           echo "KATAGO_CFG=$RUNNER_TEMP/katago/analysis.cfg" >> "$GITHUB_ENV"
 
       - name: Download neural network
+        shell: bash
         run: |
           set -euo pipefail
-          curl --fail --location --retry 3 'https://media.katagotraining.org/uploaded/networks/models/kata1/kata1-tf3-b11c768-s12652M-d6659M.bin.gz' -o "$RUNNER_TEMP/katago/model.bin.gz"
-          gzip -t "$RUNNER_TEMP/katago/model.bin.gz"
-          echo "KATAGO_MODEL=$RUNNER_TEMP/katago/model.bin.gz" >> "$GITHUB_ENV"
+          CACHE_DIR="$HOME/.cache/katago-v1.18.1"
+          mkdir -p "$CACHE_DIR"
+          if [ ! -s "$CACHE_DIR/model.bin.gz" ]; then
+            echo "Neural network cache miss: downloading model"
+            curl --fail --location --retry 3 'https://media.katagotraining.org/uploaded/networks/models/kata1/kata1-tf3-b11c768-s12652M-d6659M.bin.gz' -o "$CACHE_DIR/model.bin.gz"
+            gzip -t "$CACHE_DIR/model.bin.gz"
+          else
+            echo "Neural network restored from cache"
+          fi
+          echo "KATAGO_MODEL=$CACHE_DIR/model.bin.gz" >> "$GITHUB_ENV"
 
       - name: Validate request and run KataGo analysis
         id: engine

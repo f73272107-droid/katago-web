@@ -70,7 +70,7 @@ export default {
       if (now - lastRequest < 10000) return json({ error: "请求过于频繁，请稍后再试。" }, 429, cors);
       const dailyKey = rateKey + ":" + new Date().toISOString().slice(0, 10);
       const dailyCount = Number(await env.JOBS.get(dailyKey) || 0);
-      if (dailyCount >= 20) return json({ error: "今日 KataGo 请求次数已达到限制。" }, 429, cors);
+      if (dailyCount >= 200) return json({ error: "今日 KataGo 请求次数已达到限制（200 次）。" }, 429, cors);
       await env.JOBS.put(rateKey, String(now), { expirationTtl: 60 });
       await env.JOBS.put(dailyKey, String(dailyCount + 1), { expirationTtl: 86400 });
       const requestId = crypto.randomUUID();

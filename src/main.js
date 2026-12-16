@@ -2,6 +2,7 @@ import {
   BOARD_SIZE, EMPTY, BLACK, WHITE, getGroup,
 } from "./game.js";
 import { requestKataGoMove } from "./katago-client.js";
+import { getKataGoCandidates, formatKataGoWinrate, formatKataGoScoreLead } from "./katago-analysis.js";
 import { loadGameState, saveGameState } from "./game-storage.js";
 import {
   createMatch, attemptMatchMove, passMatchTurn, ruleOnMatchRepetition,
@@ -19,6 +20,12 @@ const whiteCapturesElement = document.querySelector("#white-captures");
 const actionsElement = document.querySelector("#actions");
 const messageElement = document.querySelector("#message");
 const scoreElement = document.querySelector("#score-result");
+const analysisStatusElement = document.querySelector("#analysis-status");
+const analysisWinrateElement = document.querySelector("#analysis-winrate");
+const analysisScoreLeadElement = document.querySelector("#analysis-score-lead");
+const analysisVisitsElement = document.querySelector("#analysis-visits");
+const analysisCandidatesElement = document.querySelector("#analysis-candidates");
+
 const refereeLogElement = document.querySelector("#referee-log");
 const undoButton = document.querySelector("#undo");
 
@@ -29,6 +36,7 @@ const undoHistory = [];
 const engineMoves = [];
 const workerUrl = document.querySelector('meta[name="katago-worker-url"]')?.content ?? "";
 let engineBusy = false;
+let latestKataGoAnalysis = null;
 
 // Restore the complete match, including Sets used by repetition and scoring rules.
 const restoredGame = loadGameState();
@@ -66,6 +74,7 @@ function undoMove() {
   match = previous.match;
   selectedDead = new Set(previous.selectedDead);
   lastMove = previous.lastMove;
+  latestKataGoAnalysis = null;
   engineMoves.splice(0, engineMoves.length, ...previous.engineMoves);
   messageElement.textContent = "已悔棋，恢复到上一步之前的局面。";
   render();
@@ -156,8 +165,67 @@ function renderActions() {
   }
 }
 
+function renderKataGoAnalysis() {
+  // Keep the module compatible with lightweight DOM harnesses that omit the optional panel.
+  if (!analysisStatusElement) return;
+  if (!latestKataGoAnalysis) {
+    analysisStatusElement.textContent = "尚无分析记录";
+    analysisWinrateElement.textContent = "—";
+    analysisScoreLeadElement.textContent = "—";
+    analysisVisitsElement.textContent = "—";
+    analysisCandidatesElement.replaceChildren();
+    const empty = document.createElement("tr");
+    const cell = document.createElement("td");
+    cell.colSpan = 5;
+    cell.className = "analysis-empty";
+    cell.textContent = "等待 KataGo 完成分析。";
+    empty.append(cell);
+    analysisCandidatesElement.append(empty);
+    return;
+  }
+
+  const { analysis, player, move, moveNumber } = latestKataGoAnalysis;
+  analysisStatusElement.textContent = `第 ${moveNumber} 手落子前分析 · ${colorName(player)} · AI 落子 ${move}`;
+  analysisWinrateElement.textContent = formatKataGoWinrate(analysis.winrate);
+  analysisScoreLeadElement.textContent = formatKataGoScoreLead(analysis.scoreLead);
+  analysisVisitsElement.textContent = Number.isFinite(analysis.visits)
+    ? Number(analysis.visits).toLocaleString("zh-CN")
+    : "—";
+
+  const candidates = getKataGoCandidates(analysis);
+  analysisCandidatesElement.replaceChildren();
+  if (candidates.length === 0) {
+    const row = document.createElement("tr");
+    const cell = document.createElement("td");
+    cell.colSpan = 5;
+    cell.className = "analysis-empty";
+    cell.textContent = "本次回传结果没有候选着法数据。";
+    row.append(cell);
+    analysisCandidatesElement.append(row);
+    return;
+  }
+
+  for (const [index, candidate] of candidates.entries()) {
+    const row = document.createElement("tr");
+    const values = [
+      String(index + 1),
+      String(candidate.move ?? "—"),
+      Number.isFinite(candidate.visits) ? Number(candidate.visits).toLocaleString("zh-CN") : "—",
+      formatKataGoWinrate(candidate.winrate),
+      formatKataGoScoreLead(candidate.scoreLead),
+    ];
+    for (const value of values) {
+      const cell = document.createElement("td");
+      cell.textContent = value;
+      row.append(cell);
+    }
+    analysisCandidatesElement.append(row);
+  }
+}
+
 function render() {
   persistCurrentGame();
+  renderKataGoAnalysis();
   renderBoard();
   renderActions();
   moveElement.textContent = String(match.moveNumber);
@@ -281,8 +349,12 @@ actionsElement.addEventListener("click", async (event) => {
           lastMove = result.y * BOARD_SIZE + result.x;
         }
         engineMoves.push({ color: color === BLACK ? "B" : "W", vertex: result.vertex });
-        const analysis = result.analysis ?? {};
-        messageElement.textContent = `KataGo 已落子 ${result.vertex}；访问量 ${analysis.visits ?? "未知"}；胜率字段 ${analysis.winrate ?? "未提供"}；领先目数 ${analysis.scoreLead ?? "未提供"}。`;
+        latestKataGoAnalysis = {
+          analysis: result.analysis ?? {},
+          player: color,
+          move: result.vertex,
+          moveNumber: match.moveNumber,
+        };
       } finally { engineBusy = false; renderActions(); }
     }
     else if (action === "pass") {
@@ -306,9 +378,13 @@ actionsElement.addEventListener("click", async (event) => {
       match = createMatch();
       selectedDead = new Set();
       lastMove = null;
+      latestKataGoAnalysis = null;
     }
     if (match.phase !== "scoring") selectedDead.clear();
     render();
+    if (action === "katago" && latestKataGoAnalysis) {
+      messageElement.textContent = `KataGo 已落子 ${latestKataGoAnalysis.move}；分析结果已更新到下方专用面板。`;
+    }
     if (action === "score") {
       const result = getMatchScore(match);
       scoreElement.hidden = false;
@@ -327,6 +403,7 @@ document.querySelector("#new-game").addEventListener("click", () => {
   match = createMatch();
   selectedDead = new Set();
   lastMove = null;
+  latestKataGoAnalysis = null;
   render();
 });
 

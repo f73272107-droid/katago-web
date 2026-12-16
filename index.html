@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#d8b77d">\n  <meta name="katago-worker-url" content="https://katago-worker.f73272107.workers.dev">
   <title>19路围棋 · KataGo Web</title>
-  <link rel="stylesheet" href="./style.css?v=3">
+  <link rel="stylesheet" href="./style.css?v=4">
 </head>
 <body>
   <main class="app">
@@ -29,6 +29,24 @@
         </section>
         <section id="actions" class="actions"><button id="pass" class="primary">停着</button></section>
         <section id="message" class="message" aria-live="polite">中国规则裁决模式已启用。</section>
+        <section id="katago-analysis" class="analysis-card" aria-labelledby="analysis-title">
+          <div class="analysis-heading">
+            <h3 id="analysis-title">KataGo 分析结果</h3>
+            <span id="analysis-status" class="analysis-status">尚无分析记录</span>
+          </div>
+          <dl class="analysis-summary">
+            <div><dt>胜率（当前行棋方）</dt><dd id="analysis-winrate">—</dd></div>
+            <div><dt>领先目数（当前行棋方）</dt><dd id="analysis-score-lead">—</dd></div>
+            <div><dt>搜索访问量</dt><dd id="analysis-visits">—</dd></div>
+          </dl>
+          <div class="analysis-table-wrap">
+            <table class="analysis-table">
+              <thead><tr><th>#</th><th>候选着法</th><th>访问量</th><th>胜率</th><th>目差</th></tr></thead>
+              <tbody id="analysis-candidates"><tr><td colspan="5" class="analysis-empty">等待 KataGo 完成分析。</td></tr></tbody>
+            </table>
+          </div>
+          <p class="analysis-note">胜率和目差按本次分析的行棋方视角显示；候选着法来自 KataGo 原始分析结果。</p>
+        </section>
         <section id="score-result" class="score-result" hidden></section>
         <section id="referee-log" class="message referee-log" aria-live="polite">警告：黑 0 次 · 白 0 次</section>
       </aside>
@@ -50,7 +68,7 @@
     </section>
     <footer>规则入口：src/session.js · 中国规则 · 贴目 7.5</footer>
   </main>
-  <script type="module" src="./src/main.js?v=2"></script>
+  <script type="module" src="./src/main.js?v=3"></script>
   <script type="module" src="./src/assistant-ui.js"></script>
 </body>
 </html>

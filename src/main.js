@@ -166,6 +166,8 @@ function renderActions() {
 }
 
 function renderKataGoAnalysis() {
+  // Keep the module compatible with lightweight DOM harnesses that omit the optional panel.
+  if (!analysisStatusElement) return;
   if (!latestKataGoAnalysis) {
     analysisStatusElement.textContent = "尚无分析记录";
     analysisWinrateElement.textContent = "—";

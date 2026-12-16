@@ -18,5 +18,18 @@
       "id": "972fb040f3454d9b81402f604d089975"
     }
   ],
-  "previews": {}
+  "previews": {
+    "vars": {
+      "ALLOWED_ORIGIN": "https://f73272107-droid.github.io",
+      "GITHUB_REPOSITORY": "f73272107-droid/katago-web",
+      "GITHUB_WORKFLOW_FILE": "katago-request.yml",
+      "GITHUB_REF": "main"
+    },
+    "kv_namespaces": [
+      {
+        "binding": "JOBS",
+        "id": "9a2c6974fca84aa6b19133f96cec92f5"
+      }
+    ]
+  }
 }

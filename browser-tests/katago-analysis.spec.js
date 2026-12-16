@@ -5,6 +5,7 @@ test("shows KataGo win rate, score lead, visits, and top five candidates", async
   await page.route(worker + "/api/katago/request", async (route) => {
     await route.fulfill({
       status: 202,
+      headers: { "access-control-allow-origin": "http://127.0.0.1:4173" },
       contentType: "application/json",
       body: JSON.stringify({ requestId: "00000000-0000-4000-8000-000000000001", status: "queued" })
     });
@@ -12,6 +13,7 @@ test("shows KataGo win rate, score lead, visits, and top five candidates", async
   await page.route(worker + "/api/katago/result/**", async (route) => {
     await route.fulfill({
       status: 200,
+      headers: { "access-control-allow-origin": "http://127.0.0.1:4173" },
       contentType: "application/json",
       body: JSON.stringify({
         status: "completed",

@@ -382,6 +382,9 @@ actionsElement.addEventListener("click", async (event) => {
     }
     if (match.phase !== "scoring") selectedDead.clear();
     render();
+    if (action === "katago" && latestKataGoAnalysis) {
+      messageElement.textContent = `KataGo 已落子 ${latestKataGoAnalysis.move}；分析结果已更新到下方专用面板。`;
+    }
     if (action === "score") {
       const result = getMatchScore(match);
       scoreElement.hidden = false;

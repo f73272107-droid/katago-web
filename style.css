@@ -55,3 +55,22 @@ footer{font-size:12px;color:#877e70;margin-top:22px}
 
 /* Star points are drawn inside their own intersection buttons. */
 .point.hoshi::before{content:"";position:absolute;left:50%;top:50%;width:7px;height:7px;border-radius:50%;background:#4c3c27;transform:translate(-50%,-50%);pointer-events:none;z-index:1}
+
+
+/* KataGo analysis panel */
+.analysis-card{background:#fff;border:1px solid #e5dfd3;border-radius:10px;padding:14px;min-width:0}
+.analysis-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.analysis-heading h3{font-size:16px;margin:0}
+.analysis-status{font-size:11px;color:#766e62;line-height:1.45}
+.analysis-summary{display:grid;gap:7px;margin:0 0 12px}
+.analysis-summary div{display:flex;justify-content:space-between;gap:8px;border-top:1px solid #eee9e1;padding-top:7px;font-size:12px}
+.analysis-summary dt{color:#71695f}
+.analysis-summary dd{font-weight:700;font-variant-numeric:tabular-nums;text-align:right}
+.analysis-table-wrap{width:100%;overflow-x:auto}
+.analysis-table{width:100%;border-collapse:collapse;font-size:11px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.analysis-table th,.analysis-table td{padding:7px 5px;text-align:right;border-top:1px solid #eee9e1}
+.analysis-table th{color:#71695f;font-weight:650}
+.analysis-table th:nth-child(2),.analysis-table td:nth-child(2){text-align:left;font-weight:700}
+.analysis-table td:first-child,.analysis-table th:first-child{text-align:center}
+.analysis-empty{text-align:center!important;color:#82796d;font-weight:400!important;padding:12px 4px!important}
+.analysis-note{font-size:11px;line-height:1.45;color:#82796d;margin:10px 0 0}

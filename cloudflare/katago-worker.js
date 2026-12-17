@@ -117,15 +117,16 @@ export default {
             requestId: result.requestId,
             ...(typeof result.move === "string" ? { move: result.move } : {}),
             ...(result.analysis && typeof result.analysis === "object" ? { analysis: result.analysis } : {}),
-            ...(Array.isArray(result.review) && result.review.length <= 1001 ? {
-              review: result.review.slice(0, 1001).map((item) => ({
+            ...(result.reviewPerspective === "BLACK" && Array.isArray(result.review) && result.review.length <= 1001 ? {
+              reviewPerspective: "BLACK",
+              review: result.review.map((item) => ({
                 turnNumber: Number.isInteger(item.turnNumber) ? item.turnNumber : null,
                 currentPlayer: ["B", "W"].includes(item.currentPlayer) ? item.currentPlayer : null,
-                winrate: Number.isFinite(item.winrate) ? item.winrate : null,
-                scoreLead: Number.isFinite(item.scoreLead) ? item.scoreLead : null,
-                visits: Number.isFinite(item.visits) ? item.visits : null,
-                rawWinrate: Number.isFinite(item.rawWinrate) ? item.rawWinrate : null,
-                rawLead: Number.isFinite(item.rawLead) ? item.rawLead : null,
+                blackWinrate: Number.isFinite(item.blackWinrate) && item.blackWinrate >= 0 && item.blackWinrate <= 1 ? item.blackWinrate : null,
+                blackScoreLead: Number.isFinite(item.blackScoreLead) ? item.blackScoreLead : null,
+                visits: Number.isInteger(item.visits) && item.visits > 0 ? item.visits : null,
+                rawBlackWinrate: Number.isFinite(item.rawBlackWinrate) ? item.rawBlackWinrate : null,
+                rawBlackLead: Number.isFinite(item.rawBlackLead) ? item.rawBlackLead : null,
               })),
             } : {}),
             elapsedMs: result.elapsedMs,

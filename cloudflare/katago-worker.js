@@ -87,7 +87,7 @@ export default {
           "content-type": "application/json",
           "user-agent": "katago-web-worker",
         },
-        body: JSON.stringify({ ref: env.GITHUB_REF || "main", inputs: { request_id: requestId, state_json: JSON.stringify(state), mode } }),
+        body: JSON.stringify({ ref: env.GITHUB_REF || "main", inputs: { request_id: requestId, state_json: JSON.stringify(state) } }),
       });
       if (!response.ok) {
         await env.JOBS.put("job:" + requestId, JSON.stringify({ status: "failed", requestId, error: "GitHub Actions 触发失败，HTTP " + response.status }), { expirationTtl: 86400 });

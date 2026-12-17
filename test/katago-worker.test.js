@@ -100,3 +100,56 @@ test("rejects callbacks without the shared secret", async () => {
   }), env);
   assert.equal(response.status, 401);
 });
+
+
+test("dispatches full-game review mode separately from move selection", async () => {
+  const env = makeEnv();
+  let dispatch;
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async (url, options) => {
+    dispatch = { url, options };
+    return new Response(null, { status: 204 });
+  };
+  try {
+    const response = await worker.fetch(new Request("https://worker.example/api/katago/review", {
+      method: "POST",
+      headers: { "content-type": "application/json", origin: "https://example.pages.dev" },
+      body: JSON.stringify({
+        nextPlayer: "B",
+        moves: [{ color: "B", vertex: "D4" }, { color: "W", vertex: "Q16" }],
+      }),
+    }), env);
+    assert.equal(response.status, 202);
+    const payload = await response.json();
+    const dispatched = JSON.parse(dispatch.options.body);
+    assert.equal(dispatched.inputs.mode, "review");
+    const state = JSON.parse(dispatched.inputs.state_json);
+    assert.equal(state.mode, "review");
+    assert.equal(state.moves.length, 2);
+    assert.equal(payload.status, "queued");
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test("persists per-turn review statistics from the KataGo callback", async () => {
+  const env = makeEnv();
+  const requestId = "123e4567-e89b-42d3-a456-426614174001";
+  await env.JOBS.put("job:" + requestId, JSON.stringify({ status: "queued", requestId }));
+  const review = [
+    { turnNumber: 0, currentPlayer: "B", winrate: 0.51, scoreLead: 0.2, visits: 1000 },
+    { turnNumber: 1, currentPlayer: "W", winrate: 0.49, scoreLead: -0.4, visits: 1000 },
+  ];
+  const callback = await worker.fetch(new Request("https://worker.example/internal/katago/result", {
+    method: "POST",
+    headers: { authorization: "Bearer callback-secret", "content-type": "application/json" },
+    body: JSON.stringify({ requestId, status: "completed", review }),
+  }), env);
+  assert.equal(callback.status, 200);
+  const status = await worker.fetch(new Request("https://worker.example/api/katago/result/" + requestId), env);
+  const result = await status.json();
+  assert.deepEqual(result.review, review.map((item) => ({
+    ...item, rawWinrate: null, rawLead: null,
+  })));
+  assert.equal(result.status, "completed");
+});

@@ -69,8 +69,8 @@ footer{font-size:12px;color:#877e70;margin-top:22px}
 .review-panel h2{margin:0;font-size:20px}
 .review-status,.review-details{font-size:13px;line-height:1.6;color:#62594e;margin:0}
 .review-layout{display:grid;grid-template-columns:minmax(220px,360px) minmax(0,1fr);gap:18px;align-items:start}
-.review-board{display:grid;grid-template-columns:repeat(19,minmax(0,1fr));aspect-ratio:1;background-color:#d8b77d;background-image:linear-gradient(to right,#4c3c27 1px,transparent 1px),linear-gradient(to bottom,#4c3c27 1px,transparent 1px);background-size:calc(100% / 18) calc(100% / 18);border:1px solid #4c3c27;padding:0}
-.review-point{display:grid;place-items:center;min-width:0;min-height:0}
+.review-board{position:relative;aspect-ratio:1;background-color:#d8b77d;background-image:linear-gradient(to right,#4c3c27 1px,transparent 1px),linear-gradient(to bottom,#4c3c27 1px,transparent 1px);background-size:calc(100% / 18) calc(100% / 18);background-position:top left;border:1px solid #4c3c27;padding:0;overflow:visible}
+.review-point{position:absolute;left:0;top:0;transform:translate(-50%,-50%);width:calc(100% / 18);height:calc(100% / 18);display:grid;place-items:center;min-width:0;min-height:0}
 .review-point .stone{width:88%;height:88%}
 .review-details{margin-top:9px}
 .review-list{display:grid;gap:6px;max-height:520px;overflow:auto}

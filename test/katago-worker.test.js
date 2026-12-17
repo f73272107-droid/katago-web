@@ -23,7 +23,8 @@ function makeEnv() {
 test("workflow exposes the review mode and fixes analysis values to Black perspective", () => {
   const workflow = readFileSync(new URL("../.github/workflows/katago-request.yml", import.meta.url), "utf8");
   assert.match(workflow, /      mode:\n[\s\S]*?options:\n[\s\S]*?- move[\s\S]*?- review/);
-  assert.ok(workflow.includes("reportAnalysisWinratesAs") && workflow.includes("BLACK"));
+  assert.ok(workflow.includes("reportAnalysisWinratesAs = BLACK"));
+  assert.ok(workflow.includes("grep -Eq '^reportAnalysisWinratesAs"));
   assert.match(workflow, /"reviewPerspective": "BLACK"/);
   assert.match(workflow, /"blackWinrate": winrate/);
   assert.match(workflow, /"blackScoreLead": score_lead/);

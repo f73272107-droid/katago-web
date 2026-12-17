@@ -53,7 +53,10 @@ function persistCurrentGame() {
 
 function exportSgf() {
   const moves = engineMoves.map(({ color, vertex }) => {
-    if (vertex === "PASS") return `;\n  return `;${color}[${String.fromCharCode(97 + "ABCDEFGHJKLMNOPQRST".indexOf(vertex[0]))}${String(19 - Number(vertex.slice(1))).padStart(1, "0")}]`;
+    if (vertex === "PASS") return `;${color}[]`;
+    const x = "ABCDEFGHJKLMNOPQRST".indexOf(vertex[0]);
+    const y = 19 - Number(vertex.slice(1));
+    return `;${color}[${String.fromCharCode(97 + x)}${String.fromCharCode(97 + y)}]`;
   }).join("");
   const sgf = `(;FF[4]GM[1]CA[UTF-8]AP[KataGo Web]SZ[19]RU[Chinese]KM[7.5]${moves})`;
   const blob = new Blob([sgf], { type: "application/x-go-sgf;charset=utf-8" });

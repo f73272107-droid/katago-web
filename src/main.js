@@ -394,6 +394,8 @@ function renderReviewPosition(turnNumber) {
   position.board.forEach((stone, index) => {
     const cell = document.createElement("div");
     cell.className = "review-point";
+    cell.style.left = `${(index % 19) / 18 * 100}%`;
+    cell.style.top = `${Math.floor(index / 19) / 18 * 100}%`;
     cell.setAttribute("aria-label", `${String.fromCharCode(65 + (index % 19) + ((index % 19) >= 8 ? 1 : 0))}${19 - Math.floor(index / 19)}`);
     if (stone !== EMPTY) {
       const piece = document.createElement("span");

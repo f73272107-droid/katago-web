@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import worker, { validateGame } from "../cloudflare/katago-worker.js";
 
 function makeEnv() {
@@ -18,6 +19,15 @@ function makeEnv() {
     values,
   };
 }
+
+test("workflow exposes the review mode and fixes analysis values to Black perspective", () => {
+  const workflow = readFileSync(new URL("../.github/workflows/katago-request.yml", import.meta.url), "utf8");
+  assert.match(workflow, /      mode:\\n[\\s\\S]*?options:\\n[\\s\\S]*?- move[\\s\\S]*?- review/);
+  assert.match(workflow, /reportAnalysisWinratesAs[\\s\\]]*=[\\s\\]]*BLACK/);
+  assert.match(workflow, /"reviewPerspective": "BLACK"/);
+  assert.match(workflow, /"blackWinrate": winrate/);
+  assert.match(workflow, /"blackScoreLead": score_lead/);
+});
 
 test("validates complete alternating move history", () => {
   assert.equal(validateGame({ nextPlayer: "B", moves: [] }), null);
@@ -122,6 +132,7 @@ test("dispatches full-game review mode separately from move selection", async ()
     assert.equal(response.status, 202);
     const payload = await response.json();
     const dispatched = JSON.parse(dispatch.options.body);
+    assert.equal(dispatched.ref, "main");
     assert.equal(dispatched.inputs.mode, "review");
     const state = JSON.parse(dispatched.inputs.state_json);
     assert.equal(state.mode, "review");
@@ -137,19 +148,20 @@ test("persists per-turn review statistics from the KataGo callback", async () =>
   const requestId = "123e4567-e89b-42d3-a456-426614174001";
   await env.JOBS.put("job:" + requestId, JSON.stringify({ status: "queued", requestId }));
   const review = [
-    { turnNumber: 0, currentPlayer: "B", winrate: 0.51, scoreLead: 0.2, visits: 1000 },
-    { turnNumber: 1, currentPlayer: "W", winrate: 0.49, scoreLead: -0.4, visits: 1000 },
+    { turnNumber: 0, currentPlayer: "B", blackWinrate: 0.51, blackScoreLead: 0.2, visits: 1000 },
+    { turnNumber: 1, currentPlayer: "W", blackWinrate: 0.49, blackScoreLead: -0.4, visits: 1000 },
   ];
   const callback = await worker.fetch(new Request("https://worker.example/internal/katago/result", {
     method: "POST",
     headers: { authorization: "Bearer callback-secret", "content-type": "application/json" },
-    body: JSON.stringify({ requestId, status: "completed", review }),
+    body: JSON.stringify({ requestId, status: "completed", reviewPerspective: "BLACK", review }),
   }), env);
   assert.equal(callback.status, 200);
   const status = await worker.fetch(new Request("https://worker.example/api/katago/result/" + requestId), env);
   const result = await status.json();
+  assert.equal(result.reviewPerspective, "BLACK");
   assert.deepEqual(result.review, review.map((item) => ({
-    ...item, rawWinrate: null, rawLead: null,
+    ...item, rawBlackWinrate: null, rawBlackLead: null,
   })));
   assert.equal(result.status, "completed");
 });

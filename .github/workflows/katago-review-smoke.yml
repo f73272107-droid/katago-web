@@ -6,7 +6,7 @@ on:
       worker_url:
         description: Cloudflare Worker base URL
         required: true
-        default: https://6b46c61e-katago-worker.f73272107.workers.dev
+        default: https://katago-worker.f73272107.workers.dev
         type: string
 
 permissions:

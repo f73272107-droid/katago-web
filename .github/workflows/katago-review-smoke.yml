@@ -1,0 +1,104 @@
+name: KataGo full-game review smoke test
+
+on:
+  workflow_dispatch:
+    inputs:
+      worker_url:
+        description: Cloudflare Worker base URL
+        required: true
+        default: https://6b46c61e-katago-worker.f73272107.workers.dev
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  review-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 70
+    steps:
+      - name: Submit a short review request and verify every turn
+        env:
+          WORKER_URL: ${{ inputs.worker_url }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json
+          import os
+          import sys
+          import time
+          import urllib.error
+          import urllib.request
+
+          base = os.environ["WORKER_URL"].rstrip("/")
+          if not base.startswith("https://"):
+              raise SystemExit("Worker URL must use HTTPS.")
+
+          payload = {
+              "moves": [
+                  {"color": "B", "vertex": "D4"},
+                  {"color": "W", "vertex": "Q16"},
+                  {"color": "B", "vertex": "Q4"},
+                  {"color": "W", "vertex": "D16"}
+              ],
+              "nextPlayer": "B"
+          }
+
+          def request(url, data=None):
+              body = None if data is None else json.dumps(data).encode()
+              req = urllib.request.Request(
+                  url,
+                  data=body,
+                  headers={"content-type": "application/json"} if body is not None else {},
+                  method="POST" if body is not None else "GET"
+              )
+              try:
+                  with urllib.request.urlopen(req, timeout=30) as response:
+                      return json.loads(response.read())
+              except urllib.error.HTTPError as exc:
+                  detail = exc.read().decode("utf-8", "replace")
+                  raise RuntimeError(f"HTTP {exc.code}: {detail[:1000]}")
+
+          print("Submitting 4-move review fixture to Worker...")
+          submitted = request(base + "/api/katago/review", payload)
+          request_id = submitted.get("requestId")
+          if submitted.get("status") != "queued" or not request_id:
+              raise SystemExit("Worker did not queue the review job: " + json.dumps(submitted))
+          print("Queued request:", request_id)
+
+          result_url = base + "/api/katago/result/" + request_id
+          deadline = time.time() + 3600
+          while time.time() < deadline:
+              result = request(result_url)
+              status = result.get("status")
+              print("Current task status:", status)
+              if status == "completed":
+                  review = result.get("review")
+                  expected_turns = list(range(len(payload["moves"]) + 1))
+                  if result.get("reviewPerspective") != "BLACK":
+                      raise SystemExit("Review perspective is not BLACK.")
+                  if not isinstance(review, list):
+                      raise SystemExit("Completed response has no review array.")
+                  actual_turns = [item.get("turnNumber") for item in review]
+                  if actual_turns != expected_turns:
+                      raise SystemExit(f"Turn sequence mismatch: {actual_turns}")
+                  for item in review:
+                      if item.get("currentPlayer") not in ("B", "W"):
+                          raise SystemExit("Invalid currentPlayer in turn data.")
+                      if not isinstance(item.get("blackWinrate"), (int, float)):
+                          raise SystemExit("Missing blackWinrate.")
+                      if not isinstance(item.get("blackScoreLead"), (int, float)):
+                          raise SystemExit("Missing blackScoreLead.")
+                      if not isinstance(item.get("visits"), int) or item["visits"] < 1:
+                          raise SystemExit("Invalid visits.")
+                  print("PASS: received all", len(review), "turn records.")
+                  print("Turn numbers:", actual_turns)
+                  print("Review perspective:", result["reviewPerspective"])
+                  sys.exit(0)
+              if status == "failed":
+                  raise SystemExit("KataGo review failed: " + json.dumps(result)[:2000])
+              time.sleep(15)
+
+          raise SystemExit("Timed out waiting for KataGo review after 60 minutes.")
+          PY

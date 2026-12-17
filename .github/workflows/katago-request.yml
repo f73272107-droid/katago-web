@@ -66,6 +66,192 @@ jobs:
             -e 's/^numSearchThreadsPerAnalysisThread[[:space:]]*=.*/numSearchThreadsPerAnalysisThread = 2/' \
             "$RUNNER_TEMP/katago/analysis.cfg"
           echo "KATAGO_CFG=$RUNNER_TEMP/katago/analysis.cfg" >> "$GITHUB_ENV"
+          grep -Eq '^reportAnalysisWinratesAs[[:space:]]*=[[:space:]]*BLACK([[:space:]]*#.*)?
+
+      - name: Download neural network
+        shell: bash
+        run: |
+          set -euo pipefail
+          CACHE_DIR="$HOME/.cache/katago-v1.18.1"
+          mkdir -p "$CACHE_DIR"
+          if [ ! -s "$CACHE_DIR/model.bin.gz" ]; then
+            echo "Neural network cache miss: downloading model"
+            curl --fail --location --retry 3 'https://media.katagotraining.org/uploaded/networks/models/kata1/kata1-tf3-b11c768-s12652M-d6659M.bin.gz' -o "$CACHE_DIR/model.bin.gz"
+            gzip -t "$CACHE_DIR/model.bin.gz"
+          else
+            echo "Neural network restored from cache"
+          fi
+          echo "KATAGO_MODEL=$CACHE_DIR/model.bin.gz" >> "$GITHUB_ENV"
+
+      - name: Validate request and run KataGo analysis
+        id: engine
+        shell: bash
+        env:
+          REQUEST_ID: ${{ inputs.request_id }}
+          STATE_JSON: ${{ inputs.state_json }}
+          MODE: ${{ inputs.mode || 'move' }}
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json, os, re
+          state = json.loads(os.environ["STATE_JSON"])
+          mode = os.environ.get("MODE", "move")
+          if mode not in ("move", "review"):
+              raise SystemExit("Invalid analysis mode")
+          moves = state.get("moves")
+          player = state.get("nextPlayer")
+          if not isinstance(moves, list) or len(moves) > 1000 or player not in ("B", "W"):
+              raise SystemExit("Invalid game state")
+          expected = "B"
+          for item in moves:
+              if not isinstance(item, dict) or item.get("color") != expected:
+                  raise SystemExit("Invalid move order")
+              vertex = item.get("vertex", "").upper()
+              if vertex != "PASS" and not re.fullmatch(r"[A-HJ-T](?:[1-9]|1[0-9])", vertex):
+                  raise SystemExit("Invalid vertex: " + vertex)
+              item["vertex"] = vertex
+              expected = "W" if expected == "B" else "B"
+          if player != expected:
+              raise SystemExit("nextPlayer mismatch")
+          request = {
+              "id": os.environ["REQUEST_ID"],
+              "moves": [[m["color"], m["vertex"]] for m in moves],
+              "initialPlayer": "B",
+              "rules": "chinese",
+              "komi": 7.5,
+              "boardXSize": 19,
+              "boardYSize": 19,
+              "maxVisits": 1000,
+              "analyzeTurns": list(range(len(moves) + 1)) if mode == "review" else [len(moves)]
+          }
+          with open(os.path.join(os.environ["RUNNER_TEMP"], "katago", "request.jsonl"), "w") as f:
+              f.write(json.dumps(request) + "\n")
+          PY
+          START="$(date +%s)"
+          "$KATAGO_BIN" analysis -model "$KATAGO_MODEL" -config "$KATAGO_CFG" < "$RUNNER_TEMP/katago/request.jsonl" > "$RUNNER_TEMP/katago/analysis.jsonl" 2> "$RUNNER_TEMP/katago/stderr.log"
+          END="$(date +%s)"
+          echo "elapsed_seconds=$((END-START))" >> "$GITHUB_OUTPUT"
+          python3 - <<'PY'
+          import json, os, re
+          path = os.path.join(os.environ["RUNNER_TEMP"], "katago", "analysis.jsonl")
+          lines = [line for line in open(path) if line.strip()]
+          if not lines:
+              raise SystemExit("KataGo returned no analysis JSON")
+          responses = [json.loads(line) for line in lines]
+          errors = [item for item in responses if item.get("error")]
+          if errors:
+              raise SystemExit("KataGo analysis error: " + str(errors[0]["error"]))
+          mode = os.environ.get("MODE", "move")
+          moves_path = os.environ.get("STATE_JSON")
+          state = json.loads(moves_path)
+          move_count = len(state["moves"])
+          final_by_turn = {
+              item.get("turnNumber"): item
+              for item in responses
+              if isinstance(item.get("turnNumber"), int) and not item.get("isDuringSearch", False)
+          }
+          if mode == "review":
+              expected_turns = list(range(move_count + 1))
+              missing = [turn for turn in expected_turns if turn not in final_by_turn]
+              if missing:
+                  raise SystemExit("KataGo review missing turn results: " + ",".join(map(str, missing)))
+              review = []
+              for turn in expected_turns:
+                  response = final_by_turn[turn]
+                  root = response.get("rootInfo") or {}
+                  current_player = root.get("currentPlayer")
+                  winrate = root.get("winrate")
+                  score_lead = root.get("scoreLead")
+                  visits = root.get("visits")
+                  if current_player not in ("B", "W") or not isinstance(winrate, (int, float)) or not 0 <= winrate <= 1 or not isinstance(score_lead, (int, float)) or not isinstance(visits, int) or visits < 1:
+                      raise SystemExit("KataGo review has invalid rootInfo at turn " + str(turn))
+                  review.append({
+                      "turnNumber": turn,
+                      "currentPlayer": current_player,
+                      "blackWinrate": winrate,
+                      "blackScoreLead": score_lead,
+                      "visits": visits,
+                      "rawBlackWinrate": root.get("rawWinrate"),
+                      "rawBlackLead": root.get("rawLead"),
+                  })
+              result = {"reviewPerspective": "BLACK", "review": review}
+          else:
+              response = final_by_turn.get(move_count) or responses[-1]
+              infos = response.get("moveInfos") or []
+              if not infos:
+                  raise SystemExit("KataGo returned no candidate moves")
+              best = infos[0]
+              move = str(best.get("move", "")).upper()
+              if move != "PASS" and not re.fullmatch(r"[A-HJ-T](?:[1-9]|1[0-9])", move):
+                  raise SystemExit("Invalid KataGo move: " + move)
+              result = {
+                  "move": move,
+                  "analysis": {
+                      "visits": best.get("visits"),
+                      "winrate": best.get("winrate"),
+                      "scoreLead": best.get("scoreLead"),
+                      "候选着法": [
+                          {k: item.get(k) for k in ("move", "visits", "winrate", "scoreLead")}
+                          for item in infos[:10]
+                      ],
+                      "source": "KataGo analysis JSON; winrate perspective follows KataGo output"
+                  }
+              }
+          out = os.path.join(os.environ["RUNNER_TEMP"], "katago", "result.json")
+          with open(out, "w") as f: json.dump(result, f)
+          PY
+
+      - name: Return result to Cloudflare Worker
+        if: always()
+        shell: bash
+        env:
+          REQUEST_ID: ${{ inputs.request_id }}
+          CALLBACK_URL: ${{ secrets.KATAGO_WORKER_CALLBACK_URL }}
+          CALLBACK_SECRET: ${{ secrets.KATAGO_WORKER_CALLBACK_SECRET }}
+          ELAPSED_SECONDS: ${{ steps.engine.outputs.elapsed_seconds }}
+        run: |
+          set -euo pipefail
+          if [ -z "$CALLBACK_URL" ] || [ -z "$CALLBACK_SECRET" ]; then
+            echo "Worker callback secrets are not configured; result cannot be returned."
+            exit 1
+          fi
+          mkdir -p "$RUNNER_TEMP/katago"
+          if [ -f "$RUNNER_TEMP/katago/result.json" ]; then
+            python3 - <<'PY' > "$RUNNER_TEMP/katago/callback.json"
+          import json, os
+          result=json.load(open(os.path.join(os.environ["RUNNER_TEMP"],"katago","result.json")))
+          seconds=os.environ.get("ELAPSED_SECONDS","")
+          elapsed=int(seconds)*1000 if seconds.isdigit() else None
+          print(json.dumps({"requestId":os.environ["REQUEST_ID"],"status":"completed",**result,"elapsedMs":elapsed}))
+          PY
+          else
+            python3 - <<'PY' > "$RUNNER_TEMP/katago/callback.json"
+          import json, os
+          seconds=os.environ.get("ELAPSED_SECONDS","")
+          elapsed=int(seconds)*1000 if seconds.isdigit() else None
+          print(json.dumps({"requestId":os.environ["REQUEST_ID"],"status":"failed","error":"KataGo analysis failed; inspect workflow logs.","elapsedMs":elapsed}))
+          PY
+          fi
+          curl --fail --silent --show-error --retry 3 "$CALLBACK_URL" \
+            -H "authorization: Bearer $CALLBACK_SECRET" \
+            -H 'content-type: application/json' \
+            --data-binary @"$RUNNER_TEMP/katago/callback.json"
+
+      - name: Upload raw analysis and logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: katago-analysis-${{ inputs.request_id }}
+          path: |
+            ${{ runner.temp }}/katago/analysis.jsonl
+            ${{ runner.temp }}/katago/stderr.log
+            ${{ runner.temp }}/katago/result.json
+          if-no-files-found: ignore
+          retention-days: 7
+ "$RUNNER_TEMP/katago/analysis.cfg" || {
+            echo "KataGo config must report analysis values from BLACK perspective"
+            exit 1
+          }
 
       - name: Download neural network
         shell: bash

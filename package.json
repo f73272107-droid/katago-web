@@ -9,6 +9,9 @@
     "test:coverage": "node --experimental-test-coverage --test",
     "dev": "node scripts/serve.js"
   },
+  "devDependencies": {
+    "wrangler": "4.135.0"
+  },
   "engines": {
     "node": ">=20"
   }

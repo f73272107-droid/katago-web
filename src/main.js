@@ -100,7 +100,7 @@ function undoMove() {
   messageElement.textContent = "已悔棋，恢复到上一步之前的局面。";
   render();
   undoButton.disabled = undoHistory.length === 0;
-  exportSgfButton.disabled = engineMoves.length === 0;
+  if (exportSgfButton) exportSgfButton.disabled = engineMoves.length === 0;
 }
 
 const colorName = (color) => color === BLACK ? "黑棋" : "白棋";
@@ -351,7 +351,7 @@ actionsElement.addEventListener("click", async (event) => {
   }
 });
 
-exportSgfButton.addEventListener("click", exportSgf);
+exportSgfButton?.addEventListener("click", exportSgf);
 
 document.querySelector("#undo").addEventListener("click", undoMove);
 

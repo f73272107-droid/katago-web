@@ -62,3 +62,18 @@ footer{font-size:12px;color:#877e70;margin-top:22px}
   .header-actions{flex-wrap:wrap;max-width:100%;min-width:0}
   .header-actions button{min-width:0}
 }
+
+
+.review-panel{margin-top:22px;background:#fff;border:1px solid #e5dfd3;border-radius:12px;padding:18px;display:grid;gap:12px}
+.review-panel[hidden]{display:none}
+.review-panel h2{margin:0;font-size:20px}
+.review-status,.review-details{font-size:13px;line-height:1.6;color:#62594e;margin:0}
+.review-layout{display:grid;grid-template-columns:minmax(220px,360px) minmax(0,1fr);gap:18px;align-items:start}
+.review-board{position:relative;aspect-ratio:1;background-color:#d8b77d;background-image:linear-gradient(to right,#4c3c27 1px,transparent 1px),linear-gradient(to bottom,#4c3c27 1px,transparent 1px);background-size:calc(100% / 18) calc(100% / 18);background-position:top left;border:1px solid #4c3c27;padding:0;overflow:visible}
+.review-point{position:absolute;left:0;top:0;transform:translate(-50%,-50%);width:calc(100% / 18);height:calc(100% / 18);display:grid;place-items:center;min-width:0;min-height:0}
+.review-point .stone{width:88%;height:88%}
+.review-details{margin-top:9px}
+.review-list{display:grid;gap:6px;max-height:520px;overflow:auto}
+.review-turn{width:100%;text-align:left;background:#f4f1e9;color:#39342c;font-size:12px;line-height:1.45;padding:9px 10px;font-variant-numeric:tabular-nums}
+.review-turn.selected{outline:2px solid #6a5636;background:#eee4d2}
+@media(max-width:760px){.review-layout{grid-template-columns:1fr}.review-board{width:min(100%,420px);margin:auto}.review-list{max-height:360px}}

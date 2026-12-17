@@ -2,6 +2,7 @@ import {
   BOARD_SIZE, EMPTY, BLACK, WHITE, getGroup,
 } from "./game.js";
 import { requestKataGoMove } from "./katago-client.js";
+import { requestKataGoReview } from "./katago-review-client.js";
 import { loadGameState, saveGameState } from "./game-storage.js";
 import { recoverMovesFromUndoHistory } from "./game-history-recovery.js";
 import {
@@ -23,6 +24,12 @@ const scoreElement = document.querySelector("#score-result");
 const refereeLogElement = document.querySelector("#referee-log");
 const undoButton = document.querySelector("#undo");
 const exportSgfButton = document.querySelector("#export-sgf");
+const reviewButton = document.querySelector("#review-game");
+const reviewPanel = document.querySelector("#review-panel");
+const reviewStatusElement = document.querySelector("#review-status");
+const reviewBoardElement = document.querySelector("#review-board");
+const reviewDetailsElement = document.querySelector("#review-details");
+const reviewListElement = document.querySelector("#review-list");
 
 let match = createMatch();
 let selectedDead = new Set();
@@ -32,6 +39,10 @@ const engineMoves = [];
 const workerUrl = document.querySelector('meta[name="katago-worker-url"]')?.content ?? "";
 let recoveredMovesCount = 0;
 let engineBusy = false;
+let reviewBusy = false;
+let reviewResult = null;
+let selectedReviewTurn = 0;
+let reviewedMovesKey = null;
 
 // Restore the complete match, including Sets used by repetition and scoring rules.
 const restoredGame = loadGameState();
@@ -188,6 +199,11 @@ function renderActions() {
 }
 
 function render() {
+  if (reviewResult && reviewedMovesKey !== JSON.stringify(engineMoves)) {
+    reviewResult = null;
+    reviewedMovesKey = null;
+    if (reviewPanel) reviewPanel.hidden = true;
+  }
   persistCurrentGame();
   renderBoard();
   renderActions();
@@ -205,6 +221,10 @@ function render() {
   scoreElement.hidden = true;
   undoButton.disabled = undoHistory.length === 0;
   if (exportSgfButton) exportSgfButton.disabled = engineMoves.length === 0;
+  if (reviewButton) {
+    reviewButton.disabled = engineMoves.length === 0 || reviewBusy || engineBusy;
+    reviewButton.textContent = reviewBusy ? "复盘计算中…" : "完整复盘";
+  }
   refereeLogElement.textContent = [
     `警告：黑 ${match.refereeWarnings[BLACK] ?? 0} 次 · 白 ${match.refereeWarnings[WHITE] ?? 0} 次`,
     ...(match.refereeEvents ?? []).map((item) =>
@@ -348,6 +368,102 @@ actionsElement.addEventListener("click", async (event) => {
     }
   } catch (error) {
     messageElement.textContent = error.message;
+  }
+});
+
+
+function renderReviewPosition(turnNumber) {
+  if (!reviewBoardElement) return;
+  let position = createMatch();
+  const columns = "ABCDEFGHJKLMNOPQRST";
+  for (const move of engineMoves.slice(0, turnNumber)) {
+    if (move.vertex === "PASS") {
+      position = passMatchTurn(position);
+      continue;
+    }
+    const x = columns.indexOf(move.vertex[0]);
+    const y = 19 - Number(move.vertex.slice(1));
+    if (x < 0 || !Number.isInteger(y) || y < 0 || y > 18) continue;
+    try {
+      position = attemptMatchMove(position, x, y).game;
+    } catch {
+      break;
+    }
+  }
+  reviewBoardElement.replaceChildren();
+  position.board.forEach((stone, index) => {
+    const cell = document.createElement("div");
+    cell.className = "review-point";
+    cell.style.left = `${(index % 19) / 18 * 100}%`;
+    cell.style.top = `${Math.floor(index / 19) / 18 * 100}%`;
+    cell.setAttribute("aria-label", `${String.fromCharCode(65 + (index % 19) + ((index % 19) >= 8 ? 1 : 0))}${19 - Math.floor(index / 19)}`);
+    if (stone !== EMPTY) {
+      const piece = document.createElement("span");
+      piece.className = "stone " + (stone === BLACK ? "black" : "white");
+      cell.append(piece);
+    }
+    reviewBoardElement.append(cell);
+  });
+}
+
+function renderReview() {
+  if (!reviewResult || !reviewListElement || !reviewPanel) return;
+  const review = reviewResult.review;
+  selectedReviewTurn = Math.max(0, Math.min(selectedReviewTurn, review.length - 1));
+  reviewPanel.hidden = false;
+  reviewListElement.replaceChildren();
+  review.forEach((item, index) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "review-turn" + (index === selectedReviewTurn ? " selected" : "");
+    const black = item.blackWinrate * 100;
+    const delta = index === 0 ? null : (item.blackWinrate - review[index - 1].blackWinrate) * 100;
+    button.textContent = `第 ${item.turnNumber} 局面 · 黑 ${black.toFixed(1)}% · 白 ${(100 - black).toFixed(1)}%${delta === null ? "" : ` · 变化 ${delta >= 0 ? "+" : ""}${delta.toFixed(1)}%`}`;
+    button.addEventListener("click", () => {
+      selectedReviewTurn = index;
+      renderReview();
+    });
+    reviewListElement.append(button);
+  });
+  const item = review[selectedReviewTurn];
+  const delta = selectedReviewTurn === 0 ? null :
+    (item.blackWinrate - review[selectedReviewTurn - 1].blackWinrate) * 100;
+  const lead = item.blackScoreLead;
+  reviewDetailsElement.textContent =
+    `第 ${item.turnNumber} 个局面（已走 ${item.turnNumber} 手）｜下一手：${item.currentPlayer === "B" ? "黑棋" : "白棋"}｜黑胜率 ${(item.blackWinrate * 100).toFixed(1)}%｜白胜率 ${((1 - item.blackWinrate) * 100).toFixed(1)}%｜黑方目差 ${lead >= 0 ? "+" : ""}${lead.toFixed(1)}｜访问量 ${item.visits}${delta === null ? "" : `｜黑方胜率变化 ${delta >= 0 ? "+" : ""}${delta.toFixed(1)} 个百分点`}`;
+  renderReviewPosition(item.turnNumber);
+}
+
+
+reviewButton?.addEventListener("click", async () => {
+  if (reviewBusy || engineMoves.length === 0) return;
+  reviewBusy = true;
+  reviewResult = null;
+  if (reviewPanel) reviewPanel.hidden = false;
+  if (reviewStatusElement) reviewStatusElement.textContent = "已提交完整复盘请求，正在分析整盘棋谱。";
+  if (reviewListElement) reviewListElement.replaceChildren();
+  if (reviewDetailsElement) reviewDetailsElement.textContent = "";
+  render();
+  try {
+    const snapshot = {
+      nextPlayer: match.toPlay === BLACK ? "B" : "W",
+      moves: engineMoves.map(({ color, vertex }) => ({ color, vertex })),
+    };
+    reviewResult = await requestKataGoReview(workerUrl, snapshot, { timeoutMs: 12600000 });
+    if (JSON.stringify(engineMoves) !== JSON.stringify(snapshot.moves)) {
+      reviewResult = null;
+      throw new Error("复盘期间棋谱发生变化，本次结果未显示。");
+    }
+    reviewedMovesKey = JSON.stringify(engineMoves);
+    selectedReviewTurn = 0;
+    if (reviewStatusElement) reviewStatusElement.textContent =
+      `复盘完成：共 ${reviewResult.review.length} 个局面，统一采用黑方视角。点击下方局面可查看对应棋盘。`;
+    renderReview();
+  } catch (error) {
+    if (reviewStatusElement) reviewStatusElement.textContent = "复盘失败：" + error.message;
+  } finally {
+    reviewBusy = false;
+    render();
   }
 });
 

@@ -204,7 +204,7 @@ function render() {
   })[match.phase] ?? match.phase;
   scoreElement.hidden = true;
   undoButton.disabled = undoHistory.length === 0;
-  exportSgfButton.disabled = engineMoves.length === 0;
+  if (exportSgfButton) exportSgfButton.disabled = engineMoves.length === 0;
   refereeLogElement.textContent = [
     `警告：黑 ${match.refereeWarnings[BLACK] ?? 0} 次 · 白 ${match.refereeWarnings[WHITE] ?? 0} 次`,
     ...(match.refereeEvents ?? []).map((item) =>

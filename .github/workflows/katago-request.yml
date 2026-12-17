@@ -71,7 +71,7 @@ jobs:
           else
             printf '\nreportAnalysisWinratesAs = BLACK\n' >> "$RUNNER_TEMP/katago/analysis.cfg"
           fi
-          grep -Eq '^reportAnalysisWinratesAs[[:space:]]*=[[:space:]]*BLACK([[:space:]]*#.*)?
+          grep -Fqx "reportAnalysisWinratesAs = BLACK" "$RUNNER_TEMP/katago/analysis.cfg"
 
       - name: Download neural network
         shell: bash

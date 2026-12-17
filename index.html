@@ -3,7 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#d8b77d">\n  <meta name="katago-worker-url" content="https://katago-worker.f73272107.workers.dev">
+  <meta name="theme-color" content="#d8b77d">
+  <meta name="katago-worker-url" content="https://katago-worker.f73272107.workers.dev">
   <title>19路围棋 · KataGo Web</title>
   <link rel="stylesheet" href="./style.css?v=4">
 </head>
@@ -33,7 +34,18 @@
         <section id="referee-log" class="message referee-log" aria-live="polite">警告：黑 0 次 · 白 0 次</section>
       </aside>
     </section>
-    <section id="review-panel" class="review-panel" hidden aria-labelledby="review-title">\n      <h2 id="review-title">KataGo 全局复盘</h2>\n      <p id="review-status" class="review-status" aria-live="polite">点击“完整复盘”后，这里会显示每个局面的分析结果。</p>\n      <div class="review-layout">\n        <div>\n          <div id="review-board" class="review-board" role="img" aria-label="所选复盘局面的19路棋盘"></div>\n          <p id="review-details" class="review-details"></p>\n        </div>\n        <div id="review-list" class="review-list" aria-label="逐手复盘列表"></div>\n      </div>\n    </section>\n    <section class="assistant-card" aria-labelledby="assistant-title">
+    <section id="review-panel" class="review-panel" hidden aria-labelledby="review-title">
+      <h2 id="review-title">KataGo 全局复盘</h2>
+      <p id="review-status" class="review-status" aria-live="polite">点击“完整复盘”后，这里会显示每个局面的分析结果。</p>
+      <div class="review-layout">
+        <div>
+          <div id="review-board" class="review-board" role="img" aria-label="所选复盘局面的19路棋盘"></div>
+          <p id="review-details" class="review-details"></p>
+        </div>
+        <div id="review-list" class="review-list" aria-label="逐手复盘列表"></div>
+      </div>
+    </section>
+    <section class="assistant-card" aria-labelledby="assistant-title">
       <div class="assistant-heading">
         <div><p class="eyebrow">OPTIONAL LANGUAGE ASSISTANT</p><h2 id="assistant-title">围棋 AI 助手</h2></div>
         <span id="assistant-mode" class="mock-label">模拟备用模式</span>

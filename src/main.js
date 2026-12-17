@@ -21,6 +21,7 @@ const messageElement = document.querySelector("#message");
 const scoreElement = document.querySelector("#score-result");
 const refereeLogElement = document.querySelector("#referee-log");
 const undoButton = document.querySelector("#undo");
+const exportSgfButton = document.querySelector("#export-sgf");
 
 let match = createMatch();
 let selectedDead = new Set();
@@ -50,6 +51,23 @@ function persistCurrentGame() {
   });
 }
 
+function exportSgf() {
+  const moves = engineMoves.map(({ color, vertex }) => {
+    if (vertex === "PASS") return `;\n  return `;${color}[${String.fromCharCode(97 + "ABCDEFGHJKLMNOPQRST".indexOf(vertex[0]))}${String(19 - Number(vertex.slice(1))).padStart(1, "0")}]`;
+  }).join("");
+  const sgf = `(;FF[4]GM[1]CA[UTF-8]AP[KataGo Web]SZ[19]RU[Chinese]KM[7.5]${moves})`;
+  const blob = new Blob([sgf], { type: "application/x-go-sgf;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = `katago-game-${new Date().toISOString().slice(0,10)}.sgf`;
+  document.body.append(link);
+  link.click();
+  link.remove();
+  URL.revokeObjectURL(url);
+  messageElement.textContent = `已导出 SGF 棋谱，共 ${engineMoves.length} 手。`;
+}
+
 function toGtpVertex(index) {
   const { x, y } = indexToPoint(index);
   return String.fromCharCode(65 + x + (x >= 8 ? 1 : 0)) + (BOARD_SIZE - y);
@@ -70,6 +88,7 @@ function undoMove() {
   messageElement.textContent = "已悔棋，恢复到上一步之前的局面。";
   render();
   undoButton.disabled = undoHistory.length === 0;
+  exportSgfButton.disabled = engineMoves.length === 0;
 }
 
 const colorName = (color) => color === BLACK ? "黑棋" : "白棋";
@@ -318,6 +337,8 @@ actionsElement.addEventListener("click", async (event) => {
     messageElement.textContent = error.message;
   }
 });
+
+exportSgfButton.addEventListener("click", exportSgf);
 
 document.querySelector("#undo").addEventListener("click", undoMove);
 

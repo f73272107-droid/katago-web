@@ -50,7 +50,7 @@ jobs:
               req = urllib.request.Request(
                   url,
                   data=body,
-                  headers={"content-type": "application/json"} if body is not None else {},
+                  headers={"content-type": "application/json", "user-agent": "katago-web-review-smoke/1.0"} if body is not None else {"user-agent": "katago-web-review-smoke/1.0"},
                   method="POST" if body is not None else "GET"
               )
               try:

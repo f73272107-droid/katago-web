@@ -6,7 +6,7 @@
     "GITHUB_REF": "main"
   },
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "katago-web",
+  "name": "katago-worker",
   "main": "cloudflare/katago-worker.js",
   "compatibility_date": "2026-12-13",
   "observability": {

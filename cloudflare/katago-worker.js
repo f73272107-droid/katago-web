@@ -56,7 +56,7 @@ export default {
         hasCallbackSecret: !!env.CALLBACK_SECRET,
       }, 200, cors);
     }
-    if (url.pathname === "/api/katago/request" && request.method === "POST") {
+    if (["/api/katago/request", "/api/katago/review"].includes(url.pathname) && request.method === "POST") {
       let body;
       try { body = await request.json(); } catch { return json({ error: "请求必须是有效 JSON。" }, 400, cors); }
       const error = validateGame(body);
@@ -74,8 +74,9 @@ export default {
       await env.JOBS.put(rateKey, String(now), { expirationTtl: 60 });
       await env.JOBS.put(dailyKey, String(dailyCount + 1), { expirationTtl: 86400 });
       const requestId = crypto.randomUUID();
-      const state = { moves: body.moves, nextPlayer: body.nextPlayer, createdAt: new Date().toISOString() };
-      await env.JOBS.put("job:" + requestId, JSON.stringify({ status: "queued", requestId, createdAt: state.createdAt }), { expirationTtl: 86400 });
+      const mode = url.pathname === "/api/katago/review" ? "review" : "move";
+      const state = { mode, moves: body.moves, nextPlayer: body.nextPlayer, createdAt: new Date().toISOString() };
+      await env.JOBS.put("job:" + requestId, JSON.stringify({ status: "queued", requestId, mode, moveCount: body.moves.length, createdAt: state.createdAt }), { expirationTtl: 86400 });
       const dispatchUrl = `https://api.github.com/repos/${env.GITHUB_REPOSITORY}/actions/workflows/${env.GITHUB_WORKFLOW_FILE}/dispatches`;
       const response = await fetch(dispatchUrl, {
         method: "POST",
@@ -110,8 +111,44 @@ export default {
       if (!["completed", "failed"].includes(result.status)) return json({ error: "Invalid status" }, 400);
       const existing = await env.JOBS.get("job:" + result.requestId);
       if (!existing) return json({ error: "Unknown job" }, 404);
+      const existingJob = JSON.parse(existing);
+      if (existingJob.mode === "review" && result.status === "completed") {
+        const expectedLength = existingJob.moveCount + 1;
+        if (result.reviewPerspective !== "BLACK" || !Array.isArray(result.review) || result.review.length !== expectedLength) {
+          return json({ error: "Review callback must contain every turn in BLACK perspective." }, 422);
+        }
+        for (let index = 0; index < expectedLength; index += 1) {
+          const item = result.review[index];
+          if (!item || item.turnNumber !== index || !["B", "W"].includes(item.currentPlayer)
+            || !Number.isFinite(item.blackWinrate) || item.blackWinrate < 0 || item.blackWinrate > 1
+            || !Number.isFinite(item.blackScoreLead) || !Number.isInteger(item.visits) || item.visits < 1
+            || (item.rawBlackWinrate != null && !Number.isFinite(item.rawBlackWinrate))
+            || (item.rawBlackLead != null && !Number.isFinite(item.rawBlackLead))) {
+            return json({ error: "Review callback contains invalid data at turn " + index + "." }, 422);
+          }
+        }
+      }
       const safe = result.status === "completed"
-        ? { status: "completed", requestId: result.requestId, move: result.move, analysis: result.analysis, elapsedMs: result.elapsedMs, completedAt: new Date().toISOString() }
+        ? {
+            status: "completed",
+            requestId: result.requestId,
+            ...(typeof result.move === "string" ? { move: result.move } : {}),
+            ...(result.analysis && typeof result.analysis === "object" ? { analysis: result.analysis } : {}),
+            ...(result.reviewPerspective === "BLACK" && Array.isArray(result.review) && result.review.length <= 1001 ? {
+              reviewPerspective: "BLACK",
+              review: result.review.map((item) => ({
+                turnNumber: Number.isInteger(item.turnNumber) ? item.turnNumber : null,
+                currentPlayer: ["B", "W"].includes(item.currentPlayer) ? item.currentPlayer : null,
+                blackWinrate: Number.isFinite(item.blackWinrate) && item.blackWinrate >= 0 && item.blackWinrate <= 1 ? item.blackWinrate : null,
+                blackScoreLead: Number.isFinite(item.blackScoreLead) ? item.blackScoreLead : null,
+                visits: Number.isInteger(item.visits) && item.visits > 0 ? item.visits : null,
+                rawBlackWinrate: Number.isFinite(item.rawBlackWinrate) ? item.rawBlackWinrate : null,
+                rawBlackLead: Number.isFinite(item.rawBlackLead) ? item.rawBlackLead : null,
+              })),
+            } : {}),
+            elapsedMs: result.elapsedMs,
+            completedAt: new Date().toISOString(),
+          }
         : { status: "failed", requestId: result.requestId, error: String(result.error || "KataGo task failed").slice(0, 1000), elapsedMs: result.elapsedMs, completedAt: new Date().toISOString() };
       await env.JOBS.put("job:" + result.requestId, JSON.stringify(safe), { expirationTtl: 86400 });
       return json({ ok: true });

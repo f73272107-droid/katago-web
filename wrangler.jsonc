@@ -17,5 +17,13 @@
       "binding": "JOBS",
       "id": "972fb040f3454d9b81402f604d089975"
     }
-  ]
+  ],
+  "previews": {
+    "kv_namespaces": [
+      {
+        "binding": "JOBS",
+        "id": "972fb040f3454d9b81402f604d089975"
+      }
+    ]
+  }
 }

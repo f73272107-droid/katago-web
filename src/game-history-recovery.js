@@ -25,20 +25,13 @@ function recoverTransition(previous, next) {
       next.toPlay !== (previous.toPlay === BLACK ? WHITE : BLACK)) return null;
 
   const added = [];
-  let invalidRemoval = false;
   for (let point = 0; point < 361; point += 1) {
     const before = previous.board[point];
     const after = next.board[point];
     if (before === after) continue;
     if (before === EMPTY && after === previous.toPlay) added.push(point);
-    else if (before === (previous.toPlay === BLACK ? WHITE : BLACK) && after === EMPTY) {
-      // Captured opposing stones are expected.
-    } else {
-      invalidRemoval = true;
-      break;
-    }
+    else if (before !== (previous.toPlay === BLACK ? WHITE : BLACK) || after !== EMPTY) return null;
   }
-  if (invalidRemoval) return null;
 
   if (added.length === 1) {
     return { color: previous.toPlay === BLACK ? "B" : "W", vertex: toVertex(added[0]) };
@@ -54,8 +47,8 @@ function recoverTransition(previous, next) {
 
 /**
  * Rebuild a missing move list only when every transition in the saved undo
- * stack can be proven from consecutive match snapshots. Returns null rather
- * than guessing when the stack is incomplete or a transition is ambiguous.
+ * stack can be proven from consecutive match snapshots. Older snapshots may
+ * omit engineMoves; in that case recovery is allowed only from move zero.
  */
 export function recoverMovesFromUndoHistory(undoHistory, currentMatch) {
   if (!Array.isArray(undoHistory) || undoHistory.length === 0 || !currentMatch) return null;
@@ -63,11 +56,17 @@ export function recoverMovesFromUndoHistory(undoHistory, currentMatch) {
   const first = undoHistory[0];
   const firstMatch = first?.match;
   if (!firstMatch || !Array.isArray(firstMatch.board) ||
-      firstMatch.board.length !== 361 ||
-      !Array.isArray(first.engineMoves) ||
-      first.engineMoves.length !== firstMatch.moveNumber) return null;
+      firstMatch.board.length !== 361) return null;
 
-  const moves = first.engineMoves.map((move) => ({ color: move.color, vertex: move.vertex }));
+  let moves;
+  if (Array.isArray(first.engineMoves)) {
+    if (first.engineMoves.length !== firstMatch.moveNumber) return null;
+    moves = first.engineMoves.map((move) => ({ color: move.color, vertex: move.vertex }));
+  } else {
+    if (firstMatch.moveNumber !== 0) return null;
+    moves = [];
+  }
+
   if (moves.some((move) =>
     !["B", "W"].includes(move.color) ||
     !(move.vertex === "PASS" || /^[A-HJ-T](?:[1-9]|1[0-9])$/.test(move.vertex)))) return null;
@@ -81,7 +80,7 @@ export function recoverMovesFromUndoHistory(undoHistory, currentMatch) {
 
     if (index < undoHistory.length) {
       const savedMoves = undoHistory[index]?.engineMoves;
-      if (!Array.isArray(savedMoves) || !sameMoves(savedMoves, moves)) return null;
+      if (savedMoves !== undefined && !sameMoves(savedMoves, moves)) return null;
     }
     previous = next;
   }

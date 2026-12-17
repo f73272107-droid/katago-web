@@ -3,6 +3,7 @@ import {
 } from "./game.js";
 import { requestKataGoMove } from "./katago-client.js";
 import { loadGameState, saveGameState } from "./game-storage.js";
+import { recoverMovesFromUndoHistory } from "./game-history-recovery.js";
 import {
   createMatch, attemptMatchMove, passMatchTurn, ruleOnMatchRepetition,
   submitDeadStoneProposal, resumeDisputedMatch, getMatchScore,
@@ -29,6 +30,7 @@ let lastMove = null;
 const undoHistory = [];
 const engineMoves = [];
 const workerUrl = document.querySelector('meta[name="katago-worker-url"]')?.content ?? "";
+let recoveredMovesCount = 0;
 let engineBusy = false;
 
 // Restore the complete match, including Sets used by repetition and scoring rules.
@@ -39,6 +41,13 @@ if (restoredGame) {
   lastMove = restoredGame.lastMove ?? null;
   undoHistory.push(...restoredGame.undoHistory);
   engineMoves.push(...restoredGame.engineMoves);
+  if (engineMoves.length === 0 && undoHistory.length > 0) {
+    const recoveredMoves = recoverMovesFromUndoHistory(undoHistory, match);
+    if (recoveredMoves) {
+      engineMoves.push(...recoveredMoves);
+      recoveredMovesCount = recoveredMoves.length;
+    }
+  }
 }
 
 function persistCurrentGame() {
@@ -195,6 +204,7 @@ function render() {
   })[match.phase] ?? match.phase;
   scoreElement.hidden = true;
   undoButton.disabled = undoHistory.length === 0;
+  exportSgfButton.disabled = engineMoves.length === 0;
   refereeLogElement.textContent = [
     `警告：黑 ${match.refereeWarnings[BLACK] ?? 0} 次 · 白 ${match.refereeWarnings[WHITE] ?? 0} 次`,
     ...(match.refereeEvents ?? []).map((item) =>
@@ -356,3 +366,6 @@ document.querySelector("#new-game").addEventListener("click", () => {
 
 renderCoordinates();
 render();
+if (recoveredMovesCount > 0) {
+  messageElement.textContent = `已从悔棋历史中恢复 ${recoveredMovesCount} 手棋谱；请导出 SGF 保存。`;
+}

@@ -42,6 +42,7 @@ let engineBusy = false;
 let reviewBusy = false;
 let reviewResult = null;
 let selectedReviewTurn = 0;
+let reviewedMovesKey = null;
 
 // Restore the complete match, including Sets used by repetition and scoring rules.
 const restoredGame = loadGameState();
@@ -198,6 +199,11 @@ function renderActions() {
 }
 
 function render() {
+  if (reviewResult && reviewedMovesKey !== JSON.stringify(engineMoves)) {
+    reviewResult = null;
+    reviewedMovesKey = null;
+    if (reviewPanel) reviewPanel.hidden = true;
+  }
   persistCurrentGame();
   renderBoard();
   renderActions();
@@ -216,7 +222,7 @@ function render() {
   undoButton.disabled = undoHistory.length === 0;
   if (exportSgfButton) exportSgfButton.disabled = engineMoves.length === 0;
   if (reviewButton) {
-    reviewButton.disabled = engineMoves.length === 0 || reviewBusy;
+    reviewButton.disabled = engineMoves.length === 0 || reviewBusy || engineBusy;
     reviewButton.textContent = reviewBusy ? "复盘计算中…" : "完整复盘";
   }
   refereeLogElement.textContent = [
@@ -441,7 +447,12 @@ reviewButton?.addEventListener("click", async () => {
       nextPlayer: match.toPlay === BLACK ? "B" : "W",
       moves: engineMoves.map(({ color, vertex }) => ({ color, vertex })),
     };
-    reviewResult = await requestKataGoReview(workerUrl, snapshot, { timeoutMs: 1800000 });
+    reviewResult = await requestKataGoReview(workerUrl, snapshot, { timeoutMs: 12600000 });
+    if (JSON.stringify(engineMoves) !== JSON.stringify(snapshot.moves)) {
+      reviewResult = null;
+      throw new Error("复盘期间棋谱发生变化，本次结果未显示。");
+    }
+    reviewedMovesKey = JSON.stringify(engineMoves);
     selectedReviewTurn = 0;
     if (reviewStatusElement) reviewStatusElement.textContent =
       `复盘完成：共 ${reviewResult.review.length} 个局面，统一采用黑方视角。点击下方局面可查看对应棋盘。`;

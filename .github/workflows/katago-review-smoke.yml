@@ -15,7 +15,7 @@ permissions:
 jobs:
   review-smoke:
     runs-on: ubuntu-latest
-    timeout-minutes: 190
+    timeout-minutes: 230
     steps:
       - name: Submit a short review request and verify every turn
         env:
@@ -26,6 +26,7 @@ jobs:
           python3 - <<'PY'
           import json
           import os
+          import socket
           import sys
           import time
           import urllib.error
@@ -54,7 +55,7 @@ jobs:
                   method="POST" if body is not None else "GET"
               )
               try:
-                  with urllib.request.urlopen(req, timeout=30) as response:
+                  with urllib.request.urlopen(req, timeout=90) as response:
                       return json.loads(response.read())
               except urllib.error.HTTPError as exc:
                   detail = exc.read().decode("utf-8", "replace")
@@ -68,9 +69,31 @@ jobs:
           print("Queued request:", request_id)
 
           result_url = base + "/api/katago/result/" + request_id
-          deadline = time.time() + 10200
+          # The child KataGo workflow may run for up to 180 minutes. Leave
+          # enough room for that job plus callback delivery and transient polling failures.
+          deadline = time.time() + 12600
+          consecutive_poll_errors = 0
           while time.time() < deadline:
-              result = request(result_url)
+              try:
+                  result = request(result_url)
+              except (TimeoutError, socket.timeout, urllib.error.URLError, json.JSONDecodeError) as exc:
+                  consecutive_poll_errors += 1
+                  print(f"Transient result-poll error ({consecutive_poll_errors}/20): {exc}")
+                  if consecutive_poll_errors >= 20:
+                      raise SystemExit("Worker result endpoint remained unavailable for 20 consecutive polls.")
+                  time.sleep(15)
+                  continue
+              except RuntimeError as exc:
+                  message = str(exc)
+                  if message.startswith(("HTTP 429:", "HTTP 500:", "HTTP 502:", "HTTP 503:", "HTTP 504:")):
+                      consecutive_poll_errors += 1
+                      print(f"Transient result-poll response ({consecutive_poll_errors}/20): {message[:300]}")
+                      if consecutive_poll_errors >= 20:
+                          raise SystemExit("Worker result endpoint returned transient errors for 20 consecutive polls.")
+                      time.sleep(15)
+                      continue
+                  raise
+              consecutive_poll_errors = 0
               status = result.get("status")
               print("Current task status:", status)
               if status == "completed":
@@ -100,5 +123,5 @@ jobs:
                   raise SystemExit("KataGo review failed: " + json.dumps(result)[:2000])
               time.sleep(15)
 
-          raise SystemExit("Timed out waiting for KataGo review after 170 minutes.")
+          raise SystemExit("Timed out waiting for KataGo review after 210 minutes.")
           PY

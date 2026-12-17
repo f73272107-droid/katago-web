@@ -56,7 +56,7 @@ export default {
         hasCallbackSecret: !!env.CALLBACK_SECRET,
       }, 200, cors);
     }
-    if (url.pathname === "/api/katago/request" && request.method === "POST") {
+    if (["/api/katago/request", "/api/katago/review"].includes(url.pathname) && request.method === "POST") {
       let body;
       try { body = await request.json(); } catch { return json({ error: "请求必须是有效 JSON。" }, 400, cors); }
       const error = validateGame(body);
@@ -74,7 +74,8 @@ export default {
       await env.JOBS.put(rateKey, String(now), { expirationTtl: 60 });
       await env.JOBS.put(dailyKey, String(dailyCount + 1), { expirationTtl: 86400 });
       const requestId = crypto.randomUUID();
-      const state = { moves: body.moves, nextPlayer: body.nextPlayer, createdAt: new Date().toISOString() };
+      const mode = url.pathname === "/api/katago/review" ? "review" : "move";
+      const state = { mode, moves: body.moves, nextPlayer: body.nextPlayer, createdAt: new Date().toISOString() };
       await env.JOBS.put("job:" + requestId, JSON.stringify({ status: "queued", requestId, createdAt: state.createdAt }), { expirationTtl: 86400 });
       const dispatchUrl = `https://api.github.com/repos/${env.GITHUB_REPOSITORY}/actions/workflows/${env.GITHUB_WORKFLOW_FILE}/dispatches`;
       const response = await fetch(dispatchUrl, {
@@ -86,7 +87,7 @@ export default {
           "content-type": "application/json",
           "user-agent": "katago-web-worker",
         },
-        body: JSON.stringify({ ref: env.GITHUB_REF || "main", inputs: { request_id: requestId, state_json: JSON.stringify(state) } }),
+        body: JSON.stringify({ ref: env.GITHUB_REF || "main", inputs: { request_id: requestId, state_json: JSON.stringify(state), mode } }),
       });
       if (!response.ok) {
         await env.JOBS.put("job:" + requestId, JSON.stringify({ status: "failed", requestId, error: "GitHub Actions 触发失败，HTTP " + response.status }), { expirationTtl: 86400 });
@@ -111,7 +112,25 @@ export default {
       const existing = await env.JOBS.get("job:" + result.requestId);
       if (!existing) return json({ error: "Unknown job" }, 404);
       const safe = result.status === "completed"
-        ? { status: "completed", requestId: result.requestId, move: result.move, analysis: result.analysis, elapsedMs: result.elapsedMs, completedAt: new Date().toISOString() }
+        ? {
+            status: "completed",
+            requestId: result.requestId,
+            ...(typeof result.move === "string" ? { move: result.move } : {}),
+            ...(result.analysis && typeof result.analysis === "object" ? { analysis: result.analysis } : {}),
+            ...(Array.isArray(result.review) && result.review.length <= 1001 ? {
+              review: result.review.slice(0, 1001).map((item) => ({
+                turnNumber: Number.isInteger(item.turnNumber) ? item.turnNumber : null,
+                currentPlayer: ["B", "W"].includes(item.currentPlayer) ? item.currentPlayer : null,
+                winrate: Number.isFinite(item.winrate) ? item.winrate : null,
+                scoreLead: Number.isFinite(item.scoreLead) ? item.scoreLead : null,
+                visits: Number.isFinite(item.visits) ? item.visits : null,
+                rawWinrate: Number.isFinite(item.rawWinrate) ? item.rawWinrate : null,
+                rawLead: Number.isFinite(item.rawLead) ? item.rawLead : null,
+              })),
+            } : {}),
+            elapsedMs: result.elapsedMs,
+            completedAt: new Date().toISOString(),
+          }
         : { status: "failed", requestId: result.requestId, error: String(result.error || "KataGo task failed").slice(0, 1000), elapsedMs: result.elapsedMs, completedAt: new Date().toISOString() };
       await env.JOBS.put("job:" + result.requestId, JSON.stringify(safe), { expirationTtl: 86400 });
       return json({ ok: true });

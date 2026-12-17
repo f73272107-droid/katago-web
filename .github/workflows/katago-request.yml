@@ -285,7 +285,7 @@ jobs:
           python3 - <<'PY'
           import json, os, re
           state = json.loads(os.environ["STATE_JSON"])
-          mode = os.environ.get("MODE", "move")
+          mode = state.get("mode", os.environ.get("MODE", "move"))
           if mode not in ("move", "review"):
               raise SystemExit("Invalid analysis mode")
           moves = state.get("moves")
@@ -331,7 +331,7 @@ jobs:
           errors = [item for item in responses if item.get("error")]
           if errors:
               raise SystemExit("KataGo analysis error: " + str(errors[0]["error"]))
-          mode = os.environ.get("MODE", "move")
+          mode = state.get("mode", os.environ.get("MODE", "move"))
           moves_path = os.environ.get("STATE_JSON")
           state = json.loads(moves_path)
           move_count = len(state["moves"])
@@ -463,7 +463,7 @@ jobs:
           python3 - <<'PY'
           import json, os, re
           state = json.loads(os.environ["STATE_JSON"])
-          mode = os.environ.get("MODE", "move")
+          mode = state.get("mode", os.environ.get("MODE", "move"))
           if mode not in ("move", "review"):
               raise SystemExit("Invalid analysis mode")
           moves = state.get("moves")
@@ -509,7 +509,7 @@ jobs:
           errors = [item for item in responses if item.get("error")]
           if errors:
               raise SystemExit("KataGo analysis error: " + str(errors[0]["error"]))
-          mode = os.environ.get("MODE", "move")
+          mode = state.get("mode", os.environ.get("MODE", "move"))
           moves_path = os.environ.get("STATE_JSON")
           state = json.loads(moves_path)
           move_count = len(state["moves"])
@@ -648,7 +648,7 @@ jobs:
           python3 - <<'PY'
           import json, os, re
           state = json.loads(os.environ["STATE_JSON"])
-          mode = os.environ.get("MODE", "move")
+          mode = state.get("mode", os.environ.get("MODE", "move"))
           if mode not in ("move", "review"):
               raise SystemExit("Invalid analysis mode")
           moves = state.get("moves")
@@ -694,7 +694,7 @@ jobs:
           errors = [item for item in responses if item.get("error")]
           if errors:
               raise SystemExit("KataGo analysis error: " + str(errors[0]["error"]))
-          mode = os.environ.get("MODE", "move")
+          mode = state.get("mode", os.environ.get("MODE", "move"))
           moves_path = os.environ.get("STATE_JSON")
           state = json.loads(moves_path)
           move_count = len(state["moves"])

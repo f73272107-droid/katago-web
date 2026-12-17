@@ -111,10 +111,6 @@ function undoMove() {
   render();
   undoButton.disabled = undoHistory.length === 0;
   if (exportSgfButton) exportSgfButton.disabled = engineMoves.length === 0;
-  if (reviewButton) {
-    reviewButton.disabled = engineMoves.length === 0 || reviewBusy;
-    reviewButton.textContent = reviewBusy ? "复盘计算中…" : "完整复盘";
-  }
 }
 
 const colorName = (color) => color === BLACK ? "黑棋" : "白棋";
@@ -219,6 +215,10 @@ function render() {
   scoreElement.hidden = true;
   undoButton.disabled = undoHistory.length === 0;
   if (exportSgfButton) exportSgfButton.disabled = engineMoves.length === 0;
+  if (reviewButton) {
+    reviewButton.disabled = engineMoves.length === 0 || reviewBusy;
+    reviewButton.textContent = reviewBusy ? "复盘计算中…" : "完整复盘";
+  }
   refereeLogElement.textContent = [
     `警告：黑 ${match.refereeWarnings[BLACK] ?? 0} 次 · 白 ${match.refereeWarnings[WHITE] ?? 0} 次`,
     ...(match.refereeEvents ?? []).map((item) =>

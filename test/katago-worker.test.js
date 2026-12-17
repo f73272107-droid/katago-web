@@ -24,7 +24,7 @@ test("workflow exposes the review mode and fixes analysis values to Black perspe
   const workflow = readFileSync(new URL("../.github/workflows/katago-request.yml", import.meta.url), "utf8");
   assert.match(workflow, /      mode:\n[\s\S]*?options:\n[\s\S]*?- move[\s\S]*?- review/);
   assert.ok(workflow.includes("reportAnalysisWinratesAs = BLACK"));
-  assert.ok(workflow.includes("grep -Eq '^reportAnalysisWinratesAs"));
+  assert.ok(workflow.includes('grep -Fqx "reportAnalysisWinratesAs = BLACK"'));
   assert.match(workflow, /"reviewPerspective": "BLACK"/);
   assert.match(workflow, /"blackWinrate": winrate/);
   assert.match(workflow, /"blackScoreLead": score_lead/);

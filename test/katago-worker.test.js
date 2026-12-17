@@ -134,7 +134,7 @@ test("dispatches full-game review mode separately from move selection", async ()
     const payload = await response.json();
     const dispatched = JSON.parse(dispatch.options.body);
     assert.equal(dispatched.ref, "main");
-    assert.equal(dispatched.inputs.mode, "review");
+    assert.equal("mode" in dispatched.inputs, false);
     const state = JSON.parse(dispatched.inputs.state_json);
     assert.equal(state.mode, "review");
     assert.equal(state.moves.length, 2);

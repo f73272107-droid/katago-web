@@ -2,7 +2,7 @@ import {
   BOARD_SIZE, EMPTY, BLACK, WHITE, getGroup,
 } from "./game.js";
 import { requestKataGoMove } from "./katago-client.js";
-import { requestKataGoReview } from "./katago-review-client.js";
+import { requestKataGoReview, recoverKataGoReview } from "./katago-review-client.js";
 import { loadGameState, saveGameState } from "./game-storage.js";
 import { recoverMovesFromUndoHistory } from "./game-history-recovery.js";
 import {
@@ -43,6 +43,7 @@ let reviewBusy = false;
 let reviewResult = null;
 let selectedReviewTurn = 0;
 let reviewedMovesKey = null;
+let reviewRequestId = null;
 
 // Restore the complete match, including Sets used by repetition and scoring rules.
 const restoredGame = loadGameState();
@@ -52,6 +53,10 @@ if (restoredGame) {
   lastMove = restoredGame.lastMove ?? null;
   undoHistory.push(...restoredGame.undoHistory);
   engineMoves.push(...restoredGame.engineMoves);
+  reviewRequestId = restoredGame.reviewRequestId ?? null;
+  reviewResult = restoredGame.reviewResult ?? null;
+  reviewedMovesKey = restoredGame.reviewedMovesKey ?? null;
+  selectedReviewTurn = restoredGame.selectedReviewTurn ?? 0;
   if (engineMoves.length === 0 && undoHistory.length > 0) {
     const recoveredMoves = recoverMovesFromUndoHistory(undoHistory, match);
     if (recoveredMoves) {
@@ -449,12 +454,12 @@ reviewButton?.addEventListener("click", async () => {
       nextPlayer: match.toPlay === BLACK ? "B" : "W",
       moves: engineMoves.map(({ color, vertex }) => ({ color, vertex })),
     };
-    reviewResult = await requestKataGoReview(workerUrl, snapshot, { timeoutMs: 12600000 });
+    reviewRequestId = null;\n    reviewResult = await requestKataGoReview(workerUrl, snapshot, {\n      timeoutMs: 12600000,\n      onRequestId: (id) => { reviewRequestId = id; persistCurrentGame(); },\n    });
     if (JSON.stringify(engineMoves) !== JSON.stringify(snapshot.moves)) {
       reviewResult = null;
       throw new Error("复盘期间棋谱发生变化，本次结果未显示。");
     }
-    reviewedMovesKey = JSON.stringify(engineMoves);
+    reviewedMovesKey = JSON.stringify(engineMoves);\n    persistCurrentGame();
     selectedReviewTurn = 0;
     if (reviewStatusElement) reviewStatusElement.textContent =
       `复盘完成：共 ${reviewResult.review.length} 个局面，统一采用黑方视角。点击下方局面可查看对应棋盘。`;

@@ -499,38 +499,63 @@ document.querySelector("#new-game").addEventListener("click", () => {
   render();
 });
 
-renderCoordinates();
-render();
-if (reviewResult && reviewedMovesKey === JSON.stringify(engineMoves)) renderReview();
-if (reviewRequestId && engineMoves.length > 0 && !reviewResult && workerUrl) {
+function initializeReviewState() {
+  const currentMovesKey = JSON.stringify(engineMoves);
+
+  // Prefer a saved result only when it belongs to the exact current move list.
+  if (reviewResult && reviewedMovesKey === currentMovesKey) {
+    renderReview();
+    return;
+  }
+  if (reviewResult) {
+    reviewResult = null;
+    reviewedMovesKey = null;
+    persistCurrentGame();
+  }
+
+  if (!reviewRequestId || engineMoves.length === 0 || !workerUrl) return;
+
+  // Make the review area visible before starting the asynchronous result lookup.
+  if (reviewPanel) reviewPanel.hidden = false;
+  if (reviewStatusElement) reviewStatusElement.textContent =
+    `正在恢复原复盘任务：${reviewRequestId}`;
+
   const currentSnapshot = {
     nextPlayer: match.toPlay === BLACK ? "B" : "W",
     moves: engineMoves.map(({ color, vertex }) => ({ color, vertex })),
   };
   if (!matchesReviewSnapshot(reviewRequestSnapshotKey, currentSnapshot)) {
-    if (reviewPanel) reviewPanel.hidden = false;
     if (reviewStatusElement) reviewStatusElement.textContent =
       "已保存的复盘任务与当前棋谱快照不完全一致，已停止自动恢复，未发送任何分析请求。";
-  } else {
-    const recoveryKey = JSON.stringify(engineMoves);
-    reviewBusy = true;
-    if (reviewPanel) reviewPanel.hidden = false;
-    if (reviewStatusElement) reviewStatusElement.textContent = `正在恢复原复盘任务：${reviewRequestId}`;
-    render();
-    recoverKataGoReview(workerUrl, reviewRequestId, engineMoves.length + 1, { timeoutMs: 30000 })
-      .then((result) => {
-        if (JSON.stringify(engineMoves) !== recoveryKey) return;
-        reviewResult = result;
-        reviewedMovesKey = recoveryKey;
-        selectedReviewTurn = Math.min(selectedReviewTurn, result.review.length - 1);
-        if (reviewStatusElement) reviewStatusElement.textContent = `复盘完成：共 ${result.review.length} 个局面，统一采用黑方视角。点击下方局面可查看对应棋盘。`;
-        renderReview();
-        persistCurrentGame();
-      })
-      .catch((error) => { if (reviewStatusElement) reviewStatusElement.textContent = "原复盘任务恢复失败：" + error.message; })
-      .finally(() => { reviewBusy = false; render(); });
+    return;
   }
+
+  const recoveryKey = currentMovesKey;
+  reviewBusy = true;
+  render();
+  recoverKataGoReview(workerUrl, reviewRequestId, engineMoves.length + 1, { timeoutMs: 30000 })
+    .then((result) => {
+      if (JSON.stringify(engineMoves) !== recoveryKey) return;
+      reviewResult = result;
+      reviewedMovesKey = recoveryKey;
+      selectedReviewTurn = Math.min(selectedReviewTurn, result.review.length - 1);
+      if (reviewStatusElement) reviewStatusElement.textContent =
+        `复盘完成：共 ${result.review.length} 个局面，统一采用黑方视角。点击下方局面可查看对应棋盘。`;
+      renderReview();
+      persistCurrentGame();
+    })
+    .catch((error) => {
+      if (reviewStatusElement) reviewStatusElement.textContent = "原复盘任务恢复失败：" + error.message;
+    })
+    .finally(() => {
+      reviewBusy = false;
+      render();
+    });
 }
+
+renderCoordinates();
+render();
+initializeReviewState();
 if (recoveredMovesCount > 0) {
   messageElement.textContent = `已从悔棋历史中恢复 ${recoveredMovesCount} 手棋谱；请导出 SGF 保存。`;
 }

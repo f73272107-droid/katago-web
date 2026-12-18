@@ -12,6 +12,7 @@ on:
       - "cloudflare/katago-preview-worker.js"
       - "wrangler.preview.jsonc"
       - "test/katago-preview-worker.test.js"
+      - "test/game-storage.test.js"
       - "docs/readonly-preview.md"
       - ".github/workflows/preview-deploy.yml"
 

@@ -40,11 +40,12 @@ the runtime KV read token.
 
 ## Deployment
 
-The workflow first runs \`npm test\` and checks the Preview Worker syntax.
-Deployment is opt-in: set the repository variable
-\`PREVIEW_DEPLOY_ENABLED=true\`, then push a change to branch
-\`preview/pr13-readonly\`. The workflow deploys only
-\`wrangler.preview.jsonc\`; it never invokes \`deploy-pages.yml\`.
+The workflow runs \`npm test\` and checks Preview Worker syntax on every push to
+\`preview/pr13-readonly\`. Deployment is opt-in: set the repository variable
+\`PREVIEW_DEPLOY_ENABLED=true\`, add the two deployment secrets above, configure
+the Worker runtime variable and read-only token, then push a change to the
+preview branch. The workflow deploys only \`wrangler.preview.jsonc\`; it never
+invokes \`deploy-pages.yml\`.
 
 The resulting URL is printed by Wrangler and normally has this shape:
 

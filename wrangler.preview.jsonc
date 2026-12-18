@@ -2,6 +2,7 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "katago-preview-readonly",
   "main": "cloudflare/katago-preview-worker.js",
+  "account_id": "d307cd39430df7693b369607e6ef8644",
   "compatibility_date": "2026-12-18",
   "workers_dev": true,
   "observability": {

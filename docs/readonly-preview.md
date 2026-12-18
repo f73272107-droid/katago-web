@@ -27,6 +27,7 @@ The deployment workflow would require these GitHub Actions repository secrets:
 
 - `CLOUDFLARE_API_TOKEN`: deployment token for the Cloudflare account.
 - `CLOUDFLARE_ACCOUNT_ID`: account ID used by Wrangler.
+- `PREVIEW_KV_READ_TOKEN`: runtime token scoped to **Workers KV Storage: Read** only; Wrangler uploads it to the isolated preview Worker after deployment.
 
 The `katago-preview-readonly` Worker runtime would require:
 

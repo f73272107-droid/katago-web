@@ -108,7 +108,7 @@ function exportSgf() {
   const moves = engineMoves.map(({ color, vertex, refereeEvent }) => {
     if (refereeEvent) {
       const note = `Referee ruling: ${refereeEvent.type}; warning=${refereeEvent.warningIssued}; turnForfeited=${refereeEvent.turnForfeited}`;
-      return `; ${color}[]C[${note.replaceAll("\\\\", "\\\\\\\\").replaceAll("]", "\\\\]")}]`.replace("; ", ";");
+      return `; ${color}[]C[${note}]`.replace("; ", ";");
     }
     if (vertex === "PASS") return `; ${color}[]`.replace("; ", ";");
     const x = "ABCDEFGHJKLMNOPQRST".indexOf(vertex[0]);

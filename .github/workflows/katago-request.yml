@@ -24,12 +24,38 @@ permissions:
   contents: read
 
 jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    outputs:
+      batches: ${{ steps.plan.outputs.batches }}
+    steps:
+      - name: Create batch plan
+        id: plan
+        shell: bash
+        env:
+          STATE_JSON: ${{ inputs.state_json }}
+          MODE_INPUT: ${{ inputs.mode }}
+        run: |
+          set -euo pipefail
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import json, os
+          state = json.loads(os.environ["STATE_JSON"])
+          mode = state.get("mode", os.environ.get("MODE_INPUT", "move"))
+          if mode not in ("move", "review"):
+              raise SystemExit("Invalid analysis mode")
+          moves = state.get("moves")
+          if not isinstance(moves, list) or len(moves) > 1000:
+              raise SystemExit("Invalid game state")
+          batch_count = (len(moves) + 1 + 5) // 6 if mode == "review" else 1
+          print("batches=" + json.dumps(list(range(batch_count))))
+          PY
+
   analyze:
-    if: ${{ contains(inputs.state_json, '"mode":"review"') || matrix.batch == 0 }}
+    needs: prepare
     strategy:
       fail-fast: false
       matrix:
-        batch: [0, 1, 2, 3]
+        batch: ${{ fromJSON(needs.prepare.outputs.batches) }}
     runs-on: ubuntu-latest
     timeout-minutes: 180
     steps:

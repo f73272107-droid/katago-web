@@ -46,6 +46,40 @@ export function saveGameState(state, storage) {
   }
 }
 
+export function inspectCurrentGameStorage(storage) {
+  let raw;
+  try {
+    const targetStorage = storage ?? globalThis.localStorage;
+    raw = targetStorage.getItem(GAME_STORAGE_KEY);
+  } catch {
+    return { storageAvailable: false, rawPresent: false, parseError: false, valid: false, moveCount: null, reason: "无法读取浏览器本地存储。" };
+  }
+  if (raw === null) {
+    return { storageAvailable: true, rawPresent: false, parseError: false, valid: false, moveCount: null, reason: "当前棋局键不存在。" };
+  }
+  let state;
+  try {
+    state = deserializeGameState(raw);
+  } catch (error) {
+    return { storageAvailable: true, rawPresent: true, parseError: true, valid: false, moveCount: null, reason: error.message };
+  }
+  const archiveCheck = validateGameArchive({ id: "current-game-diagnostic", state });
+  if (!archiveCheck) {
+    return { storageAvailable: true, rawPresent: true, parseError: false, valid: false, moveCount: state.engineMoves.length, reason: "当前棋局数据未通过完整规则回放或状态一致性验证。" };
+  }
+  return {
+    storageAvailable: true,
+    rawPresent: true,
+    parseError: false,
+    valid: true,
+    moveCount: state.engineMoves.length,
+    moveNumber: state.match.moveNumber,
+    toPlay: state.match.toPlay,
+    boardStoneCount: state.match.board.filter((stone) => stone !== 0).length,
+    reason: "结构检查及完整规则回放验证通过。",
+  };
+}
+
 export function loadGameState(storage) {
   try {
     const targetStorage = storage ?? globalThis.localStorage;

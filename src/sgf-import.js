@@ -39,8 +39,37 @@ export function buildImportedSgf(input) {
   const refereeActions = [];
   let lastMove = null;
   let moveIndex = 0;
+  let replayMoveIndex = 0;
   const applyRefereeComment = (node) => {
     for (const comment of node.C ?? []) {
+      const eventPrefix = "KATAGO_REFEREE_EVENT:";
+      if (comment.startsWith(eventPrefix)) {
+        let expected;
+        try { expected = JSON.parse(comment.slice(eventPrefix.length)); }
+        catch { throw new Error("SGF 中的规则裁判事件注释格式无效。"); }
+        if (!["immediate-ko-recapture", "forbidden-intersection"].includes(expected?.type) ||
+            expected.color !== match.toPlay || expected.atMoveNumber !== match.moveNumber + 1 ||
+            !Number.isInteger(expected.point) || expected.point < 0 || expected.point >= 361 ||
+            expected.turnForfeited !== true ||
+            expected.warningIssued !== (expected.type === "immediate-ko-recapture")) {
+          throw new Error("SGF 中的规则裁判事件与当前局面不匹配。");
+        }
+        const x = expected.point % 19;
+        const y = Math.floor(expected.point / 19);
+        const attempt = attemptMatchMove(match, x, y);
+        if (attempt.accepted || !attempt.event || attempt.event.type !== expected.type ||
+            attempt.event.color !== expected.color || attempt.event.point !== expected.point ||
+            attempt.event.atMoveNumber !== expected.atMoveNumber ||
+            attempt.event.warningIssued !== expected.warningIssued ||
+            attempt.event.turnForfeited !== expected.turnForfeited) {
+          throw new Error("SGF 中的规则裁判事件未通过正式棋规复核。");
+        }
+        undoHistory.push({ match, selectedDead: new Set(), lastMove, engineMoves: [...engineMoves], refereeActions: [...refereeActions] });
+        match = attempt.game;
+        engineMoves.push({ color: expected.color === BLACK ? "B" : "W", vertex: toVertex(x, y), refereeEvent: { ...attempt.event } });
+        moveIndex += 1;
+        continue;
+      }
       const prefix = "KATAGO_REFEREE_ACTION:";
       if (!comment.startsWith(prefix)) continue;
       let event;
@@ -75,7 +104,7 @@ export function buildImportedSgf(input) {
       applyRefereeComment(node);
       continue;
     }
-    const move = replay.moves[moveIndex];
+    const move = replay.moves[replayMoveIndex];
     if (!move) throw new Error("SGF 节点与主变化棋步数量不一致。");
     if (match.phase === "finished") throw new Error("裁判判负后不能继续导入后续棋步。");
     const color = move.color === BLACK ? "B" : move.color === WHITE ? "W" : null;
@@ -102,14 +131,15 @@ export function buildImportedSgf(input) {
       vertex: move.pass ? "PASS" : toVertex(move.x, move.y),
     });
     moveIndex += 1;
+    replayMoveIndex += 1;
     // A comment may share the move node as well as appear in its own node.
     applyRefereeComment(node);
   }
-  if (moveIndex !== replay.moves.length) {
+  if (replayMoveIndex !== replay.moves.length) {
     throw new Error("SGF 主变化中的棋步数量与规则引擎复盘结果不一致。");
   }
 
-  if (match.moveNumber !== replay.moves.length) {
+  if (match.moveNumber !== replay.game.moveNumber) {
     throw new Error("SGF 手数与规则引擎复盘结果不一致，已取消导入。");
   }
   return { match, engineMoves, refereeActions, undoHistory, lastMove, selectedDead: new Set() };

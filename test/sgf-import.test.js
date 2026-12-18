@@ -1,16 +1,12 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-import { fileURLToPath } from "node:url";
-import { dirname, resolve } from "node:path";
 import { BLACK, WHITE } from "../src/game.js";
 import { buildImportedSgf } from "../src/sgf-import.js";
 
-const fixture = resolve(dirname(fileURLToPath(import.meta.url)),
-  "fixtures/katago-game-2026-12-18.sgf");
+const run109Sgf = "(;FF[4]GM[1]CA[UTF-8]AP[KataGo Web]SZ[19]RU[Chinese]KM[7.5];B[qd];W[dp];B[dc];W[qp];B[df];W[op];B[od];W[nd];B[ne];W[oc];B[oe];W[pc];B[md];W[nc];B[qc];W[mc];B[cq];W[dq];B[cp];W[do];B[bn];W[jq])";
 
 test("imports Run 109 SGF as a 22-move referee-aware live match", () => {
-  const imported = buildImportedSgf(readFileSync(fixture));
+  const imported = buildImportedSgf(new TextEncoder().encode(run109Sgf));
   assert.equal(imported.match.moveNumber, 22);
   assert.equal(imported.engineMoves.length, 22);
   assert.equal(imported.undoHistory.length, 22);

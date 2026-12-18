@@ -347,7 +347,12 @@ boardElement.addEventListener("click", (event) => {
         engineMoves.push({ color: color === BLACK ? "B" : "W", vertex: toGtpVertex(index) });
       } else if (attempt.event?.turnForfeited) {
         saveUndoState();
-        engineMoves.push({ color: color === BLACK ? "B" : "W", vertex: "PASS" });
+        // Keep the rejected point and referee ruling; this is not an ordinary pass.
+        engineMoves.push({
+          color: color === BLACK ? "B" : "W",
+          vertex: toGtpVertex(index),
+          refereeEvent: { ...attempt.event },
+        });
       }
       match = attempt.game;
       if (attempt.accepted) {

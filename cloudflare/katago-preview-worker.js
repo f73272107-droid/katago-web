@@ -33,8 +33,8 @@ async function serveAsset(request, env, origin) {
   // normal production Worker URL in HTML without changing the checked-in site.
   const html = await response.text();
   const rewritten = html.replace(
-    /(<meta\\s+name=["']katago-worker-url["']\\s+content=["'])[^"']*(["'][^>]*>)/i,
-    `$1${origin}$2`,
+    /(<meta\s+name=["']katago-worker-url["']\s+content=["'])[^"']*(["'][^>]*>)/i,
+    (_match, prefix, suffix) => prefix + origin + suffix,
   );
   const headers = new Headers(response.headers);
   headers.delete("content-length");
@@ -80,7 +80,7 @@ export default {
       }, 200, cors);
     }
 
-    const resultMatch = /^\\/api\\/katago\\/result\\/([0-9a-f-]{36})$/i.exec(url.pathname);
+    const resultMatch = /^\/api\/katago\/result\/([0-9a-f-]{36})$/i.exec(url.pathname);
     if (resultMatch) {
       if (!env.JOBS) return json({ error: "Preview result storage is not configured." }, 503, cors);
       const record = await env.JOBS.get("job:" + resultMatch[1]);
@@ -90,6 +90,11 @@ export default {
       } catch {
         return json({ error: "Stored task result is invalid JSON." }, 502, cors);
       }
+    }
+
+    // Do not let unknown API paths fall through to static-asset routing.
+    if (url.pathname.startsWith("/api/") || url.pathname.startsWith("/internal/")) {
+      return json({ error: "Not found" }, 404, cors);
     }
 
     return serveAsset(request, env, origin);

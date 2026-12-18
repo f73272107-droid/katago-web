@@ -19,7 +19,7 @@ function makeEnv({ record = null, assetResponse = null } = {}) {
       ASSETS: {
         async fetch() {
           calls.assetFetch += 1;
-          return assetResponse ?? new Response("<html><head><meta name=\"katago-worker-url\" content=\"https://production.example.workers.dev\"></head></html>", {
+          return assetResponse ?? new Response('<html><head><meta name="katago-worker-url" content="https://production.example.workers.dev"></head></html>', {
             headers: { "content-type": "text/html; charset=utf-8" },
           });
         },
@@ -71,14 +71,14 @@ test("preview HTML points its Worker client at the preview origin", async () => 
   const response = await previewWorker.fetch(new Request(origin + "/"), env);
   const html = await response.text();
   assert.equal(response.status, 200);
-  assert.match(html, new RegExp('name="katago-worker-url" content="' + origin.replace(/[.*+?^${}()|[\\]\\\\]/g, "\\\\$&") + '"'));
-  assert.doesNotMatch(html, /production\\.example\\.workers\\.dev/);
+  assert.ok(html.includes('name="katago-worker-url" content="' + origin + '"'));
+  assert.doesNotMatch(html, /production\.example\.workers\.dev/);
 });
 
-test("unsupported API GET is not routed to an analysis handler", async () => {
+test("unsupported API GET is rejected and never reaches asset routing", async () => {
   const { env, calls } = makeEnv();
   const response = await previewWorker.fetch(new Request(origin + "/api/katago/review"), env);
   assert.equal(response.status, 404);
   assert.equal(calls.get.length, 0);
-  assert.equal(calls.assetFetch, 1);
+  assert.equal(calls.assetFetch, 0);
 });

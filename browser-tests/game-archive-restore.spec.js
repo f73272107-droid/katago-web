@@ -174,3 +174,37 @@ test("new game is cancelled and the current position is preserved when archive s
   await expect(page.locator("#message")).toContainText("已取消新建");
   await expect(page.locator("#message")).toContainText("原棋局保持不变");
 });
+
+
+test("invalid archives are hidden after replay validation while valid archives remain available", async ({ page }) => {
+  await page.goto("/");
+  await page.locator('#board button[data-index="0"]').click();
+  await expect(page.locator("#move-number")).toHaveText("1");
+  await page.locator("#save-game-archive").click();
+  await expect(page.locator("#game-archive-select option").filter({ hasText: /^1 手/ })).toHaveCount(1);
+
+  await page.locator("#new-game").click();
+  await expect(page.locator("#game-archive-select option").filter({ hasText: /^0 手/ })).toHaveCount(1);
+
+  await page.evaluate(() => {
+    const key = "katago-web:game-archives:v1";
+    const archives = JSON.parse(localStorage.getItem(key));
+    const oneMove = archives.find((archive) => archive.moveCount === 1);
+    if (!oneMove) throw new Error("Expected one-move archive was not found.");
+    oneMove.state.match.board[0] = oneMove.state.match.board[0] === 1 ? 2 : 1;
+    localStorage.setItem(key, JSON.stringify(archives));
+  });
+
+  await page.reload();
+  const archive = page.locator("#game-archive-select");
+  await expect(archive.locator("option").filter({ hasText: /^1 手/ })).toHaveCount(0);
+  await expect(archive.locator("option").filter({ hasText: /^0 手/ })).toHaveCount(1);
+  await expect(page.locator("#message")).toContainText("已隐藏 1 个无效或损坏的存档");
+  await expect(page.locator("#message")).toContainText("原始数据未自动删除");
+
+  const validArchive = await archive.locator("option").filter({ hasText: /^0 手/ }).getAttribute("value");
+  await archive.selectOption(validArchive);
+  await page.locator("#restore-game-archive").click();
+  await expect(page.locator("#move-number")).toHaveText("0");
+  await expect(page.locator("#message")).toHaveText("已恢复 0 手棋局。");
+});

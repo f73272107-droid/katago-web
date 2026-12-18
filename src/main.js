@@ -529,18 +529,39 @@ document.querySelector("#new-game").addEventListener("click", () => {
 });
 
 restoreArchiveButton?.addEventListener("click", () => {
-  const archived = loadGameArchive(archiveSelect?.value);
-  if (!archived) { messageElement.textContent = "找不到有效的棋局存档。"; return; }
-  match = archived.state.match;
-  selectedDead = new Set(archived.state.selectedDead);
-  lastMove = archived.state.lastMove ?? null;
-  undoHistory.splice(0, undoHistory.length, ...archived.state.undoHistory);
-  engineMoves.splice(0, engineMoves.length, ...archived.state.engineMoves);
-  reviewResult = archived.reviewResult ?? null;
-  reviewedMovesKey = reviewResult ? JSON.stringify(engineMoves) : null;
-  if (reviewResult) { selectedReviewTurn = 0; renderReview(); }
-  render();
-  messageElement.textContent = `已恢复 ${engineMoves.length} 手棋局及其复盘存档。`;
+  try {
+    const archived = loadGameArchive(archiveSelect?.value);
+    if (!archived) {
+      messageElement.textContent = "找不到有效的棋局存档；原棋局未更改。";
+      return;
+    }
+    match = archived.state.match;
+    selectedDead = new Set(archived.state.selectedDead);
+    lastMove = archived.state.lastMove ?? null;
+    undoHistory.splice(0, undoHistory.length, ...archived.state.undoHistory);
+    engineMoves.splice(0, engineMoves.length, ...archived.state.engineMoves);
+    reviewResult = archived.reviewResult ?? null;
+    reviewedMovesKey = reviewResult ? JSON.stringify(engineMoves) : null;
+
+    // Render the restored game before attempting to render optional review data.
+    render();
+    if (reviewResult && Array.isArray(reviewResult.review) && reviewResult.review.length > 0) {
+      selectedReviewTurn = 0;
+      try {
+        renderReview();
+      } catch {
+        reviewPanel.hidden = true;
+        reviewStatusElement.textContent = "棋局已恢复，但存档中的复盘数据无法显示。";
+      }
+    } else {
+      if (reviewPanel) reviewPanel.hidden = true;
+      if (reviewStatusElement) reviewStatusElement.textContent = "棋局已恢复；此存档没有可显示的完整复盘数据。";
+    }
+    refreshArchiveControls();
+    messageElement.textContent = `已恢复 ${engineMoves.length} 手棋局。`;
+  } catch (error) {
+    messageElement.textContent = `恢复存档失败：${error.message}。当前页面状态可能未完全恢复。`;
+  }
 });
 archiveSelect?.addEventListener("change", () => { if (restoreArchiveButton) restoreArchiveButton.disabled = !archiveSelect.value; });
 refreshArchiveControls();

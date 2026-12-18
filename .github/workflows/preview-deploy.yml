@@ -72,3 +72,8 @@ jobs:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           command: deploy --config wrangler.preview.jsonc
+          # Upload only to the isolated read-only preview Worker after its deploy.
+          secrets: |
+            PREVIEW_KV_READ_TOKEN
+        env:
+          PREVIEW_KV_READ_TOKEN: ${{ secrets.PREVIEW_KV_READ_TOKEN }}

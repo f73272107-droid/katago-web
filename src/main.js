@@ -305,9 +305,14 @@ importSgfInput?.addEventListener("change", async () => {
     engineMoves.splice(0, engineMoves.length, ...imported.engineMoves);
     reviewResult = null;
     reviewedMovesKey = null;
+    // Archive the newly imported game as well as protecting the game it replaced.
+    // This makes the imported SGF immediately available in the restore selector.
+    const importedArchiveSaved = archiveCurrentGame();
     if (reviewPanel) reviewPanel.hidden = true;
     render();
-    messageElement.textContent = `已导入 ${file.name}，共 ${engineMoves.length} 手；未启动 KataGo 分析。`;
+    messageElement.textContent = importedArchiveSaved
+      ? `已导入并存档 ${file.name}，共 ${engineMoves.length} 手；未启动 KataGo 分析。`
+      : `已导入 ${file.name}，共 ${engineMoves.length} 手；但自动存档失败，请勿刷新页面。`;
   } catch (error) {
     messageElement.textContent = `SGF 导入失败：${error.message}`;
   } finally {

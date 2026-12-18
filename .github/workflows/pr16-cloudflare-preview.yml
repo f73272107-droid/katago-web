@@ -1,9 +1,8 @@
 name: PR 16 Isolated Cloudflare Pages Preview
 
 on:
-  pull_request:
-    types: [opened, synchronize, reopened]
-    branches: [main]
+  push:
+    branches: [preview/pr16-sgf-import]
 
 permissions:
   contents: read
@@ -14,13 +13,12 @@ concurrency:
 
 jobs:
   deploy-preview:
-    if: github.event.pull_request.number == 16
     runs-on: ubuntu-latest
     steps:
       - name: Checkout PR 16
         uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.pull_request.head.sha }}
+          ref: ${{ github.sha }}
 
       - name: Prepare isolated static site
         run: |

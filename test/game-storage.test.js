@@ -9,6 +9,7 @@ import {
   loadGameState,
   GAME_ARCHIVES_KEY,
   loadGameArchives,
+  loadGameArchiveList,
   saveGameArchive,
   loadGameArchive,
 } from "../src/game-storage.js";
@@ -107,19 +108,21 @@ test("storage write failures are reported without throwing", () => {
   assert.equal(saveGameState(sampleState(), blockedStorage), false);
 });
 
-test("22-move archive restoration rejects a board that does not match its move record", () => {
+test("invalid archives are filtered from the list when their board does not match the move record", () => {
   const storage = makeStorage();
   const state = sampleState();
   assert.equal(saveGameArchive(state, null, storage), true);
   const archives = JSON.parse(storage.getItem(GAME_ARCHIVES_KEY));
   const archiveId = archives[0].id;
 
-  // The archive remains listed by its move count, but its board is corrupted.
+  // Corrupt the replay-derived board while keeping the archive record in storage.
   archives[0].state.match.board = Array(361).fill(0);
   storage.setItem(GAME_ARCHIVES_KEY, JSON.stringify(archives));
 
-  assert.equal(loadGameArchives(storage)[0].moveCount, 2);
+  assert.deepEqual(loadGameArchives(storage), []);
+  assert.deepEqual(loadGameArchiveList(storage), { archives: [], invalidCount: 1 });
   assert.equal(loadGameArchive(archiveId, storage), null);
+  assert.equal(JSON.parse(storage.getItem(GAME_ARCHIVES_KEY)).length, 1);
 });
 
 test("archive restoration rejects tampered replay-derived match state", () => {

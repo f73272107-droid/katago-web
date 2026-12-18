@@ -32,7 +32,7 @@ export function buildImportedSgf(input) {
     throw new Error("暂不支持带初始摆子或指定白棋先行的 SGF。");
   }
 
-  const replay = replaySgfMainLine(tree);
+  const replay = replaySgfMainLine(tree, { repetitionMode: "chinese-adjudication" });
   let match = createMatch({ komi });
   const engineMoves = [];
   const undoHistory = [];

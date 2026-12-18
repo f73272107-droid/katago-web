@@ -1,0 +1,56 @@
+import { test, expect } from "@playwright/test";
+
+const run109Sgf = "(;FF[4]GM[1]CA[UTF-8]AP[KataGo Web]SZ[19]RU[Chinese]KM[7.5];B[qd];W[dp];B[dc];W[qp];B[df];W[op];B[od];W[nd];B[ne];W[oc];B[oe];W[pc];B[md];W[nc];B[qc];W[mc];B[cq];W[dq];B[cp];W[do];B[bn];W[jq])";
+
+async function import22MoveGame(page) {
+  await page.goto("/");
+  await page.locator("#import-sgf").setInputFiles({
+    name: "run109-22-moves.sgf",
+    mimeType: "application/x-go-sgf",
+    buffer: Buffer.from(run109Sgf, "utf8"),
+  });
+  await expect(page.locator("#move-number")).toHaveText("22");
+  await expect(page.locator("#message")).toContainText("已导入并存档");
+  await expect(page.locator("#game-archive-select option").filter({ hasText: /^22 手/ })).toHaveCount(1);
+}
+
+test("restore button restores the selected 22-move SGF archive in a real browser", async ({ page }) => {
+  await import22MoveGame(page);
+
+  // Start a fresh board only inside this isolated Playwright browser context.
+  await page.locator("#new-game").click();
+  await expect(page.locator("#move-number")).toHaveText("0");
+
+  const archive = page.locator("#game-archive-select");
+  const archive22 = await archive.locator("option").filter({ hasText: /^22 手/ }).getAttribute("value");
+  await archive.selectOption(archive22);
+  const restore = page.locator("#restore-game-archive");
+  await expect(restore).toBeEnabled();
+  await restore.click();
+
+  await expect(page.locator("#archive-restore-diagnostic")).toHaveText("恢复诊断：页面已收到「恢复存档」点击事件。");
+  await expect(page.locator("#move-number")).toHaveText("22");
+  await expect(page.locator("#board .stone")).toHaveCount(22);
+  await expect(page.locator("#message")).toHaveText("已恢复 22 手棋局。");
+});
+
+test("restoring a zero-move archive does not destroy the saved 22-move archive", async ({ page }) => {
+  await import22MoveGame(page);
+
+  await page.locator("#new-game").click();
+  await page.locator("#new-game").click();
+
+  const archive = page.locator("#game-archive-select");
+  const archive0 = await archive.locator("option").filter({ hasText: /^0 手/ }).getAttribute("value");
+  await archive.selectOption(archive0);
+  await page.locator("#restore-game-archive").click();
+  await expect(page.locator("#move-number")).toHaveText("0");
+  await expect(page.locator("#message")).toHaveText("已恢复 0 手棋局。");
+
+  const archive22 = await archive.locator("option").filter({ hasText: /^22 手/ }).getAttribute("value");
+  await archive.selectOption(archive22);
+  await page.locator("#restore-game-archive").click();
+  await expect(page.locator("#move-number")).toHaveText("22");
+  await expect(page.locator("#board .stone")).toHaveCount(22);
+  await expect(page.locator("#message")).toHaveText("已恢复 22 手棋局。");
+});

@@ -1,11 +1,16 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { createMatch, attemptMatchMove, BLACK } from "../src/session.js";
 import {
   GAME_STORAGE_KEY,
   serializeGameState,
   deserializeGameState,
   saveGameState,
   loadGameState,
+  GAME_ARCHIVES_KEY,
+  loadGameArchives,
+  saveGameArchive,
+  loadGameArchive,
 } from "../src/game-storage.js";
 
 function makeStorage() {
@@ -17,29 +22,33 @@ function makeStorage() {
 }
 
 function sampleState() {
-  const board = Array(361).fill(0);
-  board[2 * 19 + 17] = 1; // R17
-  board[3 * 19 + 3] = 2;  // D16
+  const initialMatch = createMatch();
+  let match = initialMatch;
+  const engineMoves = [];
+  const undoHistory = [{
+    match: initialMatch,
+    selectedDead: new Set(),
+    lastMove: null,
+    engineMoves: [],
+  }];
+  for (const [x, y] of [[16, 2], [3, 3]]) {
+    const color = match.toPlay;
+    const result = attemptMatchMove(match, x, y);
+    assert.equal(result.accepted, true);
+    match = result.game;
+    engineMoves.push({
+      color: color === BLACK ? "B" : "W",
+      vertex: String.fromCharCode(65 + x + (x >= 8 ? 1 : 0)) + (19 - y),
+    });
+  }
+  match.history = new Set(["initial", "after-two-moves"]);
+  match.deadStoneProposals = { 1: new Set([41]), 2: null };
   return {
-    match: {
-      board,
-      toPlay: 1,
-      history: new Set(["initial", "after-two-moves"]),
-      deadStoneProposals: { 1: new Set([41]), 2: null },
-      agreedDeadStones: new Set(),
-    },
+    match,
     selectedDead: [41],
-    lastMove: 60,
-    undoHistory: [{
-      match: { board: Array(361).fill(0), history: new Set(["initial"]) },
-      selectedDead: new Set(),
-      lastMove: null,
-      engineMoves: [],
-    }],
-    engineMoves: [
-      { color: "B", vertex: "R17" },
-      { color: "W", vertex: "D16" },
-    ],
+    lastMove: 3 * 19 + 3,
+    undoHistory,
+    engineMoves,
   };
 }
 
@@ -69,7 +78,7 @@ test("save and load use the stable browser storage key", () => {
   const restored = loadGameState(storage);
 
   assert.equal(restored.version, 1);
-  assert.equal(restored.match.board[2 * 19 + 17], 1);
+  assert.equal(restored.match.board[2 * 19 + 16], 1);
   assert.equal(restored.match.board[3 * 19 + 3], 2);
   assert.deepEqual(restored.engineMoves, state.engineMoves);
   assert.equal(restored.lastMove, state.lastMove);
@@ -97,4 +106,30 @@ test("storage write failures are reported without throwing", () => {
     setItem() { throw new Error("storage disabled"); },
   };
   assert.equal(saveGameState(sampleState(), blockedStorage), false);
+});
+
+
+test("22-move archive restoration rejects a board that does not match its move record", () => {
+  const storage = makeStorage();
+  const state = sampleState();
+  assert.equal(saveGameArchive(state, null, storage), true);
+  const archives = JSON.parse(storage.getItem(GAME_ARCHIVES_KEY));
+  const archiveId = archives[0].id;
+
+  // The archive remains listed by its move count, but its board is corrupted.
+  archives[0].state.match.board = Array(361).fill(0);
+  storage.setItem(GAME_ARCHIVES_KEY, JSON.stringify(archives));
+
+  assert.equal(loadGameArchives(storage)[0].moveCount, 2);
+  assert.equal(loadGameArchive(archiveId, storage), null);
+});
+
+test("archive restoration accepts a board that exactly matches replayed moves", () => {
+  const storage = makeStorage();
+  const state = sampleState();
+  assert.equal(saveGameArchive(state, null, storage), true);
+  const archive = loadGameArchive(loadGameArchives(storage)[0].id, storage);
+  assert.ok(archive);
+  assert.equal(archive.state.match.moveNumber, 2);
+  assert.deepEqual(archive.state.match.board, state.match.board);
 });

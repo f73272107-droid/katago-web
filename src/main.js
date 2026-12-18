@@ -3,7 +3,7 @@ import {
 } from "./game.js";
 import { requestKataGoMove } from "./katago-client.js";
 import { requestKataGoReview } from "./katago-review-client.js";
-import { loadGameState, saveGameState, loadGameArchives, loadGameArchive, saveGameArchive } from "./game-storage.js";
+import { loadGameState, saveGameState, loadGameArchives, loadGameArchiveList, loadGameArchive, saveGameArchive } from "./game-storage.js";
 import { recoverMovesFromUndoHistory } from "./game-history-recovery.js";
 import { buildImportedSgf } from "./sgf-import.js";
 import {
@@ -87,12 +87,16 @@ function currentGameSnapshot() { return { match, selectedDead: [...selectedDead]
 function refreshArchiveControls() {
   if (!archiveSelect) return;
   const selected = archiveSelect.value;
+  const { archives, invalidCount } = loadGameArchiveList();
   archiveSelect.replaceChildren(new Option("选择已存档棋局", ""));
-  for (const item of loadGameArchives()) {
+  for (const item of archives) {
     archiveSelect.add(new Option(`${item.moveCount} 手 · ${new Date(item.savedAt).toLocaleString()}`, item.id));
   }
-  if (loadGameArchives().some((item) => item.id === selected)) archiveSelect.value = selected;
+  if (archives.some((item) => item.id === selected)) archiveSelect.value = selected;
   if (restoreArchiveButton) restoreArchiveButton.disabled = !archiveSelect.value;
+  if (invalidCount > 0) {
+    messageElement.textContent = `已隐藏 ${invalidCount} 个无效或损坏的存档；有效存档仍保留，原始数据未自动删除。`;
+  }
 }
 
 function archiveCurrentGame() {

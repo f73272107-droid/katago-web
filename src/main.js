@@ -3,7 +3,7 @@ import {
 } from "./game.js";
 import { requestKataGoMove } from "./katago-client.js";
 import { requestKataGoReview, recoverKataGoReview, createReviewSnapshotKey, matchesReviewSnapshot } from "./katago-review-client.js";
-import { GAME_STORAGE_KEY, deserializeGameState, loadGameState, saveGameState } from "./game-storage.js";
+import { GAME_STORAGE_KEY, createPreviewTransferPayload, validatePreviewTransferPayload, loadGameState, saveGameState } from "./game-storage.js";
 import { recoverMovesFromUndoHistory } from "./game-history-recovery.js";
 import {
   createMatch, attemptMatchMove, passMatchTurn, ruleOnMatchRepetition,
@@ -496,10 +496,7 @@ exportPreviewStateButton?.addEventListener("click", async () => {
     const raw = localStorage.getItem(GAME_STORAGE_KEY);
     if (!raw) throw new Error("当前浏览器没有已保存的棋局。");
     const state = JSON.parse(raw);
-    state.undoHistory = [];
-    state.reviewResult = null;
-    state.reviewedMovesKey = null;
-    const payload = JSON.stringify(state);
+    const payload = createPreviewTransferPayload(state);
     await navigator.clipboard.writeText(payload);
     if (previewStateData) previewStateData.value = payload;
     if (previewTransferStatus) previewTransferStatus.textContent = "恢复数据已复制。请在独立预览页面粘贴并导入；不会提交新的分析任务。";
@@ -512,7 +509,7 @@ importPreviewStateButton?.addEventListener("click", () => {
   try {
     const raw = previewStateData?.value?.trim();
     if (!raw) throw new Error("请先粘贴恢复数据。");
-    const imported = deserializeGameState(raw);
+    const imported = validatePreviewTransferPayload(raw);
     if (imported.reviewRequestId) {
       const snapshot = {
         nextPlayer: imported.match.toPlay === BLACK ? "B" : "W",

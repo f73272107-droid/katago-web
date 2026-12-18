@@ -108,7 +108,7 @@ function replayArchiveMoves(moves, refereeActions = []) {
       const action = refereeActions[actionIndex];
       const expected = action.event;
       if (!expected || expected.type !== "warning" ||
-          !["B", "W"].includes(expected.color) ||
+          ![BLACK, WHITE].includes(expected.color) ||
           typeof expected.reason !== "string" || !expected.reason.trim() ||
           expected.atMoveNumber !== match.moveNumber ||
           expected.warningIssued !== true || expected.turnForfeited !== false) {
@@ -116,7 +116,7 @@ function replayArchiveMoves(moves, refereeActions = []) {
       }
       match = issueMatchWarning(
         match,
-        expected.color === "B" ? BLACK : WHITE,
+        expected.color,
         expected.reason,
         expected.details ?? {},
       );

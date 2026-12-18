@@ -200,8 +200,9 @@ test("invalid archives are hidden after replay validation while valid archives r
   const archive = page.locator("#game-archive-select");
   await expect(archive.locator("option").filter({ hasText: /^1 手/ })).toHaveCount(0);
   await expect(archive.locator("option").filter({ hasText: /^0 手/ })).toHaveCount(1);
-  await expect(page.locator("#message")).toContainText("已隐藏 1 个无效或损坏的存档");
-  await expect(page.locator("#message")).toContainText("原始数据未自动删除");
+  await expect(page.locator("#archive-warning")).toBeVisible();
+  await expect(page.locator("#archive-warning")).toContainText("已隐藏 1 个无效或损坏的存档");
+  await expect(page.locator("#archive-warning")).toContainText("原始数据未自动删除");
 
   const validArchive = await archive.locator("option").filter({ hasText: /^0 手/ }).getAttribute("value");
   await archive.selectOption(validArchive);

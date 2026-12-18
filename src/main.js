@@ -590,8 +590,9 @@ reviewButton?.addEventListener("click", async () => {
         color, vertex: refereeEvent ? "PASS" : vertex,
       })),
     };
+    const submittedMovesKey = JSON.stringify(engineMoves);
     reviewResult = await requestKataGoReview(workerUrl, snapshot, { timeoutMs: 12600000 });
-    if (JSON.stringify(engineMoves) !== JSON.stringify(snapshot.moves)) {
+    if (JSON.stringify(engineMoves) !== submittedMovesKey) {
       reviewResult = null;
       throw new Error("复盘期间棋谱发生变化，本次结果未显示。");
     }

@@ -156,13 +156,13 @@ test("archive replay preserves a referee penalty instead of converting it to a p
   const engineMoves = [];
   const capture = attemptMatchMove(match, 1, 2);
   assert.equal(capture.accepted, true);
-  engineMoves.push({ color: "B", vertex: "D17" });
+  engineMoves.push({ color: "B", vertex: "B17" });
   match = capture.game;
   const recapture = attemptMatchMove(match, 1, 1);
   assert.equal(recapture.accepted, false);
   engineMoves.push({
     color: "W",
-    vertex: "D18",
+    vertex: "B18",
     refereeEvent: { ...recapture.event },
   });
   match = recapture.game;

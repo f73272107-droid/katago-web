@@ -86,3 +86,32 @@ test("new review persists its requestId immediately after queue acceptance", asy
   }, { fetchImpl, pollIntervalMs: 0, timeoutMs: 1000, onRequestId: (id) => { savedId = id; } });
   assert.equal(savedId, "persist-me");
 });
+
+const complete23Review = Array.from({ length: 23 }, (_, turnNumber) => ({
+  turnNumber,
+  currentPlayer: turnNumber % 2 === 0 ? "B" : "W",
+  blackWinrate: Math.min(0.95, 0.5 + turnNumber * 0.01),
+  blackScoreLead: turnNumber * 0.25,
+  visits: 1001,
+}));
+
+test("recovers all 23 review positions from the existing task result", async () => {
+  const calls = [];
+  const fetchImpl = async (url, options = {}) => {
+    calls.push({ url, options });
+    return new Response(JSON.stringify({
+      status: "completed", reviewPerspective: "BLACK", review: complete23Review,
+    }));
+  };
+  const result = await recoverKataGoReview(
+    "https://worker.example", "34b07415-71ca-4b08-ab2c-17e07c1963b3", 23,
+    { fetchImpl, pollIntervalMs: 0, timeoutMs: 1000 },
+  );
+  assert.equal(result.review.length, 23);
+  assert.deepEqual(result.review.map((item) => item.turnNumber),
+    Array.from({ length: 23 }, (_, index) => index));
+  assert.equal(result.review[22].visits, 1001);
+  assert.equal(calls.length, 1);
+  assert.match(calls[0].url, /\/api\/katago\/result\/34b07415-71ca-4b08-ab2c-17e07c1963b3$/);
+  assert.notEqual(calls[0].options.method, "POST");
+});

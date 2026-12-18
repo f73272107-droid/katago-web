@@ -282,7 +282,7 @@ function render() {
   })[match.phase] ?? match.phase;
   scoreElement.hidden = true;
   undoButton.disabled = undoHistory.length === 0;
-  if (exportSgfButton) exportSgfButton.disabled = engineMoves.length === 0;
+  if (exportSgfButton) exportSgfButton.disabled = engineMoves.length === 0 && refereeActions.length === 0;
   if (reviewButton) {
     reviewButton.disabled = engineMoves.length === 0 || reviewBusy || engineBusy;
     reviewButton.textContent = reviewBusy ? "复盘计算中…" : "完整复盘";

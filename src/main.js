@@ -8,7 +8,7 @@ import { recoverMovesFromUndoHistory } from "./game-history-recovery.js";
 import { buildImportedSgf } from "./sgf-import.js";
 import {
   createMatch, attemptMatchMove, passMatchTurn, ruleOnMatchRepetition,
-  submitDeadStoneProposal, resumeDisputedMatch, getMatchScore,
+  submitDeadStoneProposal, resumeDisputedMatch, getMatchScore, issueMatchWarning,
 } from "./session.js";
 
 const boardElement = document.querySelector("#board");
@@ -23,6 +23,10 @@ const actionsElement = document.querySelector("#actions");
 const messageElement = document.querySelector("#message");
 const scoreElement = document.querySelector("#score-result");
 const refereeLogElement = document.querySelector("#referee-log");
+const refereeWarningForm = document.querySelector("#referee-warning-form");
+const refereeWarningColor = document.querySelector("#referee-warning-color");
+const refereeWarningReason = document.querySelector("#referee-warning-reason");
+const refereeWarningSubmit = document.querySelector("#record-referee-warning");
 const undoButton = document.querySelector("#undo");
 const exportSgfButton = document.querySelector("#export-sgf");
 const reviewButton = document.querySelector("#review-game");
@@ -266,6 +270,10 @@ function render() {
     reviewButton.disabled = engineMoves.length === 0 || reviewBusy || engineBusy;
     reviewButton.textContent = reviewBusy ? "复盘计算中…" : "完整复盘";
   }
+  const canRecordRefereeWarning = match.phase === "playing" || match.phase === "scoring";
+  if (refereeWarningColor) refereeWarningColor.disabled = !canRecordRefereeWarning;
+  if (refereeWarningReason) refereeWarningReason.disabled = !canRecordRefereeWarning;
+  if (refereeWarningSubmit) refereeWarningSubmit.disabled = !canRecordRefereeWarning;
   refereeLogElement.textContent = [
     `警告：黑 ${match.refereeWarnings[BLACK] ?? 0} 次 · 白 ${match.refereeWarnings[WHITE] ?? 0} 次`,
     ...(match.refereeEvents ?? []).map((item) =>
@@ -339,6 +347,37 @@ importSgfInput?.addEventListener("change", async () => {
     messageElement.textContent = `SGF 导入失败：${error.message}`;
   } finally {
     importSgfInput.value = "";
+  }
+});
+
+
+refereeWarningForm?.addEventListener("submit", (event) => {
+  event.preventDefault();
+  if (match.phase !== "playing" && match.phase !== "scoring") {
+    messageElement.textContent = "当前对局阶段不能记录人工警告。";
+    return;
+  }
+  const reason = refereeWarningReason?.value.trim() ?? "";
+  if (!reason) {
+    messageElement.textContent = "请填写警告原因。";
+    refereeWarningReason?.focus();
+    return;
+  }
+  const color = refereeWarningColor?.value === "white" ? WHITE : BLACK;
+  try {
+    const nextMatch = issueMatchWarning(match, color, reason, { source: "manual-ui" });
+    const recordedEvent = nextMatch.refereeEvents.at(-1);
+    saveUndoState();
+    refereeActions.push({
+      afterMoveCount: engineMoves.length,
+      event: { ...recordedEvent, details: { ...recordedEvent.details } },
+    });
+    match = nextMatch;
+    refereeWarningReason.value = "";
+    messageElement.textContent = `已记录${colorName(color)}一次裁判警告。`;
+    render();
+  } catch (error) {
+    messageElement.textContent = error.message;
   }
 });
 

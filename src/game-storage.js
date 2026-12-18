@@ -59,11 +59,13 @@ export function inspectCurrentGameStorage(storage) {
   }
   let state;
   try {
+    const rawState = JSON.parse(raw);
     state = deserializeGameState(raw);
+    var archiveSourceState = rawState;
   } catch (error) {
     return { storageAvailable: true, rawPresent: true, parseError: true, valid: false, moveCount: null, reason: error.message };
   }
-  const archiveCheck = validateGameArchive({ id: "current-game-diagnostic", state });
+  const archiveCheck = validateGameArchive({ id: "current-game-diagnostic", state: archiveSourceState });
   if (!archiveCheck) {
     return { storageAvailable: true, rawPresent: true, parseError: false, valid: false, moveCount: state.engineMoves.length, reason: "当前棋局数据未通过完整规则回放或状态一致性验证。" };
   }

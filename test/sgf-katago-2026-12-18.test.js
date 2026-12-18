@@ -32,6 +32,10 @@ test("replays the 2026-12-18 KataGo Run 109 SGF into 22 move snapshots", () => {
     [2, 15], [3, 14], [1, 13], [9, 16],
   ];
   const initialBoard = Array(19 * 19).fill(EMPTY);
+  // Independent expected board for this 22-move opening: no captures occur.
+  // Update only the coordinate specified by the fixed SGF fixture, then
+  // compare every intersection rather than checking only the new stone.
+  const expectedBoard = initialBoard.slice();
   let previousBoard = initialBoard;
   let previousCaptures = { [BLACK]: 0, [WHITE]: 0 };
 
@@ -53,6 +57,9 @@ test("replays the 2026-12-18 KataGo Run 109 SGF into 22 move snapshots", () => {
     assert.ok(snapshot.board.every((stone) =>
       [EMPTY, BLACK, WHITE].includes(stone)));
     assert.equal(snapshot.board[pointIndex], expectedColor);
+    expectedBoard[pointIndex] = expectedColor;
+    assert.deepEqual(snapshot.board, expectedBoard,
+      `move ${i + 1} complete 19x19 board`);
     assert.equal(snapshot.toPlay, expectedColor === BLACK ? WHITE : BLACK);
 
     // Check capture accounting against the actual board transition.

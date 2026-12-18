@@ -238,7 +238,8 @@ function render() {
     `警告：黑 ${match.refereeWarnings[BLACK] ?? 0} 次 · 白 ${match.refereeWarnings[WHITE] ?? 0} 次`,
     ...(match.refereeEvents ?? []).map((item) =>
       `#${item.eventNumber} 手数 ${item.atMoveNumber} · ${colorName(item.color)} · ${item.type === "warning" ? item.reason : item.type} · 警告累计 ${item.warningCountAfter}`),
-  ].join("\n");
+  ].join("
+");
   if (match.phase === "repetition-adjudication") {
     const shape = match.repetition.classification;
     const label = koShapeLabels[shape?.kind] ?? "未分类长循环";
@@ -458,12 +459,17 @@ reviewButton?.addEventListener("click", async () => {
       nextPlayer: match.toPlay === BLACK ? "B" : "W",
       moves: engineMoves.map(({ color, vertex }) => ({ color, vertex })),
     };
-    reviewRequestId = null;\n    reviewResult = await requestKataGoReview(workerUrl, snapshot, {\n      timeoutMs: 12600000,\n      onRequestId: (id) => { reviewRequestId = id; persistCurrentGame(); },\n    });
+    reviewRequestId = null;
+    reviewResult = await requestKataGoReview(workerUrl, snapshot, {
+      timeoutMs: 12600000,
+      onRequestId: (id) => { reviewRequestId = id; persistCurrentGame(); },
+    });
     if (JSON.stringify(engineMoves) !== JSON.stringify(snapshot.moves)) {
       reviewResult = null;
       throw new Error("复盘期间棋谱发生变化，本次结果未显示。");
     }
-    reviewedMovesKey = JSON.stringify(engineMoves);\n    persistCurrentGame();
+    reviewedMovesKey = JSON.stringify(engineMoves);
+    persistCurrentGame();
     selectedReviewTurn = 0;
     if (reviewStatusElement) reviewStatusElement.textContent =
       `复盘完成：共 ${reviewResult.review.length} 个局面，统一采用黑方视角。点击下方局面可查看对应棋盘。`;

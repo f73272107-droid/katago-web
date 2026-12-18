@@ -62,3 +62,17 @@ export async function requestKataGoReview(baseUrl, game, {
   onRequestId?.(queued.requestId);
   return recoverKataGoReview(root, queued.requestId, game.moves.length + 1, { fetchImpl, pollIntervalMs, timeoutMs });
 }
+
+export function createReviewSnapshotKey(snapshot) {
+  if (!snapshot || !["B", "W"].includes(snapshot.nextPlayer) || !Array.isArray(snapshot.moves)) {
+    throw new TypeError("复盘快照无效。");
+  }
+  return JSON.stringify({
+    nextPlayer: snapshot.nextPlayer,
+    moves: snapshot.moves.map(({ color, vertex }) => ({ color, vertex })),
+  });
+}
+
+export function matchesReviewSnapshot(savedKey, snapshot) {
+  return typeof savedKey === "string" && savedKey === createReviewSnapshotKey(snapshot);
+}

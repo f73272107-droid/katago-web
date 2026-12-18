@@ -22,7 +22,8 @@ test("restore button restores the selected 22-move SGF archive in a real browser
   await expect(page.locator("#move-number")).toHaveText("0");
 
   const archive = page.locator("#game-archive-select");
-  await archive.selectOption({ label: /^22 手/ });
+  const archive22 = await archive.locator("option").filter({ hasText: /^22 手/ }).getAttribute("value");
+  await archive.selectOption(archive22);
   const restore = page.locator("#restore-game-archive");
   await expect(restore).toBeEnabled();
   await restore.click();
@@ -39,7 +40,8 @@ test("restoring a zero-move archive does not destroy the saved 22-move archive",
   await page.locator("#new-game").click();
 
   const archive = page.locator("#game-archive-select");
-  await archive.selectOption({ label: /^0 手/ });
+  const archive0 = await archive.locator("option").filter({ hasText: /^0 手/ }).getAttribute("value");
+  await archive.selectOption(archive0);
   await page.locator("#restore-game-archive").click();
   await expect(page.locator("#move-number")).toHaveText("0");
   await expect(page.locator("#message")).toHaveText("已恢复 0 手棋局。");

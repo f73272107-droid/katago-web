@@ -93,6 +93,41 @@ export function loadGameArchiveList(storage) {
   return { archives, invalidCount: rawArchives.length - archives.length };
 }
 
+export function inspectGameArchiveStorage(storage) {
+  let raw;
+  try {
+    const targetStorage = storage ?? globalThis.localStorage;
+    raw = targetStorage.getItem(GAME_ARCHIVES_KEY);
+  } catch {
+    return { storageAvailable: false, rawPresent: false, parseError: false, rawEntryCount: null, invalidCount: null, entries: [] };
+  }
+  if (raw === null) {
+    return { storageAvailable: true, rawPresent: false, parseError: false, rawEntryCount: 0, invalidCount: 0, entries: [] };
+  }
+  let parsed;
+  try {
+    parsed = JSON.parse(raw);
+  } catch {
+    return { storageAvailable: true, rawPresent: true, parseError: true, rawEntryCount: null, invalidCount: null, entries: [] };
+  }
+  if (!Array.isArray(parsed)) {
+    return { storageAvailable: true, rawPresent: true, parseError: false, rawEntryCount: null, invalidCount: null, entries: [] };
+  }
+  const entries = parsed.map((item, index) => {
+    const moves = Array.isArray(item?.state?.engineMoves) ? item.state.engineMoves.length : null;
+    const valid = Boolean(validateGameArchive(item));
+    return { index: index + 1, moveCount: moves, valid };
+  });
+  return {
+    storageAvailable: true,
+    rawPresent: true,
+    parseError: false,
+    rawEntryCount: parsed.length,
+    invalidCount: entries.filter((entry) => !entry.valid).length,
+    entries,
+  };
+}
+
 export function saveGameArchive(state, reviewResult = null, storage) {
   try {
     const targetStorage = storage ?? globalThis.localStorage;

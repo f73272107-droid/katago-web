@@ -2,7 +2,7 @@ import {
   BOARD_SIZE, EMPTY, BLACK, WHITE, getGroup,
 } from "./game.js";
 import { requestKataGoMove } from "./katago-client.js";
-import { requestKataGoReview, recoverKataGoReview } from "./katago-review-client.js";
+import { requestKataGoReview, recoverKataGoReview, createReviewSnapshotKey, matchesReviewSnapshot } from "./katago-review-client.js";
 import { loadGameState, saveGameState } from "./game-storage.js";
 import { recoverMovesFromUndoHistory } from "./game-history-recovery.js";
 import {
@@ -44,6 +44,7 @@ let reviewResult = null;
 let selectedReviewTurn = 0;
 let reviewedMovesKey = null;
 let reviewRequestId = null;
+let reviewRequestSnapshotKey = null;
 
 // Restore the complete match, including Sets used by repetition and scoring rules.
 const restoredGame = loadGameState();
@@ -54,6 +55,7 @@ if (restoredGame) {
   undoHistory.push(...restoredGame.undoHistory);
   engineMoves.push(...restoredGame.engineMoves);
   reviewRequestId = restoredGame.reviewRequestId ?? null;
+  reviewRequestSnapshotKey = restoredGame.reviewRequestSnapshotKey ?? null;
   reviewResult = restoredGame.reviewResult ?? null;
   reviewedMovesKey = restoredGame.reviewedMovesKey ?? null;
   selectedReviewTurn = restoredGame.selectedReviewTurn ?? 0;

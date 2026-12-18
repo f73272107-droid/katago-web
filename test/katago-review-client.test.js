@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { requestKataGoReview, recoverKataGoReview } from "../src/katago-review-client.js";
+import { requestKataGoReview, recoverKataGoReview, createReviewSnapshotKey, matchesReviewSnapshot } from "../src/katago-review-client.js";
 
 const validReview = [
   { turnNumber: 0, currentPlayer: "B", blackWinrate: 0.5, blackScoreLead: 0, visits: 1001 },
@@ -114,4 +114,18 @@ test("recovers all 23 review positions from the existing task result", async () 
   assert.equal(calls.length, 1);
   assert.match(calls[0].url, /\/api\/katago\/result\/34b07415-71ca-4b08-ab2c-17e07c1963b3$/);
   assert.notEqual(calls[0].options.method, "POST");
+});
+
+test("review recovery identity requires the exact ordered moves and next player", () => {
+  const snapshot = {
+    nextPlayer: "B",
+    moves: [{ color: "B", vertex: "D4" }, { color: "W", vertex: "Q16" }],
+  };
+  const key = createReviewSnapshotKey(snapshot);
+  assert.equal(matchesReviewSnapshot(key, snapshot), true);
+  assert.equal(matchesReviewSnapshot(key, {
+    ...snapshot, moves: [{ color: "B", vertex: "D4" }, { color: "W", vertex: "Q17" }],
+  }), false);
+  assert.equal(matchesReviewSnapshot(key, { ...snapshot, nextPlayer: "W" }), false);
+  assert.equal(matchesReviewSnapshot(null, snapshot), false);
 });

@@ -111,18 +111,35 @@ function persistCurrentGame() {
   });
 }
 
+function escapeSgfValue(value) {
+  return String(value).replace(/\\/g, "\\\\").replace(/\]/g, "\\]");
+}
+
 function exportSgf() {
-  const moves = engineMoves.map(({ color, vertex, refereeEvent }) => {
+  const nodes = [];
+  const appendActionsAt = (afterMoveCount) => {
+    for (const action of refereeActions) {
+      if (action.afterMoveCount !== afterMoveCount) continue;
+      const payload = `KATAGO_REFEREE_ACTION:${JSON.stringify(action.event)}`;
+      nodes.push(`;C[${escapeSgfValue(payload)}]`);
+    }
+  };
+  appendActionsAt(0);
+  for (let index = 0; index < engineMoves.length; index += 1) {
+    const { color, vertex, refereeEvent } = engineMoves[index];
     if (refereeEvent) {
       const note = `Referee ruling: ${refereeEvent.type}; warning=${refereeEvent.warningIssued}; turnForfeited=${refereeEvent.turnForfeited}`;
-      return `; ${color}[]C[${note}]`.replace("; ", ";");
+      nodes.push(`;${color}[]C[${escapeSgfValue(note)}]`);
+    } else if (vertex === "PASS") {
+      nodes.push(`;${color}[]`);
+    } else {
+      const x = "ABCDEFGHJKLMNOPQRST".indexOf(vertex[0]);
+      const y = 19 - Number(vertex.slice(1));
+      nodes.push(`;${color}[${String.fromCharCode(97 + x)}${String.fromCharCode(97 + y)}]`);
     }
-    if (vertex === "PASS") return `; ${color}[]`.replace("; ", ";");
-    const x = "ABCDEFGHJKLMNOPQRST".indexOf(vertex[0]);
-    const y = 19 - Number(vertex.slice(1));
-    return `; ${color}[${String.fromCharCode(97 + x)}${String.fromCharCode(97 + y)}]`.replace("; ", ";");
-  }).join("");
-  const sgf = `(;FF[4]GM[1]CA[UTF-8]AP[KataGo Web]SZ[19]RU[Chinese]KM[7.5]${moves})`;
+    appendActionsAt(index + 1);
+  }
+  const sgf = `(;FF[4]GM[1]CA[UTF-8]AP[KataGo Web]SZ[19]RU[Chinese]KM[7.5]${nodes.join("")})`;
   const blob = new Blob([sgf], { type: "application/x-go-sgf;charset=utf-8" });
   const url = URL.createObjectURL(blob);
   const link = document.createElement("a");
@@ -132,7 +149,7 @@ function exportSgf() {
   link.click();
   link.remove();
   URL.revokeObjectURL(url);
-  messageElement.textContent = `已导出 SGF 棋谱，共 ${engineMoves.length} 手。`;
+  messageElement.textContent = `已导出 SGF 棋谱，共 ${engineMoves.length} 手、${refereeActions.length} 条人工裁判事件。`;
 }
 
 function toGtpVertex(index) {
@@ -156,7 +173,7 @@ function undoMove() {
   messageElement.textContent = "已悔棋，恢复到上一步之前的局面。";
   render();
   undoButton.disabled = undoHistory.length === 0;
-  if (exportSgfButton) exportSgfButton.disabled = engineMoves.length === 0;
+  if (exportSgfButton) exportSgfButton.disabled = engineMoves.length === 0 && refereeActions.length === 0;
 }
 
 const colorName = (color) => color === BLACK ? "黑棋" : "白棋";
@@ -332,7 +349,7 @@ importSgfInput?.addEventListener("change", async () => {
     lastMove = imported.lastMove;
     undoHistory.splice(0, undoHistory.length, ...imported.undoHistory);
     engineMoves.splice(0, engineMoves.length, ...imported.engineMoves);
-    refereeActions.length = 0;
+    refereeActions.splice(0, refereeActions.length, ...(imported.refereeActions ?? []));
     reviewResult = null;
     reviewedMovesKey = null;
     // Archive the newly imported game as well as protecting the game it replaced.

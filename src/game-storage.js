@@ -59,7 +59,7 @@ export function loadGameState(storage) {
 
 export const GAME_ARCHIVES_KEY = "katago-web:game-archives:v1";
 
-export function loadGameArchives(storage) {
+function readRawGameArchives(storage) {
   try {
     const targetStorage = storage ?? globalThis.localStorage;
     const raw = targetStorage.getItem(GAME_ARCHIVES_KEY);
@@ -74,10 +74,24 @@ export function loadGameArchives(storage) {
   }
 }
 
+export function loadGameArchives(storage) {
+  return readRawGameArchives(storage).filter((item) => validateGameArchive(item));
+}
+
+export function loadGameArchiveList(storage) {
+  const rawArchives = readRawGameArchives(storage);
+  const archives = [];
+  for (const item of rawArchives) {
+    const validated = validateGameArchive(item);
+    if (validated) archives.push(validated);
+  }
+  return { archives, invalidCount: rawArchives.length - archives.length };
+}
+
 export function saveGameArchive(state, reviewResult = null, storage) {
   try {
     const targetStorage = storage ?? globalThis.localStorage;
-    const archives = loadGameArchives(targetStorage);
+    const archives = readRawGameArchives(targetStorage);
     const moves = Array.isArray(state.engineMoves) ? state.engineMoves : [];
     const refereeActions = Array.isArray(state.refereeActions) ? state.refereeActions : [];
     const signature = JSON.stringify({ moves, refereeActions });
@@ -180,9 +194,9 @@ function sameBoard(a, b) {
     b.length === 361 && a.every((stone, index) => stone === b[index]);
 }
 
-export function loadGameArchive(id, storage) {
-  const archive = loadGameArchives(storage).find((item) => item.id === id);
-  if (!archive) return null;
+function validateGameArchive(archive) {
+  if (!archive || typeof archive.id !== "string" || !archive.state ||
+      !archive.state.match || !Array.isArray(archive.state.engineMoves)) return null;
   try {
     const state = deserializeGameState(JSON.stringify(archive.state));
     const refereeActions = Array.isArray(state.refereeActions) ? state.refereeActions : [];
@@ -211,4 +225,8 @@ export function loadGameArchive(id, storage) {
   } catch {
     return null;
   }
+}
+
+export function loadGameArchive(id, storage) {
+  return loadGameArchives(storage).find((item) => item.id === id) ?? null;
 }

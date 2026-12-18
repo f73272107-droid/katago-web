@@ -116,6 +116,42 @@ if (restoredGame) {
       recoveredMovesCount = recoveredMoves.length;
     }
   }
+} else {
+  // Preview-only recovery for the already completed 22-move validation game.
+  // Replay only from a truly fresh board; never replace a restored or active game.
+  const recoveryMoves = LEGACY_22_MOVE_RECOVERY.snapshot.moves;
+  if (match.moveNumber === 0 && engineMoves.length === 0 &&
+      match.board.every((stone) => stone === EMPTY)) {
+    let candidate = match;
+    const candidateUndo = [];
+    const candidateEngineMoves = [];
+    let candidateLastMove = null;
+    let validRecovery = true;
+    for (const move of recoveryMoves) {
+      const x = "ABCDEFGHJKLMNOPQRST".indexOf(move.vertex[0]);
+      const y = 19 - Number(move.vertex.slice(1));
+      if (x < 0 || y < 0 || y >= BOARD_SIZE) { validRecovery = false; break; }
+      candidateUndo.push({
+        match: candidate,
+        selectedDead: new Set(),
+        lastMove: candidateLastMove,
+        engineMoves: [...candidateEngineMoves],
+      });
+      const attempt = attemptMatchMove(candidate, x, y);
+      if (!attempt.accepted) { validRecovery = false; break; }
+      candidate = attempt.game;
+      candidateEngineMoves.push({ color: move.color, vertex: move.vertex });
+      candidateLastMove = y * BOARD_SIZE + x;
+    }
+    if (validRecovery && candidateEngineMoves.length === 22 &&
+        candidate.toPlay === (LEGACY_22_MOVE_RECOVERY.snapshot.nextPlayer === "B" ? BLACK : WHITE)) {
+      match = candidate;
+      undoHistory.push(...candidateUndo);
+      engineMoves.push(...candidateEngineMoves);
+      lastMove = candidateLastMove;
+      recoveredMovesCount = candidateEngineMoves.length;
+    }
+  }
 }
 
 const restoredSnapshot = currentReviewSnapshot();

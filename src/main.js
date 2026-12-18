@@ -246,7 +246,8 @@ function render() {
     "replay-required": "需要加赛或重赛",
   })[match.phase] ?? match.phase;
   scoreElement.hidden = true;
-  undoButton.disabled = undoHistory.length === 0;
+  undoButton.disabled = readOnlyPreview || undoHistory.length === 0;
+  document.querySelector("#new-game").disabled = readOnlyPreview;
   if (exportSgfButton) exportSgfButton.disabled = engineMoves.length === 0;
   if (reviewButton) {
     reviewButton.disabled = readOnlyPreview || engineMoves.length === 0 || reviewBusy || engineBusy;

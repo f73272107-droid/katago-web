@@ -126,3 +126,38 @@ test("preview transfer rejects malformed and oversized payloads", () => {
   assert.throws(() => validatePreviewTransferPayload("{broken"));
   assert.throws(() => validatePreviewTransferPayload("x".repeat(2_000_001)));
 });
+
+test("exporting a loaded saved game preserves Sets, board, move order and the exact review snapshot identity", () => {
+  const storage = makeStorage();
+  const original = {
+    version: 1,
+    ...sampleState(),
+    reviewRequestId: "43dc0000-0000-4000-8000-000000000001",
+    reviewRequestSnapshotKey: JSON.stringify({
+      nextPlayer: "B",
+      moves: [{ color: "B", vertex: "R17" }, { color: "W", vertex: "D16" }],
+    }),
+    reviewResult: { review: [{ turnNumber: 0 }] },
+    reviewedMovesKey: "cached",
+  };
+
+  assert.equal(saveGameState(original, storage), true);
+  const loaded = loadGameState(storage);
+  assert.ok(loaded.match.history instanceof Set);
+
+  const exported = createPreviewTransferPayload(loaded);
+  const imported = validatePreviewTransferPayload(exported);
+
+  assert.deepEqual(imported.match.board, original.match.board);
+  assert.ok(imported.match.history instanceof Set);
+  assert.deepEqual([...imported.match.history], [...original.match.history]);
+  assert.ok(imported.match.deadStoneProposals[1] instanceof Set);
+  assert.deepEqual([...imported.match.deadStoneProposals[1]], [41]);
+  assert.deepEqual(imported.engineMoves, original.engineMoves);
+  assert.equal(imported.match.toPlay, original.match.toPlay);
+  assert.equal(imported.reviewRequestId, original.reviewRequestId);
+  assert.equal(imported.reviewRequestSnapshotKey, original.reviewRequestSnapshotKey);
+  assert.deepEqual(imported.undoHistory, []);
+  assert.equal(imported.reviewResult, null);
+  assert.equal(imported.reviewedMovesKey, null);
+});

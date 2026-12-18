@@ -41,7 +41,8 @@ jobs:
 
   deploy:
     needs: test
-    if: vars.PREVIEW_DEPLOY_ENABLED == 'true'
+    # Temporarily hard-disabled: allow tests only; never deploy during validation.
+    if: false
     runs-on: ubuntu-latest
     environment:
       name: katago-readonly-preview

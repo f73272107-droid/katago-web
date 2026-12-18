@@ -1,0 +1,107 @@
+name: PR 16 Isolated Cloudflare Worker Preview
+
+on:
+  push:
+    branches: [preview/pr16-sgf-import]
+    paths:
+      - "cloudflare/katago-worker.js"
+      - ".github/workflows/pr16-cloudflare-worker-preview.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pr-16-cloudflare-worker-preview
+  cancel-in-progress: true
+
+jobs:
+  deploy-preview-worker:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout PR 16 preview branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+
+      - name: Create isolated KV namespace and Wrangler config
+        id: config
+        shell: bash
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_PREVIEW_WORKER_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          set -euo pipefail
+          test -n "$CLOUDFLARE_API_TOKEN"
+          test -n "$CLOUDFLARE_ACCOUNT_ID"
+          title="katago-web-pr16-preview-JOBS"
+          api="https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/storage/kv/namespaces"
+          status=$(curl -sS -o "$RUNNER_TEMP/kv-list.json" -w "%{http_code}" \
+            -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "$api?per_page=1000")
+          test "$status" = "200"
+          jq -e '.success == true' "$RUNNER_TEMP/kv-list.json" >/dev/null
+          namespace_id=$(jq -r --arg title "$title" '.result[] | select(.title == $title) | .id' "$RUNNER_TEMP/kv-list.json" | head -n 1)
+          if [ -z "$namespace_id" ]; then
+            status=$(curl -sS -o "$RUNNER_TEMP/kv-create.json" -w "%{http_code}" \
+              -X POST "$api" \
+              -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
+              -H "Content-Type: application/json" \
+              --data "$(jq -n --arg title "$title" '{title:$title}')")
+            if [ "$status" != "200" ] && [ "$status" != "201" ]; then
+              cat "$RUNNER_TEMP/kv-create.json"
+              exit 1
+            fi
+            jq -e '.success == true' "$RUNNER_TEMP/kv-create.json" >/dev/null
+            namespace_id=$(jq -r '.result.id' "$RUNNER_TEMP/kv-create.json")
+          fi
+          test -n "$namespace_id"
+          cat > wrangler.pr16-preview.jsonc <<EOF
+          {
+            "name": "katago-worker-pr16-preview",
+            "main": "cloudflare/katago-worker.js",
+            "compatibility_date": "2026-12-13",
+            "workers_dev": true,
+            "observability": { "enabled": true },
+            "vars": {
+              "ALLOWED_ORIGIN": "https://pr-16.katago-web-pr16-preview.pages.dev",
+              "GITHUB_REPOSITORY": "f73272107-droid/katago-web",
+              "GITHUB_WORKFLOW_FILE": "katago-request-pr16-preview.yml",
+              "GITHUB_REF": "preview/pr16-sgf-import"
+            },
+            "kv_namespaces": [
+              { "binding": "JOBS", "id": "$namespace_id" }
+            ]
+          }
+          EOF
+          echo "namespace_id=$namespace_id" >> "$GITHUB_OUTPUT"
+
+      - name: Deploy isolated preview Worker
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_PREVIEW_WORKER_API_TOKEN }}
+        run: npx --yes wrangler@4 deploy --config wrangler.pr16-preview.jsonc
+
+      - name: Configure preview-only Worker secrets
+        shell: bash
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_PREVIEW_WORKER_API_TOKEN }}
+          PREVIEW_GITHUB_TOKEN: ${{ secrets.KATAGO_PR16_GITHUB_TOKEN }}
+          PREVIEW_CALLBACK_SECRET: ${{ secrets.KATAGO_PR16_CALLBACK_SECRET }}
+        run: |
+          set -euo pipefail
+          test -n "$PREVIEW_GITHUB_TOKEN"
+          test -n "$PREVIEW_CALLBACK_SECRET"
+          printf '%s' "$PREVIEW_GITHUB_TOKEN" | npx --yes wrangler@4 secret put GITHUB_TOKEN --config wrangler.pr16-preview.jsonc
+          printf '%s' "$PREVIEW_CALLBACK_SECRET" | npx --yes wrangler@4 secret put CALLBACK_SECRET --config wrangler.pr16-preview.jsonc
+
+      - name: Publish isolated Worker endpoint
+        run: |
+          {
+            echo "## PR #16 isolated Worker"
+            echo
+            echo "Worker name: katago-worker-pr16-preview"
+            echo "Expected workers.dev endpoint: https://katago-worker-pr16-preview.<account-subdomain>.workers.dev"
+            echo "KV namespace: isolated preview-only namespace"
+            echo "Allowed origin: https://pr-16.katago-web-pr16-preview.pages.dev"
+            echo
+            echo "Add the deployed Worker callback endpoint as repository secret KATAGO_PR16_CALLBACK_URL, ending in /internal/katago/result."
+          } >> "$GITHUB_STEP_SUMMARY"

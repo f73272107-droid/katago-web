@@ -1,3 +1,6 @@
+import { BLACK, WHITE } from "./game.js";
+import { createMatch, attemptMatchMove, passMatchTurn } from "./session.js";
+
 export const GAME_STORAGE_KEY = "katago-web:current-game:v1";
 
 function reviveSet(key, value) {
@@ -95,14 +98,52 @@ export function saveGameArchive(state, reviewResult = null, storage) {
   }
 }
 
+function replayArchiveMoves(moves) {
+  let match = createMatch();
+  for (let index = 0; index < moves.length; index += 1) {
+    const move = moves[index];
+    const expectedColor = match.toPlay === BLACK ? "B" : "W";
+    if (!move || move.color !== expectedColor ||
+        typeof move.vertex !== "string") {
+      throw new TypeError(`Archived move ${index + 1} has an invalid player or vertex.`);
+    }
+    if (move.vertex === "PASS") {
+      match = passMatchTurn(match);
+      continue;
+    }
+    const columns = "ABCDEFGHJKLMNOPQRST";
+    const found = /^([A-HJ-T])(\\d{1,2})$/.exec(move.vertex);
+    if (!found) throw new TypeError(`Archived move ${index + 1} has an invalid vertex.`);
+    const x = columns.indexOf(found[1]);
+    const y = 19 - Number(found[2]);
+    if (x < 0 || y < 0 || y >= 19) {
+      throw new TypeError(`Archived move ${index + 1} is outside the board.`);
+    }
+    const result = attemptMatchMove(match, x, y);
+    if (!result.accepted) {
+      throw new TypeError(`Archived move ${index + 1} is rejected by the rules engine.`);
+    }
+    match = result.game;
+  }
+  return match;
+}
+
+function sameBoard(a, b) {
+  return Array.isArray(a) && Array.isArray(b) && a.length === 361 &&
+    b.length === 361 && a.every((stone, index) => stone === b[index]);
+}
+
 export function loadGameArchive(id, storage) {
   const archive = loadGameArchives(storage).find((item) => item.id === id);
   if (!archive) return null;
   try {
-    return {
-      ...archive,
-      state: deserializeGameState(JSON.stringify(archive.state)),
-    };
+    const state = deserializeGameState(JSON.stringify(archive.state));
+    const replayedMatch = replayArchiveMoves(state.engineMoves);
+    if (replayedMatch.moveNumber !== state.match.moveNumber ||
+        !sameBoard(replayedMatch.board, state.match.board)) {
+      throw new TypeError("Archived board does not match its saved move record.");
+    }
+    return { ...archive, state };
   } catch {
     return null;
   }

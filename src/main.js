@@ -3,7 +3,7 @@ import {
 } from "./game.js";
 import { requestKataGoMove } from "./katago-client.js";
 import { requestKataGoReview } from "./katago-review-client.js";
-import { loadGameState, saveGameState } from "./game-storage.js";
+import { loadGameState, saveGameState, loadGameArchives, loadGameArchive, saveGameArchive } from "./game-storage.js";
 import { recoverMovesFromUndoHistory } from "./game-history-recovery.js";
 import { buildImportedSgf } from "./sgf-import.js";
 import {
@@ -32,6 +32,8 @@ const reviewBoardElement = document.querySelector("#review-board");
 const reviewDetailsElement = document.querySelector("#review-details");
 const reviewListElement = document.querySelector("#review-list");
 const importSgfInput = document.querySelector("#import-sgf");
+const archiveSelect = document.querySelector("#game-archive-select");
+const restoreArchiveButton = document.querySelector("#restore-game-archive");
 
 let match = createMatch();
 let selectedDead = new Set();
@@ -61,6 +63,25 @@ if (restoredGame) {
       recoveredMovesCount = recoveredMoves.length;
     }
   }
+}
+
+function currentGameSnapshot() { return { match, selectedDead: [...selectedDead], lastMove, undoHistory, engineMoves }; }
+
+function refreshArchiveControls() {
+  if (!archiveSelect) return;
+  const selected = archiveSelect.value;
+  archiveSelect.replaceChildren(new Option("选择已存档棋局", ""));
+  for (const item of loadGameArchives()) {
+    archiveSelect.add(new Option(`${item.moveCount} 手 · ${new Date(item.savedAt).toLocaleString()}`, item.id));
+  }
+  if (loadGameArchives().some((item) => item.id === selected)) archiveSelect.value = selected;
+  if (restoreArchiveButton) restoreArchiveButton.disabled = !archiveSelect.value;
+}
+
+function archiveCurrentGame() {
+  const saved = saveGameArchive(currentGameSnapshot(), reviewResult);
+  refreshArchiveControls();
+  return saved;
 }
 
 function persistCurrentGame() {
@@ -276,6 +297,7 @@ importSgfInput?.addEventListener("change", async () => {
   if (!file) return;
   try {
     const imported = buildImportedSgf(new Uint8Array(await file.arrayBuffer()));
+    archiveCurrentGame();
     match = imported.match;
     selectedDead = imported.selectedDead;
     lastMove = imported.lastMove;
@@ -377,6 +399,7 @@ actionsElement.addEventListener("click", async (event) => {
       scoreElement.hidden = false;
       scoreElement.textContent = `黑：${result.black} 目；白：${result.white} 目（贴目 ${result.komi}）；警告扣分：黑 ${result.warningPenalties[BLACK]}、白 ${result.warningPenalties[WHITE]}。 ${result.winner === BLACK ? "黑胜" : result.winner === WHITE ? "白胜" : "和棋"}。`;
     } else if (action === "new") {
+      archiveCurrentGame();
       undoHistory.length = 0;
       engineMoves.length = 0;
       match = createMatch();
@@ -496,6 +519,7 @@ exportSgfButton?.addEventListener("click", exportSgf);
 document.querySelector("#undo").addEventListener("click", undoMove);
 
 document.querySelector("#new-game").addEventListener("click", () => {
+  archiveCurrentGame();
   undoHistory.length = 0;
   engineMoves.length = 0;
   match = createMatch();
@@ -504,6 +528,22 @@ document.querySelector("#new-game").addEventListener("click", () => {
   render();
 });
 
+restoreArchiveButton?.addEventListener("click", () => {
+  const archived = loadGameArchive(archiveSelect?.value);
+  if (!archived) { messageElement.textContent = "找不到有效的棋局存档。"; return; }
+  match = archived.state.match;
+  selectedDead = new Set(archived.state.selectedDead);
+  lastMove = archived.state.lastMove ?? null;
+  undoHistory.splice(0, undoHistory.length, ...archived.state.undoHistory);
+  engineMoves.splice(0, engineMoves.length, ...archived.state.engineMoves);
+  reviewResult = archived.reviewResult ?? null;
+  reviewedMovesKey = reviewResult ? JSON.stringify(engineMoves) : null;
+  if (reviewResult) { selectedReviewTurn = 0; renderReview(); }
+  render();
+  messageElement.textContent = `已恢复 ${engineMoves.length} 手棋局及其复盘存档。`;
+});
+archiveSelect?.addEventListener("change", () => { if (restoreArchiveButton) restoreArchiveButton.disabled = !archiveSelect.value; });
+refreshArchiveControls();
 renderCoordinates();
 render();
 if (recoveredMovesCount > 0) {

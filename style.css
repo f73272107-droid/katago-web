@@ -77,3 +77,21 @@ footer{font-size:12px;color:#877e70;margin-top:22px}
 .review-turn{width:100%;text-align:left;background:#f4f1e9;color:#39342c;font-size:12px;line-height:1.45;padding:9px 10px;font-variant-numeric:tabular-nums}
 .review-turn.selected{outline:2px solid #6a5636;background:#eee4d2}
 @media(max-width:760px){.review-layout{grid-template-columns:1fr}.review-board{width:min(100%,420px);margin:auto}.review-list{max-height:360px}}
+
+/* Keep edge intersections inside the board on narrow touch screens. */
+.point:nth-child(19n + 1){transform:translate(0,-50%)}
+.point:nth-child(19n){transform:translate(-100%,-50%)}
+.point:nth-child(-n + 19){transform:translate(-50%,0)}
+.point:nth-child(19n + 1):nth-child(-n + 19){transform:translate(0,0)}
+.point:nth-child(19n):nth-child(-n + 19){transform:translate(-100%,0)}
+.point:nth-child(n + 343){transform:translate(-50%,-100%)}
+.point:nth-child(n + 343):nth-child(19n + 1){transform:translate(0,-100%)}
+.point:nth-child(n + 343):nth-child(19n){transform:translate(-100%,-100%)}
+.review-point:nth-child(19n + 1){transform:translate(0,-50%)}
+.review-point:nth-child(19n){transform:translate(-100%,-50%)}
+.review-point:nth-child(-n + 19){transform:translate(-50%,0)}
+.review-point:nth-child(19n + 1):nth-child(-n + 19){transform:translate(0,0)}
+.review-point:nth-child(19n):nth-child(-n + 19){transform:translate(-100%,0)}
+.review-point:nth-child(n + 343){transform:translate(-50%,-100%)}
+.review-point:nth-child(n + 343):nth-child(19n + 1){transform:translate(0,-100%)}
+.review-point:nth-child(n + 343):nth-child(19n){transform:translate(-100%,-100%)}

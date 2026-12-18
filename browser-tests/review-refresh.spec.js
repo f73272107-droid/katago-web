@@ -23,7 +23,11 @@ test("browser refresh restores all 23 review positions without a new review POST
   const saved = serializeGameState({
     version: 1,
     match, selectedDead: [], lastMove: null, undoHistory: [], engineMoves: moves,
-    reviewRequestId: requestId,\n    reviewRequestSnapshotKey: createReviewSnapshotKey({\n      nextPlayer: match.toPlay === BLACK ? "B" : "W", moves,\n    }),\n    reviewResult: null, reviewedMovesKey: null,
+    reviewRequestId: requestId,
+    reviewRequestSnapshotKey: createReviewSnapshotKey({
+      nextPlayer: match.toPlay === BLACK ? "B" : "W", moves,
+    }),
+    reviewResult: null, reviewedMovesKey: null,
     selectedReviewTurn: 0,
   });
   const review = Array.from({ length: 23 }, (_, turnNumber) => ({

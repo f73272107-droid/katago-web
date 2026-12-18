@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { BLACK, WHITE } from "../src/game.js";
 import { buildImportedSgf } from "../src/sgf-import.js";
-import { createMatch, issueMatchWarning } from "../src/session.js";
+import { createMatch, issueMatchWarning, attemptMatchMove, passMatchTurn } from "../src/session.js";
 
 const run109Sgf = "(;FF[4]GM[1]CA[UTF-8]AP[KataGo Web]SZ[19]RU[Chinese]KM[7.5];B[qd];W[dp];B[dc];W[qp];B[df];W[op];B[od];W[nd];B[ne];W[oc];B[oe];W[pc];B[md];W[nc];B[qc];W[mc];B[cq];W[dq];B[cp];W[do];B[bn];W[jq])";
 
@@ -73,4 +73,40 @@ test("imports multiple referee warnings in order and preserves a two-warning for
   assert.equal(imported.match.refereeWarnings[BLACK], 2);
   assert.deepEqual(imported.match.refereeEvents, warned.refereeEvents);
   assert.equal(imported.engineMoves.length, 0);
+});
+
+
+test("imports automatic forbidden-intersection rulings as non-move SGF comments", () => {
+  let match = createMatch();
+  const moveNodes = [];
+  const play = (x, y, color) => {
+    const attempt = attemptMatchMove(match, x, y);
+    assert.equal(attempt.accepted, true);
+    match = attempt.game;
+    moveNodes.push(`;${color}[${String.fromCharCode(97+x)}${String.fromCharCode(97+y)}]`);
+  };
+  const pass = () => {
+    const color = match.toPlay === BLACK ? "B" : "W";
+    match = passMatchTurn(match);
+    moveNodes.push(`;${color}[]`);
+  };
+  play(0, 1, "B"); pass();
+  play(2, 1, "B"); pass();
+  play(1, 0, "B"); pass();
+  play(1, 2, "B");
+  const rejected = attemptMatchMove(match, 1, 1);
+  assert.equal(rejected.accepted, false);
+  assert.equal(rejected.event.type, "forbidden-intersection");
+  const payload = `KATAGO_REFEREE_EVENT:${JSON.stringify(rejected.event)}`;
+  const sgf = `(;FF[4]GM[1]CA[UTF-8]SZ[19]RU[Chinese]KM[7.5]${moveNodes.join("")};C[${payload}];B[dd])`;
+  const imported = buildImportedSgf(new TextEncoder().encode(sgf));
+
+  assert.equal(imported.match.moveNumber, 9);
+  assert.equal(imported.match.refereeEvents.length, 1);
+  assert.equal(imported.match.refereeEvents[0].type, "forbidden-intersection");
+  assert.equal(imported.match.refereeEvents[0].warningIssued, false);
+  assert.equal(imported.match.toPlay, WHITE);
+  assert.equal(imported.engineMoves.length, 9);
+  assert.equal(imported.engineMoves[7].refereeEvent.type, "forbidden-intersection");
+  assert.equal(imported.engineMoves[8].vertex, "D16");
 });

@@ -25,10 +25,34 @@ function validateReview(result, expectedTurns) {
   return result.review;
 }
 
+export async function fetchKataGoReviewResult(baseUrl, requestId, expectedTurns, fetchImpl = fetch) {
+  if (typeof baseUrl !== "string" || !/^https:\\/\\//.test(baseUrl)) {
+    throw new TypeError("请先配置 HTTPS 版 KataGo Worker 地址。");
+  }
+  if (typeof requestId !== "string" || !/^[0-9a-f-]{36}$/i.test(requestId)) {
+    throw new TypeError("复盘任务编号无效。");
+  }
+  const root = baseUrl.replace(/\\/$/, "");
+  const response = await fetchImpl(root + "/api/katago/result/" + encodeURIComponent(requestId), {
+    headers: { "accept": "application/json" },
+    cache: "no-store",
+  });
+  const result = await response.json();
+  if (!response.ok) throw new Error(result.error || "查询复盘任务失败。");
+  if (result.status === "failed") throw new Error(result.error || "KataGo 完整复盘失败。");
+  if (result.status !== "completed") return null;
+  return {
+    requestId,
+    reviewPerspective: result.reviewPerspective,
+    review: validateReview(result, expectedTurns),
+  };
+}
+
 export async function requestKataGoReview(baseUrl, game, {
   fetchImpl = fetch,
   pollIntervalMs = 2500,
   timeoutMs = 1800000,
+  onQueued,
 } = {}) {
   if (typeof baseUrl !== "string" || !/^https:\/\//.test(baseUrl)) {
     throw new TypeError("请先配置 HTTPS 版 KataGo Worker 地址。");
@@ -45,23 +69,13 @@ export async function requestKataGoReview(baseUrl, game, {
     throw new Error(queued.error || "无法提交完整复盘任务。");
   }
 
+  if (typeof onQueued === "function") onQueued(queued.requestId);
+
   const deadline = Date.now() + timeoutMs;
   while (Date.now() < deadline) {
     await sleep(pollIntervalMs);
-    const response = await fetchImpl(root + "/api/katago/result/" + encodeURIComponent(queued.requestId), {
-      headers: { "accept": "application/json" },
-      cache: "no-store",
-    });
-    const result = await response.json();
-    if (!response.ok) throw new Error(result.error || "查询复盘任务失败。");
-    if (result.status === "failed") throw new Error(result.error || "KataGo 完整复盘失败。");
-    if (result.status === "completed") {
-      return {
-        requestId: queued.requestId,
-        reviewPerspective: result.reviewPerspective,
-        review: validateReview(result, game.moves.length + 1),
-      };
-    }
+    const result = await fetchKataGoReviewResult(baseUrl, queued.requestId, game.moves.length + 1, fetchImpl);
+    if (result) return result;
   }
   throw new Error("完整复盘等待超时；可稍后检查 GitHub Actions 运行记录。");
 }

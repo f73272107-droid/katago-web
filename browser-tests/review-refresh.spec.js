@@ -20,6 +20,7 @@ test("browser refresh restores all 23 review positions without a new review POST
   }
   const requestId = "34b07415-71ca-4b08-ab2c-17e07c1963b3";
   const saved = serializeGameState({
+    version: 1,
     match, selectedDead: [], lastMove: null, undoHistory: [], engineMoves: moves,
     reviewRequestId: requestId, reviewResult: null, reviewedMovesKey: null,
     selectedReviewTurn: 0,
@@ -52,6 +53,6 @@ test("browser refresh restores all 23 review positions without a new review POST
   await page.reload();
   await expect(page.locator("#review-panel")).toBeVisible();
   await expect(page.locator(".review-turn")).toHaveCount(23);
-  expect(resultGets).toBe(2);
+  expect(resultGets).toBe(1);
   expect(reviewPosts).toBe(0);
 });

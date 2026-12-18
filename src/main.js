@@ -529,6 +529,7 @@ document.querySelector("#new-game").addEventListener("click", () => {
 });
 
 restoreArchiveButton?.addEventListener("click", () => {
+  messageElement.textContent = "已触发恢复操作，正在读取所选存档…";
   try {
     const archived = loadGameArchive(archiveSelect?.value);
     if (!archived) {

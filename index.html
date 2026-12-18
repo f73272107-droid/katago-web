@@ -17,6 +17,7 @@
     <section class="preview-transfer" aria-labelledby="preview-transfer-title">
       <h2 id="preview-transfer-title">跨页面恢复旧棋局</h2>
       <p>在原页面复制恢复数据，再粘贴到此处导入。数据只包含棋局和复盘任务标识，不包含访问令牌。</p>
+      <p id="preview-readonly-notice" role="status" hidden>只读预览模式：可以导入棋局、读取已有复盘并逐手查看；不能提交新的 KataGo 落子或复盘任务。</p>
       <button id="export-preview-state" class="secondary" type="button">复制当前棋局恢复数据</button>
       <label for="preview-state-data">恢复数据</label>
       <textarea id="preview-state-data" rows="4" autocomplete="off" spellcheck="false" placeholder="将原页面复制的恢复数据粘贴到这里"></textarea>

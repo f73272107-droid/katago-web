@@ -73,6 +73,10 @@ function persistCurrentGame() {
     lastMove,
     undoHistory,
     engineMoves,
+    reviewRequestId,
+    reviewResult,
+    reviewedMovesKey,
+    selectedReviewTurn,
   });
 }
 
@@ -487,6 +491,7 @@ document.querySelector("#new-game").addEventListener("click", () => {
 
 renderCoordinates();
 render();
+if (reviewResult && reviewedMovesKey === JSON.stringify(engineMoves)) renderReview();
 if (reviewRequestId && engineMoves.length > 0 && !reviewResult && workerUrl) {
   const recoveryKey = JSON.stringify(engineMoves);
   reviewBusy = true;

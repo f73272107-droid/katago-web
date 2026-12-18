@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { createMatch, attemptMatchMove, BLACK } from "../src/session.js";
+import { createMatch, attemptMatchMove, issueMatchWarning, BLACK, WHITE } from "../src/session.js";
 import {
   GAME_STORAGE_KEY,
   serializeGameState,
@@ -201,4 +201,67 @@ test("archive replay preserves a referee penalty instead of converting it to a p
   assert.equal(restored.state.match.refereeEvents.length, 1);
   assert.equal(restored.state.match.refereeEvents[0].type, "immediate-ko-recapture");
   assert.equal(restored.state.match.toPlay, 1);
+});
+
+
+test("archive restoration replays independent referee warnings in event order", () => {
+  const storage = makeStorage();
+  const state = sampleState();
+  state.refereeActions = [];
+  state.match = issueMatchWarning(state.match, WHITE, "first manual warning", { source: "test-a" });
+  state.refereeActions.push({
+    afterMoveCount: state.engineMoves.length,
+    event: { ...state.match.refereeEvents.at(-1) },
+  });
+  state.match = issueMatchWarning(state.match, WHITE, "second manual warning", { source: "test-b" });
+  state.refereeActions.push({
+    afterMoveCount: state.engineMoves.length,
+    event: { ...state.match.refereeEvents.at(-1) },
+  });
+
+  assert.equal(state.match.phase, "finished");
+  assert.equal(state.match.result.type, "forfeit");
+  assert.equal(saveGameArchive(state, null, storage), true);
+  const restored = loadGameArchive(loadGameArchives(storage)[0].id, storage);
+  assert.ok(restored);
+  assert.deepEqual(restored.state.refereeActions, state.refereeActions);
+  assert.deepEqual(restored.state.match.refereeEvents, state.match.refereeEvents);
+  assert.deepEqual(restored.state.match.refereeWarnings, state.match.refereeWarnings);
+  assert.deepEqual(restored.state.match.result, state.match.result);
+});
+
+test("archive identity includes independent referee actions, not only board moves", () => {
+  const storage = makeStorage();
+  const first = sampleState();
+  const second = sampleState();
+  first.refereeActions = [];
+  second.refereeActions = [];
+  second.match = issueMatchWarning(second.match, BLACK, "manual warning", { source: "test" });
+  second.refereeActions.push({
+    afterMoveCount: second.engineMoves.length,
+    event: { ...second.match.refereeEvents.at(-1) },
+  });
+
+  assert.equal(saveGameArchive(first, null, storage), true);
+  assert.equal(saveGameArchive(second, null, storage), true);
+  const archives = loadGameArchives(storage);
+  assert.equal(archives.length, 2);
+  assert.notEqual(archives[0].id, archives[1].id);
+});
+
+test("archive restoration rejects a tampered independent referee action", () => {
+  const storage = makeStorage();
+  const state = sampleState();
+  state.refereeActions = [];
+  state.match = issueMatchWarning(state.match, BLACK, "manual warning", { source: "test" });
+  state.refereeActions.push({
+    afterMoveCount: state.engineMoves.length,
+    event: { ...state.match.refereeEvents.at(-1) },
+  });
+  assert.equal(saveGameArchive(state, null, storage), true);
+  const archives = JSON.parse(storage.getItem(GAME_ARCHIVES_KEY));
+  const archiveId = archives[0].id;
+  archives[0].state.refereeActions[0].event.reason = "tampered warning";
+  storage.setItem(GAME_ARCHIVES_KEY, JSON.stringify(archives));
+  assert.equal(loadGameArchive(archiveId, storage), null);
 });

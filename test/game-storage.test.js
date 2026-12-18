@@ -12,6 +12,7 @@ import {
   loadGameArchiveList,
   saveGameArchive,
   loadGameArchive,
+  inspectRelatedStorageKeys,
 } from "../src/game-storage.js";
 
 function makeStorage() {
@@ -267,4 +268,29 @@ test("archive restoration rejects a tampered independent referee action", () => 
   archives[0].state.refereeActions[0].event.reason = "tampered warning";
   storage.setItem(GAME_ARCHIVES_KEY, JSON.stringify(archives));
   assert.equal(loadGameArchive(archiveId, storage), null);
+});
+
+
+test("related storage inventory lists only namespaced keys and never exposes values", () => {
+  const values = new Map([
+    ["katago-web:current-game:v1", JSON.stringify({ engineMoves: [{}, {}] })],
+    ["katago-web:game-archives:v1", JSON.stringify([{ state: { engineMoves: [{}, {}, {}] } }, { state: { engineMoves: [] } }])],
+    ["unrelated:private-data", "do not inspect"],
+    ["katago-web:legacy-backup", "{broken"],
+  ]);
+  const storage = { get length() { return values.size; }, key(index) { return [...values.keys()][index] ?? null; }, getItem(key) { return values.get(key) ?? null; }, setItem(key, value) { values.set(key, String(value)); } };
+  const before = JSON.stringify([...values.entries()]);
+  const report = inspectRelatedStorageKeys(storage);
+  assert.equal(report.storageAvailable, true);
+  assert.deepEqual(report.entries.map((entry) => entry.key), ["katago-web:current-game:v1", "katago-web:game-archives:v1", "katago-web:legacy-backup"]);
+  assert.deepEqual(report.entries[0].moveCounts, [2]);
+  assert.deepEqual(report.entries[1].moveCounts, [3, 0]);
+  assert.equal(report.entries[2].jsonStatus, "invalid-json");
+  assert.equal(JSON.stringify([...values.entries()]), before);
+  assert.equal(JSON.stringify(report).includes("do not inspect"), false);
+  assert.equal(JSON.stringify(report).includes("private-data"), false);
+});
+
+test("related storage inventory reports unavailable storage without throwing", () => {
+  assert.deepEqual(inspectRelatedStorageKeys({ get length() { throw new Error("blocked"); } }), { storageAvailable: false, entries: [] });
 });

@@ -80,3 +80,24 @@ test("manual referee warnings survive reload and independent archive restore", a
   await expect(page.locator("#referee-log")).toContainText("黑 0 次 · 白 1 次");
   await expect(page.locator("#referee-log")).toContainText("测试：裁判记录白方警告");
 });
+
+
+test("manual referee warning survives SGF export and re-import", async ({ page }) => {
+  await page.goto("/");
+  const reason = "SGF round-trip warning ] with \\ slash";
+  await page.locator("#referee-warning-color").selectOption("black");
+  await page.locator("#referee-warning-reason").fill(reason);
+  await page.locator("#record-referee-warning").click();
+  await expect(page.locator("#referee-log")).toContainText("黑 1 次 · 白 0 次");
+
+  const downloadPromise = page.waitForEvent("download");
+  await page.locator("#export-sgf").click();
+  const download = await downloadPromise;
+  const filePath = await download.path();
+  expect(filePath).toBeTruthy();
+
+  await page.locator("#import-sgf").setInputFiles(filePath);
+  await expect(page.locator("#message")).toContainText("已导入并存档");
+  await expect(page.locator("#referee-log")).toContainText("黑 1 次 · 白 0 次");
+  await expect(page.locator("#referee-log")).toContainText(reason);
+});

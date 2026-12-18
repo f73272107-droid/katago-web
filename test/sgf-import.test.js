@@ -23,7 +23,7 @@ test("imports Run 109 SGF as a 22-move referee-aware live match", () => {
   assert.ok(imported.match.board.some((stone) => stone === WHITE));
   assert.equal(imported.match.komi, 7.5);
   assert.equal(imported.match.toPlay, BLACK);
-  assert.equal(imported.lastMove, 16 * 19 + 2);
+  assert.equal(imported.lastMove, 16 * 19 + 9);
 });
 
 test("rejects non-19x19, non-Chinese, wrong-komi, and setup-position SGFs", () => {

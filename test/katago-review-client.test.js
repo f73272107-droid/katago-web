@@ -1,6 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { requestKataGoReview } from "../src/katago-review-client.js";
+import {
+  requestKataGoReview, fetchKataGoReviewResult, validateKataGoReviewResult,
+} from "../src/katago-review-client.js";
 
 const validReview = [
   { turnNumber: 0, currentPlayer: "B", blackWinrate: 0.5, blackScoreLead: 0, visits: 1001 },
@@ -9,6 +11,7 @@ const validReview = [
 
 test("submits a full-review request and returns every BLACK-perspective turn", async () => {
   const calls = [];
+  const queuedIds = [];
   const fetchImpl = async (url, options = {}) => {
     calls.push({ url, options });
     if (url.endsWith("/api/katago/review")) {
@@ -18,8 +21,9 @@ test("submits a full-review request and returns every BLACK-perspective turn", a
   };
   const result = await requestKataGoReview("https://worker.example/", {
     nextPlayer: "W", moves: [{ color: "B", vertex: "D4" }],
-  }, { fetchImpl, pollIntervalMs: 0, timeoutMs: 1000 });
+  }, { fetchImpl, pollIntervalMs: 0, timeoutMs: 1000, onQueued: (id) => queuedIds.push(id) });
   assert.equal(result.requestId, "review-1");
+  assert.deepEqual(queuedIds, ["review-1"]);
   assert.equal(result.review.length, 2);
   assert.equal(result.review[1].blackWinrate, 0.61);
   assert.equal(calls.length, 2);
@@ -55,4 +59,29 @@ test("surfaces failed tasks and rejects non-HTTPS configuration", async () => {
     fetchImpl, pollIntervalMs: 0, timeoutMs: 1000,
   }), /engine unavailable/);
   await assert.rejects(() => requestKataGoReview("http://worker.example", { nextPlayer: "B", moves: [] }), /HTTPS/);
+});
+
+test("recovers a completed review by its saved request ID", async () => {
+  const requestId = "d0897eee-6aa6-43fd-a0a7-adf81e903b46";
+  const fetchImpl = async (url, options) => {
+    assert.match(url, new RegExp(requestId));
+    assert.equal(options.cache, "no-store");
+    return new Response(JSON.stringify({
+      status: "completed", reviewPerspective: "BLACK", review: validReview,
+    }));
+  };
+  const result = await fetchKataGoReviewResult(
+    "https://worker.example", requestId, 2, fetchImpl,
+  );
+  assert.equal(result.requestId, requestId);
+  assert.equal(result.review.length, 2);
+  assert.equal(validateKataGoReviewResult(result, 2, requestId).review[1].turnNumber, 1);
+});
+
+test("does not treat an unfinished saved request as a completed review", async () => {
+  const fetchImpl = async () => new Response(JSON.stringify({ status: "running" }));
+  const result = await fetchKataGoReviewResult(
+    "https://worker.example", "d0897eee-6aa6-43fd-a0a7-adf81e903b46", 2, fetchImpl,
+  );
+  assert.equal(result, null);
 });

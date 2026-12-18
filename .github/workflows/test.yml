@@ -1,10 +1,11 @@
 name: Tests
+# Trigger refresh for PR 17 after base-branch workflow filter update
 
 on:
   push:
     branches: [main]
   pull_request:
-    branches: [main]
+    branches: [main, feature/sgf-import-run109-20261218]
 
 jobs:
   test:

@@ -136,7 +136,10 @@ test("imports immediate-ko recapture ruling and restores its warning and lost tu
   assert.equal(rejected.event.type, "immediate-ko-recapture");
   const payload = `KATAGO_REFEREE_EVENT:${JSON.stringify(rejected.event)}`;
   const sgf = `(;FF[4]GM[1]CA[UTF-8]SZ[19]RU[Chinese]KM[7.5]${nodes.join("")};C[${payload}];B[dd])`;
-  const imported = buildImportedSgf(new TextEncoder().encode(sgf));
+  assert.ok(sgf.includes(";B[ab]"), sgf);
+  let imported;
+  try { imported = buildImportedSgf(new TextEncoder().encode(sgf)); }
+  catch (error) { throw new Error(`${error.message}; SGF=${sgf}`); }
 
   assert.equal(imported.match.moveNumber, 11);
   assert.equal(imported.match.refereeWarnings[WHITE], 1);

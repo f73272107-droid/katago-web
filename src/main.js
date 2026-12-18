@@ -125,7 +125,8 @@ function undoMove() {
   engineMoves.splice(0, engineMoves.length, ...previous.engineMoves);
   messageElement.textContent = "已悔棋，恢复到上一步之前的局面。";
   render();
-  undoButton.disabled = undoHistory.length === 0;
+  undoButton.disabled = readOnlyPreview || undoHistory.length === 0;
+  document.querySelector("#new-game").disabled = readOnlyPreview;
   if (exportSgfButton) exportSgfButton.disabled = engineMoves.length === 0;
 }
 
@@ -169,6 +170,7 @@ function renderBoard() {
     const { x, y } = indexToPoint(index);
     const button = document.createElement("button");
     button.type = "button";
+    button.disabled = readOnlyPreview;
     button.className = "point";
     button.dataset.index = String(index);
     if ([3, 9, 15].includes(x) && [3, 9, 15].includes(y)) button.classList.add("hoshi");
@@ -192,6 +194,11 @@ function renderBoard() {
 
 function renderActions() {
   actionsElement.replaceChildren();
+  if (readOnlyPreview) {
+    addAction("只读预览：棋局操作已禁用", "preview-readonly", "secondary", true);
+    actionsElement.querySelector('[data-action="preview-readonly"]').disabled = true;
+    return;
+  }
   if (match.phase === "playing") {
     addAction("停着", "pass", "secondary");
     if (readOnlyPreview) {
@@ -292,6 +299,7 @@ function toggleDeadGroup(index) {
 }
 
 boardElement.addEventListener("click", (event) => {
+  if (readOnlyPreview) return;
   const point = event.target.closest("button[data-index]");
   if (!point) return;
   const index = Number(point.dataset.index);
@@ -329,6 +337,7 @@ boardElement.addEventListener("click", (event) => {
 });
 
 actionsElement.addEventListener("click", async (event) => {
+  if (readOnlyPreview) return;
   const action = event.target.closest("button[data-action]")?.dataset.action;
   if (!action) return;
   try {
@@ -544,9 +553,13 @@ importPreviewStateButton?.addEventListener("click", () => {
 });
 exportSgfButton?.addEventListener("click", exportSgf);
 
-document.querySelector("#undo").addEventListener("click", undoMove);
+document.querySelector("#undo").addEventListener("click", () => {
+  if (readOnlyPreview) return;
+  undoMove();
+});
 
 document.querySelector("#new-game").addEventListener("click", () => {
+  if (readOnlyPreview) return;
   undoHistory.length = 0;
   engineMoves.length = 0;
   match = createMatch();

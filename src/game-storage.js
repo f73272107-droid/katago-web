@@ -83,7 +83,7 @@ export function saveGameArchive(state, reviewResult = null, storage) {
     const signature = JSON.stringify({ moves, refereeActions });
     const existing = archives.findIndex((item) => item.signature === signature);
     const archive = {
-      id: existing >= 0 ? archives[existing].id : `game-${Date.now()}-${moves.length}`,
+      id: existing >= 0 ? archives[existing].id : `game-${Date.now()}-${moves.length}-${archives.length}`,
       signature,
       savedAt: new Date().toISOString(),
       moveCount: moves.length,

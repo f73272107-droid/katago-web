@@ -41,7 +41,6 @@ function sampleState() {
       vertex: String.fromCharCode(65 + x + (x >= 8 ? 1 : 0)) + (19 - y),
     });
   }
-  match.history = new Set(["initial", "after-two-moves"]);
   match.deadStoneProposals = { 1: new Set([41]), 2: null };
   return {
     match,
@@ -121,6 +120,26 @@ test("22-move archive restoration rejects a board that does not match its move r
 
   assert.equal(loadGameArchives(storage)[0].moveCount, 2);
   assert.equal(loadGameArchive(archiveId, storage), null);
+});
+
+test("archive restoration rejects tampered replay-derived match state", () => {
+  const corruptions = [
+    (match) => { match.toPlay = match.toPlay === BLACK ? 2 : BLACK; },
+    (match) => { match.captures[BLACK] += 1; },
+    (match) => { match.consecutivePasses += 1; },
+    (match) => { match.positionHistory[0] = "corrupted-position"; },
+    (match) => { match.moveHistory[0].point += 1; },
+  ];
+
+  for (const corrupt of corruptions) {
+    const storage = makeStorage();
+    assert.equal(saveGameArchive(sampleState(), null, storage), true);
+    const archives = JSON.parse(storage.getItem(GAME_ARCHIVES_KEY));
+    const archiveId = archives[0].id;
+    corrupt(archives[0].state.match);
+    storage.setItem(GAME_ARCHIVES_KEY, JSON.stringify(archives));
+    assert.equal(loadGameArchive(archiveId, storage), null);
+  }
 });
 
 test("archive restoration accepts a board that exactly matches replayed moves", () => {

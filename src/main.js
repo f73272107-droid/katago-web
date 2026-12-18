@@ -3,7 +3,7 @@ import {
 } from "./game.js";
 import { requestKataGoMove } from "./katago-client.js";
 import { requestKataGoReview, recoverKataGoReview, createReviewSnapshotKey, matchesReviewSnapshot } from "./katago-review-client.js";
-import { loadGameState, saveGameState } from "./game-storage.js";
+import { GAME_STORAGE_KEY, deserializeGameState, loadGameState, saveGameState } from "./game-storage.js";
 import { recoverMovesFromUndoHistory } from "./game-history-recovery.js";
 import {
   createMatch, attemptMatchMove, passMatchTurn, ruleOnMatchRepetition,
@@ -486,6 +486,47 @@ reviewButton?.addEventListener("click", async () => {
   }
 });
 
+const exportPreviewStateButton = document.querySelector("#export-preview-state");
+const importPreviewStateButton = document.querySelector("#import-preview-state");
+const previewStateData = document.querySelector("#preview-state-data");
+const previewTransferStatus = document.querySelector("#preview-transfer-status");
+
+exportPreviewStateButton?.addEventListener("click", async () => {
+  try {
+    const raw = localStorage.getItem(GAME_STORAGE_KEY);
+    if (!raw) throw new Error("当前浏览器没有已保存的棋局。");
+    const state = JSON.parse(raw);
+    state.undoHistory = [];
+    state.reviewResult = null;
+    state.reviewedMovesKey = null;
+    const payload = JSON.stringify(state);
+    await navigator.clipboard.writeText(payload);
+    if (previewStateData) previewStateData.value = payload;
+    if (previewTransferStatus) previewTransferStatus.textContent = "恢复数据已复制。请在独立预览页面粘贴并导入；不会提交新的分析任务。";
+  } catch (error) {
+    if (previewTransferStatus) previewTransferStatus.textContent = "复制失败：" + (error?.message || "请检查浏览器剪贴板权限。");
+  }
+});
+
+importPreviewStateButton?.addEventListener("click", () => {
+  try {
+    const raw = previewStateData?.value?.trim();
+    if (!raw) throw new Error("请先粘贴恢复数据。");
+    const imported = deserializeGameState(raw);
+    if (imported.reviewRequestId) {
+      const snapshot = {
+        nextPlayer: imported.match.toPlay === BLACK ? "B" : "W",
+        moves: imported.engineMoves.map(({ color, vertex }) => ({ color, vertex })),
+      };
+      if (!matchesReviewSnapshot(imported.reviewRequestSnapshotKey, snapshot)) throw new Error("复盘任务与导入棋谱不匹配，已拒绝导入。");
+    }
+    localStorage.setItem(GAME_STORAGE_KEY, raw);
+    if (previewTransferStatus) previewTransferStatus.textContent = "导入成功，正在刷新并只读查询原复盘任务……";
+    location.reload();
+  } catch (error) {
+    if (previewTransferStatus) previewTransferStatus.textContent = "导入失败：" + (error?.message || "恢复数据无效。");
+  }
+});
 exportSgfButton?.addEventListener("click", exportSgf);
 
 document.querySelector("#undo").addEventListener("click", undoMove);

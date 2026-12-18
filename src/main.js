@@ -37,6 +37,9 @@ let lastMove = null;
 const undoHistory = [];
 const engineMoves = [];
 const workerUrl = document.querySelector('meta[name="katago-worker-url"]')?.content ?? "";
+const readOnlyPreview = document.querySelector('meta[name="katago-readonly-preview"]')?.content === "true";
+const previewModeNotice = document.querySelector("#preview-readonly-notice");
+if (readOnlyPreview && previewModeNotice) previewModeNotice.hidden = false;
 let recoveredMovesCount = 0;
 let engineBusy = false;
 let reviewBusy = false;
@@ -191,8 +194,13 @@ function renderActions() {
   actionsElement.replaceChildren();
   if (match.phase === "playing") {
     addAction("停着", "pass", "secondary");
-    addAction(engineBusy ? "KataGo 计算中…" : "KataGo AI 落子", "katago", "primary", true);
-    actionsElement.querySelector('[data-action="katago"]').disabled = engineBusy;
+    if (readOnlyPreview) {
+      addAction("只读预览：禁止发起新 AI 落子", "katago-readonly", "secondary", true);
+      actionsElement.querySelector('[data-action="katago-readonly"]').disabled = true;
+    } else {
+      addAction(engineBusy ? "KataGo 计算中…" : "KataGo AI 落子", "katago", "primary", true);
+      actionsElement.querySelector('[data-action="katago"]').disabled = engineBusy;
+    }
   } else if (match.phase === "repetition-adjudication") {
     const labels = { draw: "裁决为和棋", "no-result": "裁决为无胜负", "extra-game": "裁决为加赛", replay: "裁决为重赛" };
     for (const ruling of match.repetitionOutcomes) {
@@ -234,8 +242,10 @@ function render() {
   undoButton.disabled = undoHistory.length === 0;
   if (exportSgfButton) exportSgfButton.disabled = engineMoves.length === 0;
   if (reviewButton) {
-    reviewButton.disabled = engineMoves.length === 0 || reviewBusy || engineBusy;
-    reviewButton.textContent = reviewBusy ? "复盘计算中…" : "完整复盘";
+    reviewButton.disabled = readOnlyPreview || engineMoves.length === 0 || reviewBusy || engineBusy;
+    reviewButton.textContent = readOnlyPreview
+      ? "只读预览：仅查看旧复盘"
+      : reviewBusy ? "复盘计算中…" : "完整复盘";
   }
   refereeLogElement.textContent = [
     `警告：黑 ${match.refereeWarnings[BLACK] ?? 0} 次 · 白 ${match.refereeWarnings[WHITE] ?? 0} 次`,
@@ -322,7 +332,12 @@ actionsElement.addEventListener("click", async (event) => {
   const action = event.target.closest("button[data-action]")?.dataset.action;
   if (!action) return;
   try {
+    if (action === "katago-readonly") return;
     if (action === "katago") {
+      if (readOnlyPreview) {
+        messageElement.textContent = "只读预览模式不能发起新的 KataGo 落子请求。";
+        return;
+      }
       if (engineBusy) return;
       if (!workerUrl) throw new Error("尚未配置 KataGo Worker 地址，请先完成部署配置。");
       engineBusy = true;
@@ -448,6 +463,10 @@ function renderReview() {
 
 
 reviewButton?.addEventListener("click", async () => {
+  if (readOnlyPreview) {
+    if (reviewStatusElement) reviewStatusElement.textContent = "只读预览模式不能发起新的复盘请求；请导入已有任务查看旧结果。";
+    return;
+  }
   if (reviewBusy || engineMoves.length === 0) return;
   reviewBusy = true;
   reviewResult = null;

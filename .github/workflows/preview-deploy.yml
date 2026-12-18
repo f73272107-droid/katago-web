@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - preview/pr13-readonly
+      - fix/review-refresh-recovery
     paths:
       - "index.html"
       - "style.css"

@@ -94,6 +94,7 @@ test("preview HTML points its Worker client at the preview origin", async () => 
   const html = await response.text();
   assert.equal(response.status, 200);
   assert.ok(html.includes('name="katago-worker-url" content="' + origin + '"'));
+  assert.ok(html.includes('name="katago-readonly-preview" content="true"'));
   assert.doesNotMatch(html, /production\.example\.workers\.dev/);
 });
 

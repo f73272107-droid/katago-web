@@ -54,3 +54,29 @@ test("restoring a zero-move archive does not destroy the saved 22-move archive",
   await expect(page.locator("#board .stone")).toHaveCount(22);
   await expect(page.locator("#message")).toHaveText("已恢复 22 手棋局。");
 });
+
+
+test("manual referee warnings survive reload and independent archive restore", async ({ page }) => {
+  await page.goto("/");
+  await page.locator("#referee-warning-color").selectOption("white");
+  await page.locator("#referee-warning-reason").fill("测试：裁判记录白方警告");
+  await page.locator("#record-referee-warning").click();
+
+  await expect(page.locator("#referee-log")).toContainText("黑 0 次 · 白 1 次");
+  await expect(page.locator("#referee-log")).toContainText("测试：裁判记录白方警告");
+  await expect(page.locator("#message")).toContainText("已记录白棋一次裁判警告");
+
+  await page.reload();
+  await expect(page.locator("#referee-log")).toContainText("黑 0 次 · 白 1 次");
+  await expect(page.locator("#referee-log")).toContainText("测试：裁判记录白方警告");
+
+  await page.locator("#new-game").click();
+  await expect(page.locator("#referee-log")).toContainText("黑 0 次 · 白 0 次");
+  const archive = page.locator("#game-archive-select");
+  const warningArchive = archive.locator("option").filter({ hasText: /^0 手/ }).last();
+  await archive.selectOption(await warningArchive.getAttribute("value"));
+  await page.locator("#restore-game-archive").click();
+
+  await expect(page.locator("#referee-log")).toContainText("黑 0 次 · 白 1 次");
+  await expect(page.locator("#referee-log")).toContainText("测试：裁判记录白方警告");
+});

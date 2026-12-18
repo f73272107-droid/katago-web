@@ -107,12 +107,12 @@ function replayArchiveMoves(moves) {
         typeof move.vertex !== "string") {
       throw new TypeError(`Archived move ${index + 1} has an invalid player or vertex.`);
     }
-    if (move.vertex === "PASS") {
+    if (move.vertex === "PASS" && !move.refereeEvent) {
       match = passMatchTurn(match);
       continue;
     }
     const columns = "ABCDEFGHJKLMNOPQRST";
-    const found = /^([A-HJ-T])(\d{1,2})$/.exec(move.vertex);
+    const found = /^([A-HJ-T])(\\d{1,2})$/.exec(move.vertex);
     if (!found) throw new TypeError(`Archived move ${index + 1} has an invalid vertex.`);
     const x = columns.indexOf(found[1]);
     const y = 19 - Number(found[2]);
@@ -120,7 +120,17 @@ function replayArchiveMoves(moves) {
       throw new TypeError(`Archived move ${index + 1} is outside the board.`);
     }
     const result = attemptMatchMove(match, x, y);
-    if (!result.accepted) {
+    if (move.refereeEvent) {
+      const expected = move.refereeEvent;
+      if (result.accepted || !result.event ||
+          result.event.type !== expected.type ||
+          result.event.color !== expected.color ||
+          result.event.point !== expected.point ||
+          result.event.warningIssued !== expected.warningIssued ||
+          result.event.turnForfeited !== expected.turnForfeited) {
+        throw new TypeError(`Archived referee event ${index + 1} does not match the rules engine.`);
+      }
+    } else if (!result.accepted) {
       throw new TypeError(`Archived move ${index + 1} is rejected by the rules engine.`);
     }
     match = result.game;

@@ -119,7 +119,7 @@ test("imports immediate-ko recapture ruling and restores its warning and lost tu
     const attempt = attemptMatchMove(match, x, y);
     assert.equal(attempt.accepted, true);
     match = attempt.game;
-    nodes.push(`;\${color}[\${String.fromCharCode(97+x)}\${String.fromCharCode(97+y)}]`);
+    nodes.push(`;${color}[${String.fromCharCode(97+x)}${String.fromCharCode(97+y)}]`);
   };
   play(0, 1, "B");
   play(1, 1, "W");
@@ -134,8 +134,8 @@ test("imports immediate-ko recapture ruling and restores its warning and lost tu
   const rejected = attemptMatchMove(match, 1, 1);
   assert.equal(rejected.accepted, false);
   assert.equal(rejected.event.type, "immediate-ko-recapture");
-  const payload = `KATAGO_REFEREE_EVENT:\${JSON.stringify(rejected.event)}`;
-  const sgf = `(;FF[4]GM[1]CA[UTF-8]SZ[19]RU[Chinese]KM[7.5]\${nodes.join("")};C[\${payload}];B[dd])`;
+  const payload = `KATAGO_REFEREE_EVENT:${JSON.stringify(rejected.event)}`;
+  const sgf = `(;FF[4]GM[1]CA[UTF-8]SZ[19]RU[Chinese]KM[7.5]${nodes.join("")};C[${payload}];B[dd])`;
   const imported = buildImportedSgf(new TextEncoder().encode(sgf));
 
   assert.equal(imported.match.moveNumber, 11);

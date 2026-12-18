@@ -108,7 +108,6 @@ test("storage write failures are reported without throwing", () => {
   assert.equal(saveGameState(sampleState(), blockedStorage), false);
 });
 
-
 test("22-move archive restoration rejects a board that does not match its move record", () => {
   const storage = makeStorage();
   const state = sampleState();
@@ -132,4 +131,12 @@ test("archive restoration accepts a board that exactly matches replayed moves", 
   assert.ok(archive);
   assert.equal(archive.state.match.moveNumber, 2);
   assert.deepEqual(archive.state.match.board, state.match.board);
+});
+
+test("archive storage write failures are reported without throwing", () => {
+  const blockedStorage = {
+    getItem() { return null; },
+    setItem() { throw new Error("storage disabled"); },
+  };
+  assert.equal(saveGameArchive(sampleState(), null, blockedStorage), false);
 });

@@ -36,11 +36,14 @@ test("browser refresh restores all 23 review positions without a new review POST
   }));
   let resultGets = 0;
   let reviewPosts = 0;
+  let releaseResult;
+  const resultGate = new Promise((resolve) => { releaseResult = resolve; });
   await page.route("https://katago-worker.f73272107.workers.dev/api/katago/**", async (route) => {
     const request = route.request();
     if (request.method() === "POST") reviewPosts += 1;
     if (request.url().endsWith("/api/katago/result/" + requestId)) {
       resultGets += 1;
+      await resultGate;
       await route.fulfill({ status: 200, contentType: "application/json",
         body: JSON.stringify({ status: "completed", reviewPerspective: "BLACK", review }) });
       return;
@@ -52,12 +55,23 @@ test("browser refresh restores all 23 review positions without a new review POST
     key: GAME_STORAGE_KEY, value: saved,
   });
   await page.reload();
-  await expect(page.locator("#review-panel")).toBeVisible();
+
+  // The review section must be present and visible while the saved result is still pending.
+  const reviewPanel = page.locator("#review-panel");
+  await expect(reviewPanel).toBeAttached();
+  await expect(reviewPanel).toBeVisible();
+  await expect(page.locator("#review-status")).toContainText("正在恢复原复盘任务");
+  expect(resultGets).toBe(1);
+  expect(reviewPosts).toBe(0);
+
+  releaseResult();
   await expect(page.locator(".review-turn")).toHaveCount(23);
   await expect(page.locator(".review-turn").last()).toContainText("第 22 局面");
   await expect(page.locator("#review-board .review-point")).toHaveCount(361);
+
+  // A second refresh renders the persisted result without another result lookup or POST.
   await page.reload();
-  await expect(page.locator("#review-panel")).toBeVisible();
+  await expect(reviewPanel).toBeVisible();
   await expect(page.locator(".review-turn")).toHaveCount(23);
   expect(resultGets).toBe(1);
   expect(reviewPosts).toBe(0);

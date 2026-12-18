@@ -28,6 +28,7 @@ test("restore button restores the selected 22-move SGF archive in a real browser
   await expect(restore).toBeEnabled();
   await restore.click();
 
+  await expect(page.locator("#archive-restore-diagnostic")).toHaveText("恢复诊断：页面已收到「恢复存档」点击事件。");
   await expect(page.locator("#move-number")).toHaveText("22");
   await expect(page.locator("#board .stone")).toHaveCount(22);
   await expect(page.locator("#message")).toHaveText("已恢复 22 手棋局。");

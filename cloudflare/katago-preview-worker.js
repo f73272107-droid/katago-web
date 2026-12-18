@@ -38,6 +38,7 @@ async function serveAsset(request, env, origin) {
   );
   const headers = new Headers(response.headers);
   headers.delete("content-length");
+  headers.delete("content-encoding");
   headers.set("cache-control", "no-store");
   headers.set("x-content-type-options", "nosniff");
   return new Response(rewritten, {

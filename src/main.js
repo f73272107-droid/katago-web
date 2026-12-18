@@ -21,6 +21,7 @@ const blackCapturesElement = document.querySelector("#black-captures");
 const whiteCapturesElement = document.querySelector("#white-captures");
 const actionsElement = document.querySelector("#actions");
 const messageElement = document.querySelector("#message");
+const archiveWarningElement = document.querySelector("#archive-warning");
 const scoreElement = document.querySelector("#score-result");
 const refereeLogElement = document.querySelector("#referee-log");
 const refereeWarningForm = document.querySelector("#referee-warning-form");
@@ -94,8 +95,11 @@ function refreshArchiveControls() {
   }
   if (archives.some((item) => item.id === selected)) archiveSelect.value = selected;
   if (restoreArchiveButton) restoreArchiveButton.disabled = !archiveSelect.value;
-  if (invalidCount > 0) {
-    messageElement.textContent = `已隐藏 ${invalidCount} 个无效或损坏的存档；有效存档仍保留，原始数据未自动删除。`;
+  if (archiveWarningElement) {
+    archiveWarningElement.hidden = invalidCount === 0;
+    archiveWarningElement.textContent = invalidCount > 0
+      ? `已隐藏 ${invalidCount} 个无效或损坏的存档；有效存档仍保留，原始数据未自动删除。`
+      : "";
   }
 }
 

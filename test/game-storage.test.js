@@ -98,3 +98,29 @@ test("storage write failures are reported without throwing", () => {
   };
   assert.equal(saveGameState(sampleState(), blockedStorage), false);
 });
+
+test("preview transfer preserves the original review identity but drops bulky undo and cached results", () => {
+  const state = {
+    version: 1,
+    ...sampleState(),
+    reviewRequestId: "34b07415-71ca-4b08-ab2c-17e07c1963b3",
+    reviewRequestSnapshotKey: JSON.stringify({
+      nextPlayer: "B",
+      moves: [{ color: "B", vertex: "R17" }, { color: "W", vertex: "D16" }],
+    }),
+    reviewResult: { review: [{ turnNumber: 0 }] },
+    reviewedMovesKey: "cached",
+  };
+  const restored = validatePreviewTransferPayload(createPreviewTransferPayload(state));
+  assert.equal(restored.reviewRequestId, state.reviewRequestId);
+  assert.equal(restored.reviewRequestSnapshotKey, state.reviewRequestSnapshotKey);
+  assert.deepEqual(restored.engineMoves, state.engineMoves);
+  assert.deepEqual(restored.undoHistory, []);
+  assert.equal(restored.reviewResult, null);
+  assert.equal(restored.reviewedMovesKey, null);
+});
+
+test("preview transfer rejects malformed and oversized payloads", () => {
+  assert.throws(() => validatePreviewTransferPayload("{broken"));
+  assert.throws(() => validatePreviewTransferPayload("x".repeat(2_000_001)));
+});

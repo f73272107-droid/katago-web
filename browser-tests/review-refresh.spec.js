@@ -18,7 +18,7 @@ test("browser refresh restores all 23 review positions without a new review POST
     match = attempt.game;
     moves.push({ color, vertex: columns[x] + (19 - y) });
   }
-  const requestId = "34b07415-71ca-4b08-ab2c-17e07c1963b3";
+  const requestId = "00000000-0000-4000-8000-000000000022";
   const saved = serializeGameState({
     version: 1,
     match, selectedDead: [], lastMove: null, undoHistory: [], engineMoves: moves,

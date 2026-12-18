@@ -34,13 +34,13 @@ export function validateKataGoReviewResult(result, expectedTurns, requestId = re
 }
 
 export async function fetchKataGoReviewResult(baseUrl, requestId, expectedTurns, fetchImpl = fetch) {
-  if (typeof baseUrl !== "string" || !/^https:\\/\\//.test(baseUrl)) {
+  if (typeof baseUrl !== "string" || !/^https:\/\/.test(baseUrl)) {
     throw new TypeError("请先配置 HTTPS 版 KataGo Worker 地址。");
   }
   if (typeof requestId !== "string" || !/^[0-9a-f-]{36}$/i.test(requestId)) {
     throw new TypeError("复盘任务编号无效。");
   }
-  const root = baseUrl.replace(/\\/$/, "");
+  const root = baseUrl.replace(/\/$/, "");
   const response = await fetchImpl(root + "/api/katago/result/" + encodeURIComponent(requestId), {
     headers: { "accept": "application/json" },
     cache: "no-store",

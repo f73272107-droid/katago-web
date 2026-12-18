@@ -184,6 +184,7 @@ test("invalid archives are hidden after replay validation while valid archives r
   await expect(page.locator("#game-archive-select option").filter({ hasText: /^1 手/ })).toHaveCount(1);
 
   await page.locator("#new-game").click();
+  await page.locator("#save-game-archive").click();
   await expect(page.locator("#game-archive-select option").filter({ hasText: /^0 手/ })).toHaveCount(1);
 
   await page.evaluate(() => {

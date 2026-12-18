@@ -1,0 +1,21 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "katago-preview-readonly",
+  "main": "cloudflare/katago-preview-worker.js",
+  "compatibility_date": "2026-12-18",
+  "workers_dev": true,
+  "observability": {
+    "enabled": true
+  },
+  "assets": {
+    "directory": "./preview-dist",
+    "binding": "ASSETS",
+    "run_worker_first": true
+  },
+  "kv_namespaces": [
+    {
+      "binding": "JOBS",
+      "id": "972fb040f3454d9b81402f604d089975"
+    }
+  ]
+}

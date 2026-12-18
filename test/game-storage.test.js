@@ -7,6 +7,7 @@ import {
   saveGameState,
   loadGameState,
   GAME_ARCHIVES_KEY,
+  loadGameArchives,
   saveGameArchive,
   loadGameArchive,
 } from "../src/game-storage.js";

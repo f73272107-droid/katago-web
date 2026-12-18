@@ -2,9 +2,23 @@ name: Browser Tests
 
 on:
   push:
-    branches: [main]
+    branches: [main, preview/pr13-readonly]
+    paths:
+      - "index.html"
+      - "src/**"
+      - "browser-tests/**"
+      - "playwright.config.js"
+      - "package.json"
+      - ".github/workflows/browser-tests.yml"
   pull_request:
-    branches: [main]
+    branches: [main, fix/review-refresh-recovery]
+    paths:
+      - "index.html"
+      - "src/**"
+      - "browser-tests/**"
+      - "playwright.config.js"
+      - "package.json"
+      - ".github/workflows/browser-tests.yml"
 
 jobs:
   browser:

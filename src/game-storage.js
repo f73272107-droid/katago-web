@@ -52,3 +52,26 @@ export function loadGameState(storage) {
     return null;
   }
 }
+
+/**
+ * Create a portable snapshot for moving a saved game between different
+ * browser origins. Undo history and cached analysis are omitted; the original
+ * review request ID and exact snapshot key are retained for GET-only recovery.
+ */
+export function createPreviewTransferPayload(state) {
+  if (!state || typeof state !== "object") throw new TypeError("Game state is required.");
+  return serializeGameState({
+    version: 1,
+    ...state,
+    undoHistory: [],
+    reviewResult: null,
+    reviewedMovesKey: null,
+  });
+}
+
+export function validatePreviewTransferPayload(raw) {
+  if (typeof raw !== "string" || raw.length > 2_000_000) {
+    throw new TypeError("Preview transfer data is missing or too large.");
+  }
+  return deserializeGameState(raw);
+}

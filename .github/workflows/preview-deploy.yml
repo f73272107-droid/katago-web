@@ -1,0 +1,79 @@
+name: Deploy isolated read-only Go Preview
+
+on:
+  push:
+    branches:
+      - preview/pr13-readonly
+      - fix/review-refresh-recovery
+    paths:
+      - "index.html"
+      - "style.css"
+      - "src/**"
+      - "cloudflare/katago-preview-worker.js"
+      - "wrangler.preview.jsonc"
+      - "test/katago-preview-worker.test.js"
+      - "test/game-storage.test.js"
+      - "docs/readonly-preview.md"
+      - ".github/workflows/preview-deploy.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: katago-readonly-preview
+  cancel-in-progress: false
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout preview branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Run complete unit suite
+        run: npm test
+      - name: Verify preview Worker syntax
+        run: node --check cloudflare/katago-preview-worker.js
+
+  deploy:
+    needs: test
+    # Temporarily hard-disabled: allow tests only; never deploy during validation.
+    if: false
+    runs-on: ubuntu-latest
+    environment:
+      name: katago-readonly-preview
+    steps:
+      - name: Checkout preview branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Build isolated static preview assets
+        shell: bash
+        run: |
+          set -euo pipefail
+          rm -rf preview-dist
+          mkdir -p preview-dist
+          cp index.html style.css preview-dist/
+          cp -R src preview-dist/src
+          test -s preview-dist/index.html
+          test -s preview-dist/src/main.js
+      - name: Deploy read-only Preview Worker
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: deploy --config wrangler.preview.jsonc
+          # Upload only to the isolated read-only preview Worker after its deploy.
+          secrets: |
+            PREVIEW_KV_READ_TOKEN
+        env:
+          PREVIEW_KV_READ_TOKEN: ${{ secrets.PREVIEW_KV_READ_TOKEN }}

@@ -3,7 +3,7 @@ import {
 } from "./game.js";
 import { requestKataGoMove } from "./katago-client.js";
 import { requestKataGoReview, recoverKataGoReview, createReviewSnapshotKey, matchesReviewSnapshot } from "./katago-review-client.js";
-import { loadGameState, saveGameState } from "./game-storage.js";
+import { GAME_STORAGE_KEY, createPreviewTransferPayload, validatePreviewTransferPayload, loadGameState, saveGameState } from "./game-storage.js";
 import { recoverMovesFromUndoHistory } from "./game-history-recovery.js";
 import {
   createMatch, attemptMatchMove, passMatchTurn, ruleOnMatchRepetition,
@@ -37,6 +37,9 @@ let lastMove = null;
 const undoHistory = [];
 const engineMoves = [];
 const workerUrl = document.querySelector('meta[name="katago-worker-url"]')?.content ?? "";
+const readOnlyPreview = document.querySelector('meta[name="katago-readonly-preview"]')?.content === "true";
+const previewModeNotice = document.querySelector("#preview-readonly-notice");
+if (readOnlyPreview && previewModeNotice) previewModeNotice.hidden = false;
 let recoveredMovesCount = 0;
 let engineBusy = false;
 let reviewBusy = false;
@@ -122,7 +125,8 @@ function undoMove() {
   engineMoves.splice(0, engineMoves.length, ...previous.engineMoves);
   messageElement.textContent = "已悔棋，恢复到上一步之前的局面。";
   render();
-  undoButton.disabled = undoHistory.length === 0;
+  undoButton.disabled = readOnlyPreview || undoHistory.length === 0;
+  document.querySelector("#new-game").disabled = readOnlyPreview;
   if (exportSgfButton) exportSgfButton.disabled = engineMoves.length === 0;
 }
 
@@ -166,6 +170,7 @@ function renderBoard() {
     const { x, y } = indexToPoint(index);
     const button = document.createElement("button");
     button.type = "button";
+    button.disabled = readOnlyPreview;
     button.className = "point";
     button.dataset.index = String(index);
     if ([3, 9, 15].includes(x) && [3, 9, 15].includes(y)) button.classList.add("hoshi");
@@ -189,10 +194,20 @@ function renderBoard() {
 
 function renderActions() {
   actionsElement.replaceChildren();
+  if (readOnlyPreview) {
+    addAction("只读预览：棋局操作已禁用", "preview-readonly", "secondary", true);
+    actionsElement.querySelector('[data-action="preview-readonly"]').disabled = true;
+    return;
+  }
   if (match.phase === "playing") {
     addAction("停着", "pass", "secondary");
-    addAction(engineBusy ? "KataGo 计算中…" : "KataGo AI 落子", "katago", "primary", true);
-    actionsElement.querySelector('[data-action="katago"]').disabled = engineBusy;
+    if (readOnlyPreview) {
+      addAction("只读预览：禁止发起新 AI 落子", "katago-readonly", "secondary", true);
+      actionsElement.querySelector('[data-action="katago-readonly"]').disabled = true;
+    } else {
+      addAction(engineBusy ? "KataGo 计算中…" : "KataGo AI 落子", "katago", "primary", true);
+      actionsElement.querySelector('[data-action="katago"]').disabled = engineBusy;
+    }
   } else if (match.phase === "repetition-adjudication") {
     const labels = { draw: "裁决为和棋", "no-result": "裁决为无胜负", "extra-game": "裁决为加赛", replay: "裁决为重赛" };
     for (const ruling of match.repetitionOutcomes) {
@@ -231,11 +246,14 @@ function render() {
     "replay-required": "需要加赛或重赛",
   })[match.phase] ?? match.phase;
   scoreElement.hidden = true;
-  undoButton.disabled = undoHistory.length === 0;
+  undoButton.disabled = readOnlyPreview || undoHistory.length === 0;
+  document.querySelector("#new-game").disabled = readOnlyPreview;
   if (exportSgfButton) exportSgfButton.disabled = engineMoves.length === 0;
   if (reviewButton) {
-    reviewButton.disabled = engineMoves.length === 0 || reviewBusy || engineBusy;
-    reviewButton.textContent = reviewBusy ? "复盘计算中…" : "完整复盘";
+    reviewButton.disabled = readOnlyPreview || engineMoves.length === 0 || reviewBusy || engineBusy;
+    reviewButton.textContent = readOnlyPreview
+      ? "只读预览：仅查看旧复盘"
+      : reviewBusy ? "复盘计算中…" : "完整复盘";
   }
   refereeLogElement.textContent = [
     `警告：黑 ${match.refereeWarnings[BLACK] ?? 0} 次 · 白 ${match.refereeWarnings[WHITE] ?? 0} 次`,
@@ -282,6 +300,7 @@ function toggleDeadGroup(index) {
 }
 
 boardElement.addEventListener("click", (event) => {
+  if (readOnlyPreview) return;
   const point = event.target.closest("button[data-index]");
   if (!point) return;
   const index = Number(point.dataset.index);
@@ -319,10 +338,16 @@ boardElement.addEventListener("click", (event) => {
 });
 
 actionsElement.addEventListener("click", async (event) => {
+  if (readOnlyPreview) return;
   const action = event.target.closest("button[data-action]")?.dataset.action;
   if (!action) return;
   try {
+    if (action === "katago-readonly") return;
     if (action === "katago") {
+      if (readOnlyPreview) {
+        messageElement.textContent = "只读预览模式不能发起新的 KataGo 落子请求。";
+        return;
+      }
       if (engineBusy) return;
       if (!workerUrl) throw new Error("尚未配置 KataGo Worker 地址，请先完成部署配置。");
       engineBusy = true;
@@ -448,6 +473,10 @@ function renderReview() {
 
 
 reviewButton?.addEventListener("click", async () => {
+  if (readOnlyPreview) {
+    if (reviewStatusElement) reviewStatusElement.textContent = "只读预览模式不能发起新的复盘请求；请导入已有任务查看旧结果。";
+    return;
+  }
   if (reviewBusy || engineMoves.length === 0) return;
   reviewBusy = true;
   reviewResult = null;
@@ -486,11 +515,52 @@ reviewButton?.addEventListener("click", async () => {
   }
 });
 
+const exportPreviewStateButton = document.querySelector("#export-preview-state");
+const importPreviewStateButton = document.querySelector("#import-preview-state");
+const previewStateData = document.querySelector("#preview-state-data");
+const previewTransferStatus = document.querySelector("#preview-transfer-status");
+
+exportPreviewStateButton?.addEventListener("click", async () => {
+  try {
+    const state = loadGameState();
+    if (!state) throw new Error("当前浏览器没有有效的已保存棋局。");
+    const payload = createPreviewTransferPayload(state);
+    await navigator.clipboard.writeText(payload);
+    if (previewStateData) previewStateData.value = payload;
+    if (previewTransferStatus) previewTransferStatus.textContent = "恢复数据已复制。请在独立预览页面粘贴并导入；不会提交新的分析任务。";
+  } catch (error) {
+    if (previewTransferStatus) previewTransferStatus.textContent = "复制失败：" + (error?.message || "请检查浏览器剪贴板权限。");
+  }
+});
+
+importPreviewStateButton?.addEventListener("click", () => {
+  try {
+    const raw = previewStateData?.value?.trim();
+    if (!raw) throw new Error("请先粘贴恢复数据。");
+    const imported = validatePreviewTransferPayload(raw);
+    if (imported.reviewRequestId) {
+      const snapshot = {
+        nextPlayer: imported.match.toPlay === BLACK ? "B" : "W",
+        moves: imported.engineMoves.map(({ color, vertex }) => ({ color, vertex })),
+      };
+      if (!matchesReviewSnapshot(imported.reviewRequestSnapshotKey, snapshot)) throw new Error("复盘任务与导入棋谱不匹配，已拒绝导入。");
+    }
+    localStorage.setItem(GAME_STORAGE_KEY, raw);
+    if (previewTransferStatus) previewTransferStatus.textContent = "导入成功，正在刷新并只读查询原复盘任务……";
+    location.reload();
+  } catch (error) {
+    if (previewTransferStatus) previewTransferStatus.textContent = "导入失败：" + (error?.message || "恢复数据无效。");
+  }
+});
 exportSgfButton?.addEventListener("click", exportSgf);
 
-document.querySelector("#undo").addEventListener("click", undoMove);
+document.querySelector("#undo").addEventListener("click", () => {
+  if (readOnlyPreview) return;
+  undoMove();
+});
 
 document.querySelector("#new-game").addEventListener("click", () => {
+  if (readOnlyPreview) return;
   undoHistory.length = 0;
   engineMoves.length = 0;
   match = createMatch();

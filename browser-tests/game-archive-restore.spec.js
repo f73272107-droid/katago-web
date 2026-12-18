@@ -101,3 +101,26 @@ test("manual referee warning survives SGF export and re-import", async ({ page }
   await expect(page.locator("#referee-log")).toContainText("黑 1 次 · 白 0 次");
   await expect(page.locator("#referee-log")).toContainText(reason);
 });
+
+
+test("automatic referee ruling exports and re-imports without becoming a pass", async ({ page }) => {
+  await page.goto("/");
+  for (const index of [19, 21, 1, 39]) {
+    await page.locator(`#board button[data-index="${index}"]`).click();
+    if (index !== 39) await page.locator('#actions button[data-action="pass"]').click();
+  }
+  await page.locator('#board button[data-index="20"]').click();
+  await expect(page.locator("#referee-log")).toContainText("forbidden-intersection");
+  await expect(page.locator("#move-number")).toHaveText("8");
+
+  const downloadPromise = page.waitForEvent("download");
+  await page.locator("#export-sgf").click();
+  const download = await downloadPromise;
+  const filePath = await download.path();
+  expect(filePath).toBeTruthy();
+  await page.locator("#import-sgf").setInputFiles(filePath);
+  await expect(page.locator("#message")).toContainText("已导入并存档");
+  await expect(page.locator("#referee-log")).toContainText("forbidden-intersection");
+  await expect(page.locator("#move-number")).toHaveText("8");
+  await expect(page.locator("#turn")).toContainText("黑棋行棋");
+});

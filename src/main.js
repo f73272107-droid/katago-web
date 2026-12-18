@@ -656,7 +656,7 @@ inspectArchivesButton?.addEventListener("click", () => {
     ...report.entries.map((entry) => `第 ${entry.index} 条：${entry.moveCount === null ? "无法读取手数" : entry.moveCount + " 手"}；${entry.valid ? "通过回放验证" : "未通过回放验证"}`),
     "诊断只读；没有修改或删除任何存档。"
   ];
-  archiveInspectionElement.textContent = lines.join("\\n");
+  archiveInspectionElement.textContent = lines.join("\n");
 });
 
 saveArchiveButton?.addEventListener("click", () => {

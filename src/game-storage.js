@@ -75,7 +75,12 @@ function readRawGameArchives(storage) {
 }
 
 export function loadGameArchives(storage) {
-  return readRawGameArchives(storage).filter((item) => validateGameArchive(item));
+  const archives = [];
+  for (const item of readRawGameArchives(storage)) {
+    const validated = validateGameArchive(item);
+    if (validated) archives.push(validated);
+  }
+  return archives;
 }
 
 export function loadGameArchiveList(storage) {

@@ -52,3 +52,58 @@ export function loadGameState(storage) {
     return null;
   }
 }
+
+
+export const GAME_ARCHIVES_KEY = "katago-web:game-archives:v1";
+
+export function loadGameArchives(storage) {
+  try {
+    const targetStorage = storage ?? globalThis.localStorage;
+    const raw = targetStorage.getItem(GAME_ARCHIVES_KEY);
+    if (!raw) return [];
+    const archives = JSON.parse(raw);
+    return Array.isArray(archives) ? archives.filter((item) =>
+      item && typeof item.id === "string" && item.state &&
+      item.state.match && Array.isArray(item.state.engineMoves)
+    ) : [];
+  } catch {
+    return [];
+  }
+}
+
+export function saveGameArchive(state, reviewResult = null, storage) {
+  try {
+    const targetStorage = storage ?? globalThis.localStorage;
+    const archives = loadGameArchives(targetStorage);
+    const moves = Array.isArray(state.engineMoves) ? state.engineMoves : [];
+    const signature = JSON.stringify(moves);
+    const existing = archives.findIndex((item) => item.signature === signature);
+    const archive = {
+      id: existing >= 0 ? archives[existing].id : `game-${Date.now()}-${moves.length}`,
+      signature,
+      savedAt: new Date().toISOString(),
+      moveCount: moves.length,
+      state: JSON.parse(serializeGameState({ version: 1, ...state })),
+      reviewResult,
+    };
+    if (existing >= 0) archives.splice(existing, 1);
+    archives.unshift(archive);
+    targetStorage.setItem(GAME_ARCHIVES_KEY, JSON.stringify(archives.slice(0, 20)));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export function loadGameArchive(id, storage) {
+  const archive = loadGameArchives(storage).find((item) => item.id === id);
+  if (!archive) return null;
+  try {
+    return {
+      ...archive,
+      state: deserializeGameState(JSON.stringify(archive.state)),
+    };
+  } catch {
+    return null;
+  }
+}

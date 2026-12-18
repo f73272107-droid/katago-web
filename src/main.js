@@ -38,7 +38,7 @@ const restoreArchiveButton = document.querySelector("#restore-game-archive");
 // Independent capture-phase diagnostic: confirms whether the browser click reaches the page,
 // even if the restore button's own handler does not run.
 const archiveRestoreDiagnosticElement = document.querySelector("#archive-restore-diagnostic");
-document.addEventListener("click", (event) => {
+document.addEventListener?.("click", (event) => {
   if (!event.target?.closest?.("#restore-game-archive")) return;
   if (archiveRestoreDiagnosticElement) {
     archiveRestoreDiagnosticElement.textContent = "恢复诊断：页面已收到「恢复存档」点击事件。";

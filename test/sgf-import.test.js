@@ -149,3 +149,67 @@ test("imports immediate-ko recapture ruling and restores its warning and lost tu
   assert.equal(imported.engineMoves[10].vertex, "D16");
   assert.equal(imported.match.toPlay, WHITE);
 });
+
+
+test("round-trips interleaved manual warnings and automatic referee rulings in SGF order", () => {
+  let match = createMatch();
+  const nodes = [];
+  const expectedActions = [];
+  const appendManualWarning = (color, reason) => {
+    const next = issueMatchWarning(match, color, reason, { source: "sgf-mixed-round-trip" });
+    const event = next.refereeEvents.at(-1);
+    nodes.push(`;C[${`KATAGO_REFEREE_ACTION:${JSON.stringify(event)}`.replace(/\\\\/g, "\\\\\\\\").replace(/\\]/g, "\\\\]")}]`);
+    expectedActions.push({ afterMoveCount: engineMoveCount, event });
+    match = next;
+  };
+  let engineMoveCount = 0;
+  const play = (x, y, color) => {
+    const attempt = attemptMatchMove(match, x, y);
+    assert.equal(attempt.accepted, true);
+    match = attempt.game;
+    nodes.push(`; ${color}[${String.fromCharCode(97+x)}${String.fromCharCode(97+y)}]`.replace("; ", ";"));
+    engineMoveCount += 1;
+  };
+  const pass = () => {
+    const color = match.toPlay === BLACK ? "B" : "W";
+    match = passMatchTurn(match);
+    nodes.push(`; ${color}[]`.replace("; ", ";"));
+    engineMoveCount += 1;
+  };
+
+  play(0, 1, "B");
+  appendManualWarning(WHITE, "white warning before automatic ruling");
+  pass();
+  play(2, 1, "B");
+  pass();
+  play(1, 0, "B");
+  pass();
+  play(1, 2, "B");
+
+  const rejected = attemptMatchMove(match, 1, 1);
+  assert.equal(rejected.accepted, false);
+  assert.equal(rejected.event.type, "forbidden-intersection");
+  const automaticEvent = rejected.event;
+  nodes.push(`;C[KATAGO_REFEREE_EVENT:${JSON.stringify(automaticEvent)}]`);
+  match = rejected.game;
+  engineMoveCount += 1;
+
+  appendManualWarning(BLACK, "black warning after automatic ruling");
+  play(3, 3, "B");
+
+  const sgf = `(;FF[4]GM[1]CA[UTF-8]SZ[19]RU[Chinese]KM[7.5]${nodes.join("")})`;
+  const imported = buildImportedSgf(new TextEncoder().encode(sgf));
+
+  assert.equal(imported.match.moveNumber, match.moveNumber);
+  assert.equal(imported.match.toPlay, match.toPlay);
+  assert.deepEqual(imported.match.refereeEvents, match.refereeEvents);
+  assert.deepEqual(imported.refereeActions.map(({ afterMoveCount, event }) => ({ afterMoveCount, event })), [
+    { afterMoveCount: 1, event: expectedActions[0].event },
+    { afterMoveCount: 8, event: expectedActions[1].event },
+  ]);
+  assert.equal(imported.engineMoves.length, engineMoveCount);
+  assert.equal(imported.engineMoves[7].refereeEvent.type, "forbidden-intersection");
+  assert.equal(imported.engineMoves[8].vertex, "D16");
+  assert.equal(imported.match.refereeWarnings[WHITE], 1);
+  assert.equal(imported.match.refereeWarnings[BLACK], 1);
+});

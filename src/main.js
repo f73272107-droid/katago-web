@@ -101,6 +101,20 @@ function archiveCurrentGame() {
   return saved;
 }
 
+function startNewGame() {
+  if (!archiveCurrentGame()) {
+    messageElement.textContent = "当前棋局自动存档失败，已取消新建；原棋局保持不变。请先检查浏览器存储空间或权限。";
+    return false;
+  }
+  undoHistory.length = 0;
+  engineMoves.length = 0;
+  refereeActions.length = 0;
+  match = createMatch();
+  selectedDead = new Set();
+  lastMove = null;
+  return true;
+}
+
 function persistCurrentGame() {
   saveGameState({
     match,
@@ -490,13 +504,7 @@ actionsElement.addEventListener("click", async (event) => {
       scoreElement.hidden = false;
       scoreElement.textContent = `黑：${result.black} 目；白：${result.white} 目（贴目 ${result.komi}）；警告扣分：黑 ${result.warningPenalties[BLACK]}、白 ${result.warningPenalties[WHITE]}。 ${result.winner === BLACK ? "黑胜" : result.winner === WHITE ? "白胜" : "和棋"}。`;
     } else if (action === "new") {
-      archiveCurrentGame();
-      undoHistory.length = 0;
-      engineMoves.length = 0;
-      refereeActions.length = 0;
-      match = createMatch();
-      selectedDead = new Set();
-      lastMove = null;
+      if (!startNewGame()) return;
     }
     if (match.phase !== "scoring") selectedDead.clear();
     render();
@@ -623,14 +631,7 @@ saveArchiveButton?.addEventListener("click", () => {
 document.querySelector("#undo").addEventListener("click", undoMove);
 
 document.querySelector("#new-game").addEventListener("click", () => {
-  archiveCurrentGame();
-  undoHistory.length = 0;
-  engineMoves.length = 0;
-  refereeActions.length = 0;
-  match = createMatch();
-  selectedDead = new Set();
-  lastMove = null;
-  render();
+  if (startNewGame()) render();
 });
 
 restoreArchiveButton?.addEventListener("click", () => {

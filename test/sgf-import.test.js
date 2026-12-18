@@ -110,3 +110,39 @@ test("imports automatic forbidden-intersection rulings as non-move SGF comments"
   assert.equal(imported.engineMoves[7].refereeEvent.type, "forbidden-intersection");
   assert.equal(imported.engineMoves[8].vertex, "D16");
 });
+
+
+test("imports immediate-ko recapture ruling and restores its warning and lost turn", () => {
+  let match = createMatch();
+  const nodes = [];
+  const play = (x, y, color) => {
+    const attempt = attemptMatchMove(match, x, y);
+    assert.equal(attempt.accepted, true);
+    match = attempt.game;
+    nodes.push(`;\${color}[\${String.fromCharCode(97+x)}\${String.fromCharCode(97+y)}]`);
+  };
+  play(0, 1, "B");
+  play(1, 1, "W");
+  play(2, 1, "B");
+  play(0, 2, "W");
+  play(1, 0, "B");
+  play(2, 2, "W");
+  match = passMatchTurn(match);
+  nodes.push(";B[]");
+  play(1, 3, "W");
+  play(1, 2, "B");
+  const rejected = attemptMatchMove(match, 1, 1);
+  assert.equal(rejected.accepted, false);
+  assert.equal(rejected.event.type, "immediate-ko-recapture");
+  const payload = `KATAGO_REFEREE_EVENT:\${JSON.stringify(rejected.event)}`;
+  const sgf = `(;FF[4]GM[1]CA[UTF-8]SZ[19]RU[Chinese]KM[7.5]\${nodes.join("")};C[\${payload}];B[dd])`;
+  const imported = buildImportedSgf(new TextEncoder().encode(sgf));
+
+  assert.equal(imported.match.moveNumber, 11);
+  assert.equal(imported.match.refereeWarnings[WHITE], 1);
+  assert.equal(imported.match.refereeEvents[0].type, "immediate-ko-recapture");
+  assert.equal(imported.match.refereeEvents[0].turnForfeited, true);
+  assert.equal(imported.engineMoves[9].refereeEvent.type, "immediate-ko-recapture");
+  assert.equal(imported.engineMoves[10].vertex, "D16");
+  assert.equal(imported.match.toPlay, WHITE);
+});

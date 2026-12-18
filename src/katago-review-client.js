@@ -34,7 +34,7 @@ export function validateKataGoReviewResult(result, expectedTurns, requestId = re
 }
 
 export async function fetchKataGoReviewResult(baseUrl, requestId, expectedTurns, fetchImpl = fetch) {
-  if (typeof baseUrl !== "string" || !/^https:\/\/.test(baseUrl)) {
+  if (typeof baseUrl !== "string" || !/^https:\/\//.test(baseUrl)) {
     throw new TypeError("请先配置 HTTPS 版 KataGo Worker 地址。");
   }
   if (typeof requestId !== "string" || !/^[0-9a-f-]{36}$/i.test(requestId)) {

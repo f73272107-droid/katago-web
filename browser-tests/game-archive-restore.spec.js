@@ -46,7 +46,8 @@ test("restoring a zero-move archive does not destroy the saved 22-move archive",
   await expect(page.locator("#move-number")).toHaveText("0");
   await expect(page.locator("#message")).toHaveText("已恢复 0 手棋局。");
 
-  await archive.selectOption({ label: /^22 手/ });
+  const archive22 = await archive.locator("option").filter({ hasText: /^22 手/ }).getAttribute("value");
+  await archive.selectOption(archive22);
   await page.locator("#restore-game-archive").click();
   await expect(page.locator("#move-number")).toHaveText("22");
   await expect(page.locator("#board .stone")).toHaveCount(22);

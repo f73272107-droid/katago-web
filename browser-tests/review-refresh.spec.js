@@ -47,10 +47,11 @@ test("browser refresh restores all 23 review positions without a new review POST
     }
     await route.fulfill({ status: 500, contentType: "application/json", body: JSON.stringify({ error: "Unexpected KataGo endpoint" }) });
   });
-  await page.addInitScript(({ key, value }) => localStorage.setItem(key, value), {
+  await page.goto("/");
+  await page.evaluate(({ key, value }) => localStorage.setItem(key, value), {
     key: GAME_STORAGE_KEY, value: saved,
   });
-  await page.goto("/");
+  await page.reload();
   await expect(page.locator("#review-panel")).toBeVisible();
   await expect(page.locator(".review-turn")).toHaveCount(23);
   await expect(page.locator(".review-turn").last()).toContainText("第 22 局面");
@@ -81,10 +82,11 @@ test("same move count with a different snapshot never queries the saved requestI
     apiCalls += 1;
     await route.fulfill({ status: 500, contentType: "application/json", body: "{}" });
   });
-  await page.addInitScript(({ key, value }) => localStorage.setItem(key, value), {
+  await page.goto("/");
+  await page.evaluate(({ key, value }) => localStorage.setItem(key, value), {
     key: GAME_STORAGE_KEY, value: saved,
   });
-  await page.goto("/");
+  await page.reload();
   await expect(page.locator("#review-panel")).toBeVisible();
   await expect(page.locator("#review-status")).toContainText("快照不完全一致");
   expect(apiCalls).toBe(0);

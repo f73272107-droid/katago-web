@@ -3,7 +3,7 @@ import {
 } from "./game.js";
 import { requestKataGoMove } from "./katago-client.js";
 import { requestKataGoReview } from "./katago-review-client.js";
-import { loadGameState, saveGameState, loadGameArchives, loadGameArchiveList, loadGameArchive, saveGameArchive, inspectGameArchiveStorage, inspectCurrentGameStorage } from "./game-storage.js";
+import { loadGameState, saveGameState, loadGameArchives, loadGameArchiveList, loadGameArchive, saveGameArchive, inspectGameArchiveStorage, inspectCurrentGameStorage, inspectRelatedStorageKeys } from "./game-storage.js";
 import { recoverMovesFromUndoHistory } from "./game-history-recovery.js";
 import { buildImportedSgf } from "./sgf-import.js";
 import {
@@ -44,6 +44,8 @@ const inspectArchivesButton = document.querySelector("#inspect-game-archives");
 const archiveInspectionElement = document.querySelector("#archive-inspection");
 const inspectCurrentGameButton = document.querySelector("#inspect-current-game");
 const currentGameInspectionElement = document.querySelector("#current-game-inspection");
+const inspectRelatedStorageButton = document.querySelector("#inspect-related-storage");
+const relatedStorageInspectionElement = document.querySelector("#related-storage-inspection");
 
 // Independent capture-phase diagnostic: confirms whether the browser click reaches the page,
 // even if the restore button's own handler does not run.
@@ -659,6 +661,24 @@ inspectArchivesButton?.addEventListener("click", () => {
     "诊断只读；没有修改或删除任何存档。"
   ];
   archiveInspectionElement.textContent = lines.join("\n");
+});
+
+
+inspectRelatedStorageButton?.addEventListener("click", () => {
+  if (!relatedStorageInspectionElement) return;
+  const report = inspectRelatedStorageKeys();
+  relatedStorageInspectionElement.hidden = false;
+  if (!report.storageAvailable) { relatedStorageInspectionElement.textContent = "无法读取浏览器本地存储；没有修改或删除任何数据。"; return; }
+  if (report.entries.length === 0) { relatedStorageInspectionElement.textContent = "没有发现 katago-web: 前缀的本地存储键。没有读取其他应用的数据，也没有修改或删除任何数据。"; return; }
+  const lines = ["发现本系统相关存储键：" + report.entries.length + " 个"];
+  for (const entry of report.entries) {
+    const size = entry.characterCount === null ? "大小未知" : entry.characterCount + " 个字符";
+    const records = entry.recordCount === null ? "记录数未识别" : entry.recordCount + " 条记录";
+    const moves = entry.moveCounts.length ? "；棋谱手数：" + entry.moveCounts.map((count) => count === null ? "未知" : count + "手").join("、") : "";
+    lines.push(entry.key + "｜" + (entry.readable ? size : "无法读取") + "｜" + entry.jsonStatus + "｜" + records + moves);
+  }
+  lines.push("安全范围：只检查 katago-web: 前缀键名及必要的结构摘要，不显示存储内容。", "诊断只读；没有修改或删除任何数据。");
+  relatedStorageInspectionElement.textContent = lines.join("\n");
 });
 
 inspectCurrentGameButton?.addEventListener("click", () => {

@@ -2,7 +2,9 @@ import {
   BOARD_SIZE, EMPTY, BLACK, WHITE, getGroup,
 } from "./game.js";
 import { requestKataGoMove } from "./katago-client.js";
-import { requestKataGoReview } from "./katago-review-client.js";
+import {
+  requestKataGoReview, fetchKataGoReviewResult, validateKataGoReviewResult,
+} from "./katago-review-client.js";
 import { loadGameState, saveGameState } from "./game-storage.js";
 import { recoverMovesFromUndoHistory } from "./game-history-recovery.js";
 import { buildImportedSgf } from "./sgf-import.js";
@@ -46,6 +48,59 @@ let reviewResult = null;
 let selectedReviewTurn = 0;
 let reviewedMovesKey = null;
 
+const REVIEW_CACHE_KEY = "katago-web:review-cache:v1";
+const LEGACY_22_MOVE_RECOVERY = {
+  requestId: "d0897eee-6aa6-43fd-a0a7-adf81e903b46",
+  snapshot: {
+    nextPlayer: "B",
+    moves: [
+      ["B", "R16"], ["W", "D4"], ["B", "D17"], ["W", "R4"],
+      ["B", "D14"], ["W", "P4"], ["B", "P16"], ["W", "O16"],
+      ["B", "O15"], ["W", "P17"], ["B", "P15"], ["W", "Q17"],
+      ["B", "N16"], ["W", "O17"], ["B", "R17"], ["W", "N17"],
+      ["B", "C3"], ["W", "D3"], ["B", "C4"], ["W", "D5"],
+      ["B", "B6"], ["W", "K3"],
+    ].map(([color, vertex]) => ({ color, vertex })),
+  },
+};
+
+function currentReviewSnapshot() {
+  return {
+    nextPlayer: match.toPlay === BLACK ? "B" : "W",
+    moves: engineMoves.map(({ color, vertex }) => ({ color, vertex })),
+  };
+}
+
+function reviewSnapshotKey(snapshot) {
+  return JSON.stringify(snapshot);
+}
+
+function readReviewCache() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(REVIEW_CACHE_KEY) || "null");
+    if (!saved || saved.version !== 1 || typeof saved.requestId !== "string" ||
+        !saved.snapshot || !Array.isArray(saved.snapshot.moves)) return null;
+    return saved;
+  } catch {
+    return null;
+  }
+}
+
+function writeReviewCache(snapshot, requestId, result = null) {
+  try {
+    localStorage.setItem(REVIEW_CACHE_KEY, JSON.stringify({
+      version: 1, snapshot, snapshotKey: reviewSnapshotKey(snapshot), requestId, result,
+    }));
+  } catch {
+    if (reviewStatusElement) reviewStatusElement.textContent =
+      "浏览器存储不可用；本次复盘结果可能无法在刷新后保留。";
+  }
+}
+
+function clearReviewCache() {
+  try { localStorage.removeItem(REVIEW_CACHE_KEY); } catch { /* storage may be disabled */ }
+}
+
 // Restore the complete match, including Sets used by repetition and scoring rules.
 const restoredGame = loadGameState();
 if (restoredGame) {
@@ -61,6 +116,13 @@ if (restoredGame) {
       recoveredMovesCount = recoveredMoves.length;
     }
   }
+}
+
+const restoredSnapshot = currentReviewSnapshot();
+if (!readReviewCache() &&
+    reviewSnapshotKey(restoredSnapshot) === reviewSnapshotKey(LEGACY_22_MOVE_RECOVERY.snapshot)) {
+  // One-time recovery of the already completed 22-move review, matched to the exact Actions input.
+  writeReviewCache(LEGACY_22_MOVE_RECOVERY.snapshot, LEGACY_22_MOVE_RECOVERY.requestId);
 }
 
 function persistCurrentGame() {
@@ -201,9 +263,14 @@ function renderActions() {
 }
 
 function render() {
+  const cachedReview = readReviewCache();
+  if (cachedReview && cachedReview.snapshotKey !== reviewSnapshotKey(currentReviewSnapshot())) {
+    clearReviewCache();
+  }
   if (reviewResult && reviewedMovesKey !== JSON.stringify(engineMoves)) {
     reviewResult = null;
     reviewedMovesKey = null;
+    clearReviewCache();
     if (reviewPanel) reviewPanel.hidden = true;
   }
   persistCurrentGame();
@@ -469,16 +536,17 @@ reviewButton?.addEventListener("click", async () => {
   if (reviewDetailsElement) reviewDetailsElement.textContent = "";
   render();
   try {
-    const snapshot = {
-      nextPlayer: match.toPlay === BLACK ? "B" : "W",
-      moves: engineMoves.map(({ color, vertex }) => ({ color, vertex })),
-    };
-    reviewResult = await requestKataGoReview(workerUrl, snapshot, { timeoutMs: 12600000 });
+    const snapshot = currentReviewSnapshot();
+    reviewResult = await requestKataGoReview(workerUrl, snapshot, {
+      timeoutMs: 12600000,
+      onQueued: (requestId) => writeReviewCache(snapshot, requestId),
+    });
     if (JSON.stringify(engineMoves) !== JSON.stringify(snapshot.moves)) {
       reviewResult = null;
       throw new Error("复盘期间棋谱发生变化，本次结果未显示。");
     }
     reviewedMovesKey = JSON.stringify(engineMoves);
+    writeReviewCache(snapshot, reviewResult.requestId, reviewResult);
     selectedReviewTurn = 0;
     if (reviewStatusElement) reviewStatusElement.textContent =
       `复盘完成：共 ${reviewResult.review.length} 个局面，统一采用黑方视角。点击下方局面可查看对应棋盘。`;
@@ -504,8 +572,40 @@ document.querySelector("#new-game").addEventListener("click", () => {
   render();
 });
 
+async function restoreSavedReview() {
+  const saved = readReviewCache();
+  const snapshot = currentReviewSnapshot();
+  if (!saved || saved.snapshotKey !== reviewSnapshotKey(snapshot)) return;
+  try {
+    reviewStatusElement.textContent = "正在恢复已完成的复盘结果…";
+    if (saved.result) {
+      reviewResult = validateKataGoReviewResult(saved.result, snapshot.moves.length + 1, saved.requestId);
+    } else {
+      reviewResult = await fetchKataGoReviewResult(workerUrl, saved.requestId, snapshot.moves.length + 1);
+      if (!reviewResult) {
+        reviewStatusElement.textContent = "复盘任务仍在处理中；刷新恢复记录已保留。";
+        return;
+      }
+      writeReviewCache(snapshot, saved.requestId, reviewResult);
+    }
+    if (reviewSnapshotKey(currentReviewSnapshot()) !== saved.snapshotKey) {
+      reviewResult = null;
+      return;
+    }
+    reviewedMovesKey = JSON.stringify(engineMoves);
+    selectedReviewTurn = 0;
+    reviewStatusElement.textContent =
+      `已恢复复盘：共 ${reviewResult.review.length} 个局面，统一采用黑方视角。`;
+    renderReview();
+  } catch (error) {
+    reviewStatusElement.textContent = "复盘恢复暂不可用：" + error.message +
+      "；本地恢复记录仍保留，可稍后重试。";
+  }
+}
+
 renderCoordinates();
 render();
 if (recoveredMovesCount > 0) {
   messageElement.textContent = `已从悔棋历史中恢复 ${recoveredMovesCount} 手棋谱；请导出 SGF 保存。`;
 }
+restoreSavedReview();

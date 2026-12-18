@@ -124,3 +124,30 @@ test("automatic referee ruling exports and re-imports without becoming a pass", 
   await expect(page.locator("#move-number")).toHaveText("8");
   await expect(page.locator("#turn")).toContainText("黑棋行棋");
 });
+
+
+test("manually saves a continued 25-move game and restores it from the archive list", async ({ page }) => {
+  const sgf24 = "(;FF[4]GM[1]CA[UTF-8]AP[KataGo Web]SZ[19]RU[Chinese]KM[7.5];B[qd];W[dp];B[dc];W[qp];B[df];W[op];B[od];W[nd];B[ne];W[oc];B[oe];W[pc];B[md];W[nc];B[qc];W[mc];B[cq];W[dq];B[cp];W[do];B[bn];W[jq];B[lc];W[cm])";
+  await page.goto("/");
+  await page.locator("#import-sgf").setInputFiles({
+    name: "game-24-moves.sgf",
+    mimeType: "application/x-go-sgf",
+    buffer: Buffer.from(sgf24, "utf8"),
+  });
+  await expect(page.locator("#move-number")).toHaveText("24");
+  await page.locator('#board button[data-index="0"]').click();
+  await expect(page.locator("#move-number")).toHaveText("25");
+
+  await page.locator("#save-game-archive").click();
+  await expect(page.locator("#message")).toContainText("已保存当前棋局，共 25 手");
+  const archive = page.locator("#game-archive-select");
+  await expect(archive.locator("option").filter({ hasText: /^25 手/ })).toHaveCount(1);
+  const archive25 = await archive.locator("option").filter({ hasText: /^25 手/ }).getAttribute("value");
+
+  await page.locator("#new-game").click();
+  await archive.selectOption(archive25);
+  await page.locator("#restore-game-archive").click();
+  await expect(page.locator("#move-number")).toHaveText("25");
+  await expect(page.locator("#board .stone")).toHaveCount(25);
+  await expect(page.locator("#turn")).toContainText("白棋行棋");
+});

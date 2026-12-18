@@ -1,41 +1,54 @@
 # Isolated read-only Preview
 
-This preview is deliberately separate from the production Pages deployment and
-from the production `katago-worker`.
+This preview is separate from the production GitHub Pages deployment and the
+production \`katago-worker\`.
 
-## What it does
+## Isolation model
 
-- Deploys the checked-out preview branch as the `katago-preview-readonly` Worker.
-- Serves the board UI and its static modules from the same Worker origin.
-- Rewrites the HTML Worker URL meta tag to the preview Worker origin at response
-  time, so the browser uses the preview service rather than production.
-- Reads existing job records through the existing `JOBS` KV namespace.
-- Exposes only `GET /health` and
-  `GET /api/katago/result/{requestId}` as API endpoints.
-- Rejects every non-GET method with HTTP 405. It has no GitHub token, workflow
-  dispatch code, callback secret, or KV write calls.
+- The \`katago-preview-readonly\` Worker serves the board UI and static modules.
+- The HTML Worker URL is rewritten at response time to the preview Worker
+  origin. The checked-in production \`index.html\` is not modified.
+- The only data endpoint is
+  \`GET /api/katago/result/{requestId}\`, which reads an existing KV value.
+- \`POST\`, \`PUT\`, \`PATCH\`, and \`DELETE\` are rejected with HTTP 405.
+- Unknown \`/api/\` and \`/internal/\` paths return 404.
+- The Worker has no GitHub token, workflow-dispatch logic, callback secret,
+  KV binding, or KV write operation.
 
-The shared KV namespace is intentional: it lets the preview read the already
-completed Request ID without creating or copying a job. The preview Worker
-source contains no KV mutation operations. Do not add write routes to it.
+The Worker reads the existing production KV namespace through the Cloudflare
+KV REST API using a separate runtime API token scoped to **Workers KV Storage:
+Read only**. Unlike a normal KV binding, this token cannot write to the
+namespace. The existing production Worker and namespace are not redeployed or
+modified.
 
-## One-time GitHub setup
+## One-time setup
 
-Add these repository Actions secrets:
+Add these GitHub Actions repository secrets:
 
-- `CLOUDFLARE_API_TOKEN`: a Cloudflare API token scoped to deploy Workers and
-  access the target account.
-- `CLOUDFLARE_ACCOUNT_ID`: the Cloudflare account ID.
+- \`CLOUDFLARE_API_TOKEN\`: deployment token for the Cloudflare account.
+- \`CLOUDFLARE_ACCOUNT_ID\`: account ID used by Wrangler.
 
-The deploy job is opt-in. It runs only when the workflow is manually dispatched
-with `deploy=true`, or when the repository variable
-`PREVIEW_DEPLOY_ENABLED` is set to the literal string `true`.
+In Cloudflare, configure the \`katago-preview-readonly\` Worker:
 
-## Deploy
+- Variable \`PREVIEW_ACCOUNT_ID\`: the Cloudflare account ID.
+- Variable \`PREVIEW_KV_NAMESPACE_ID\`: already set by \`wrangler.preview.jsonc\`.
+- Secret \`PREVIEW_KV_READ_TOKEN\`: a separate API token with **Workers KV
+  Storage: Read only** permission for the account.
 
-Run **Deploy isolated read-only Go Preview** on branch
-`preview/pr13-readonly` and select `deploy=true`. The Worker is published at
-the workers.dev URL printed by Wrangler, normally
-`https://katago-preview-readonly.<account-subdomain>.workers.dev`.
+Do not reuse the production Worker callback secret or the deployment token as
+the runtime KV read token.
 
-The production Pages workflow and production Worker configuration are not used.
+## Deployment
+
+The workflow first runs \`npm test\` and checks the Preview Worker syntax.
+Deployment is opt-in: set the repository variable
+\`PREVIEW_DEPLOY_ENABLED=true\`, then push a change to branch
+\`preview/pr13-readonly\`. The workflow deploys only
+\`wrangler.preview.jsonc\`; it never invokes \`deploy-pages.yml\`.
+
+The resulting URL is printed by Wrangler and normally has this shape:
+
+\`https://katago-preview-readonly.<account-subdomain>.workers.dev\`
+
+Open \`/health\` first. It should report \`mode: read-only-preview\`,
+\`canSubmitAnalysis: false\`, and all three configuration checks as true.

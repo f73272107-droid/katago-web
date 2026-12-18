@@ -155,10 +155,11 @@ test("round-trips interleaved manual warnings and automatic referee rulings in S
   let match = createMatch();
   const nodes = [];
   const expectedActions = [];
+  const escapeComment = (value) => value.replaceAll("\\", "\\\\").replaceAll("]", "\\]");
   const appendManualWarning = (color, reason) => {
     const next = issueMatchWarning(match, color, reason, { source: "sgf-mixed-round-trip" });
     const event = next.refereeEvents.at(-1);
-    nodes.push(`;C[${`KATAGO_REFEREE_ACTION:${JSON.stringify(event)}`.replace(/\\\\/g, "\\\\\\\\").replace(/\\]/g, "\\\\]")}]`);
+    nodes.push(`;C[${escapeComment(`KATAGO_REFEREE_ACTION:${JSON.stringify(event)}`)}]`);
     expectedActions.push({ afterMoveCount: engineMoveCount, event });
     match = next;
   };

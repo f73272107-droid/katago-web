@@ -487,6 +487,24 @@ document.querySelector("#new-game").addEventListener("click", () => {
 
 renderCoordinates();
 render();
+if (reviewRequestId && engineMoves.length > 0 && !reviewResult && workerUrl) {
+  const recoveryKey = JSON.stringify(engineMoves);
+  reviewBusy = true;
+  if (reviewStatusElement) reviewStatusElement.textContent = `正在恢复原复盘任务：${reviewRequestId}`;
+  render();
+  recoverKataGoReview(workerUrl, reviewRequestId, engineMoves.length + 1, { timeoutMs: 30000 })
+    .then((result) => {
+      if (JSON.stringify(engineMoves) !== recoveryKey) return;
+      reviewResult = result;
+      reviewedMovesKey = recoveryKey;
+      selectedReviewTurn = Math.min(selectedReviewTurn, result.review.length - 1);
+      if (reviewStatusElement) reviewStatusElement.textContent = `复盘完成：共 ${result.review.length} 个局面，统一采用黑方视角。点击下方局面可查看对应棋盘。`;
+      renderReview();
+      persistCurrentGame();
+    })
+    .catch((error) => { if (reviewStatusElement) reviewStatusElement.textContent = "原复盘任务恢复失败：" + error.message; })
+    .finally(() => { reviewBusy = false; render(); });
+}
 if (recoveredMovesCount > 0) {
   messageElement.textContent = `已从悔棋历史中恢复 ${recoveredMovesCount} 手棋谱；请导出 SGF 保存。`;
 }

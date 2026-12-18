@@ -341,7 +341,7 @@ importSgfInput?.addEventListener("change", async () => {
   try {
     const imported = buildImportedSgf(new Uint8Array(await file.arrayBuffer()));
     // Never replace the live game unless its archive was safely persisted.
-    if (engineMoves.length > 0 && !archiveCurrentGame()) {
+    if ((engineMoves.length > 0 || refereeActions.length > 0) && !archiveCurrentGame()) {
       throw new Error("当前棋局自动存档失败，已取消导入；原棋局保持不变。请先检查浏览器存储空间或权限。");
     }
     match = imported.match;

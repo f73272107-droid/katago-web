@@ -95,3 +95,15 @@ footer{font-size:12px;color:#877e70;margin-top:22px}
 .review-point:nth-child(n + 343){transform:translate(-50%,-100%)}
 .review-point:nth-child(n + 343):nth-child(19n + 1){transform:translate(0,-100%)}
 .review-point:nth-child(n + 343):nth-child(19n){transform:translate(-100%,-100%)}
+
+/* Edge intersections use half-cell hit areas so adjacent touch targets never overlap. */
+.point:nth-child(-n + 19),.review-point:nth-child(-n + 19){height:calc(100% / 36);transform:translate(-50%,0)}
+.point:nth-child(n + 343),.review-point:nth-child(n + 343){height:calc(100% / 36);transform:translate(-50%,-100%)}
+.point:nth-child(19n + 1),.review-point:nth-child(19n + 1){width:calc(100% / 36);transform:translate(0,-50%)}
+.point:nth-child(19n),.review-point:nth-child(19n){width:calc(100% / 36);transform:translate(-100%,-50%)}
+.point:nth-child(19n + 1):nth-child(-n + 19),.review-point:nth-child(19n + 1):nth-child(-n + 19){transform:translate(0,0)}
+.point:nth-child(19n):nth-child(-n + 19),.review-point:nth-child(19n):nth-child(-n + 19){transform:translate(-100%,0)}
+.point:nth-child(19n + 1):nth-child(n + 343),.review-point:nth-child(19n + 1):nth-child(n + 343){transform:translate(0,-100%)}
+.point:nth-child(19n):nth-child(n + 343),.review-point:nth-child(19n):nth-child(n + 343){transform:translate(-100%,-100%)}
+.point:nth-child(19n + 1) .stone,.point:nth-child(19n) .stone,.review-point:nth-child(19n + 1) .stone,.review-point:nth-child(19n) .stone{width:172%}
+.point:nth-child(-n + 19) .stone,.point:nth-child(n + 343) .stone,.review-point:nth-child(-n + 19) .stone,.review-point:nth-child(n + 343) .stone{height:172%}

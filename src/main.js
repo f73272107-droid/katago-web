@@ -500,6 +500,7 @@ if (reviewResult && reviewedMovesKey === JSON.stringify(engineMoves)) renderRevi
 if (reviewRequestId && engineMoves.length > 0 && !reviewResult && workerUrl) {
   const recoveryKey = JSON.stringify(engineMoves);
   reviewBusy = true;
+  if (reviewPanel) reviewPanel.hidden = false;
   if (reviewStatusElement) reviewStatusElement.textContent = `正在恢复原复盘任务：${reviewRequestId}`;
   render();
   recoverKataGoReview(workerUrl, reviewRequestId, engineMoves.length + 1, { timeoutMs: 30000 })

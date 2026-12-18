@@ -374,8 +374,10 @@ refereeWarningForm?.addEventListener("submit", (event) => {
     });
     match = nextMatch;
     refereeWarningReason.value = "";
-    messageElement.textContent = `已记录${colorName(color)}一次裁判警告。`;
     render();
+    if (match.phase !== "finished") {
+      messageElement.textContent = `已记录${colorName(color)}一次裁判警告。`;
+    }
   } catch (error) {
     messageElement.textContent = error.message;
   }

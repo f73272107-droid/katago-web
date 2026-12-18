@@ -26,8 +26,11 @@ test("workflow exposes the review mode and fixes analysis values to Black perspe
   assert.ok(workflow.includes("reportAnalysisWinratesAs = BLACK"));
   assert.ok(workflow.includes('grep -Fqx "reportAnalysisWinratesAs = BLACK"'));
   assert.match(workflow, /"reviewPerspective": "BLACK"/);
-  assert.match(workflow, /"blackWinrate": winrate/);
-  assert.match(workflow, /"blackScoreLead": score_lead/);
+  assert.match(workflow, /root_info\.get\("winrate"\)/);
+  assert.match(workflow, /root_info\.get\("scoreLead"\)/);
+  assert.match(workflow, /"blackWinrate": wr/);
+  assert.match(workflow, /"blackScoreLead": lead/);
+  assert.match(workflow, /"currentPlayer": player/);
 });
 
 test("validates complete alternating move history", () => {

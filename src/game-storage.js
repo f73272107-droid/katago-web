@@ -149,8 +149,19 @@ export function loadGameArchive(id, storage) {
   try {
     const state = deserializeGameState(JSON.stringify(archive.state));
     const replayedMatch = replayArchiveMoves(state.engineMoves);
+    // Verify every match field that can be deterministically reconstructed
+    // from the recorded move stream. Scoring proposals and external tournament
+    // rulings are intentionally not inferred from moves and remain separate.
     if (replayedMatch.moveNumber !== state.match.moveNumber ||
+        replayedMatch.toPlay !== state.match.toPlay ||
+        replayedMatch.komi !== state.match.komi ||
+        replayedMatch.consecutivePasses !== state.match.consecutivePasses ||
         !sameBoard(replayedMatch.board, state.match.board) ||
+        JSON.stringify(replayedMatch.captures) !== JSON.stringify(state.match.captures) ||
+        JSON.stringify([...replayedMatch.history]) !== JSON.stringify([...state.match.history]) ||
+        JSON.stringify(replayedMatch.positionHistory) !== JSON.stringify(state.match.positionHistory) ||
+        JSON.stringify(replayedMatch.moveHistory) !== JSON.stringify(state.match.moveHistory) ||
+        JSON.stringify(replayedMatch.repetition) !== JSON.stringify(state.match.repetition) ||
         JSON.stringify(replayedMatch.refereeWarnings) !== JSON.stringify(state.match.refereeWarnings) ||
         JSON.stringify(replayedMatch.refereeEvents) !== JSON.stringify(state.match.refereeEvents)) {
       throw new TypeError("Archived match state does not match its saved move and referee-event record.");

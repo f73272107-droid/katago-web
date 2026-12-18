@@ -12,10 +12,7 @@
     "binding": "ASSETS",
     "run_worker_first": true
   },
-  "kv_namespaces": [
-    {
-      "binding": "JOBS",
-      "id": "972fb040f3454d9b81402f604d089975"
-    }
-  ]
+  "vars": {
+    "PREVIEW_KV_NAMESPACE_ID": "972fb040f3454d9b81402f604d089975"
+  }
 }

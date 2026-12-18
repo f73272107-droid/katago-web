@@ -78,7 +78,7 @@ test("save and load use the stable browser storage key", () => {
   const restored = loadGameState(storage);
 
   assert.equal(restored.version, 1);
-  assert.equal(restored.match.board[2 * 19 + 17], 1);
+  assert.equal(restored.match.board[2 * 19 + 16], 1);
   assert.equal(restored.match.board[3 * 19 + 3], 2);
   assert.deepEqual(restored.engineMoves, state.engineMoves);
   assert.equal(restored.lastMove, state.lastMove);

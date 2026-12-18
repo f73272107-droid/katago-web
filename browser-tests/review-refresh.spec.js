@@ -61,3 +61,31 @@ test("browser refresh restores all 23 review positions without a new review POST
   expect(resultGets).toBe(1);
   expect(reviewPosts).toBe(0);
 });
+
+test("same move count with a different snapshot never queries the saved requestId", async ({ page }) => {
+  const requestId = "00000000-0000-4000-8000-000000000023";
+  const moves = Array.from({ length: 22 }, (_, index) => ({
+    color: index % 2 === 0 ? "B" : "W",
+    vertex: "D" + (index % 9 + 1),
+  }));
+  const otherMoves = moves.map((move, index) => index === 21
+    ? { ...move, vertex: "Q16" } : move);
+  const saved = serializeGameState({
+    version: 1, match: createMatch(), selectedDead: [], lastMove: null,
+    undoHistory: [], engineMoves: moves, reviewRequestId,
+    reviewRequestSnapshotKey: createReviewSnapshotKey({ nextPlayer: "B", moves: otherMoves }),
+    reviewResult: null, reviewedMovesKey: null, selectedReviewTurn: 0,
+  });
+  let apiCalls = 0;
+  await page.route("https://katago-worker.f73272107.workers.dev/api/katago/**", async (route) => {
+    apiCalls += 1;
+    await route.fulfill({ status: 500, contentType: "application/json", body: "{}" });
+  });
+  await page.addInitScript(({ key, value }) => localStorage.setItem(key, value), {
+    key: GAME_STORAGE_KEY, value: saved,
+  });
+  await page.goto("/");
+  await expect(page.locator("#review-panel")).toBeVisible();
+  await expect(page.locator("#review-status")).toContainText("快照不完全一致");
+  expect(apiCalls).toBe(0);
+});

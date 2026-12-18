@@ -81,20 +81,18 @@ test("archives a played 22-move game and restores its actual board and review re
 
 test("keeps separate archives for different game records", () => {
   const storage = memoryStorage();
-  saveGameArchive(gameState(22), null, storage);
-  saveGameArchive(gameState(300), null, storage);
+  saveGameArchive(playedGameState(22), null, storage);
+  saveGameArchive(playedGameState(21), null, storage);
 
   const archives = loadGameArchives(storage);
   assert.equal(archives.length, 2);
-  assert.deepEqual(archives.map((item) => item.moveCount), [300, 22]);
+  assert.deepEqual(archives.map((item) => item.moveCount), [21, 22]);
 });
 
 test("caps the archive list at twenty records", () => {
   const storage = memoryStorage();
   for (let count = 1; count <= 21; count += 1) {
-    const state = gameState(count);
-    state.engineMoves.push({ color: "B", vertex: "C3" });
-    saveGameArchive(state, null, storage);
+    saveGameArchive(playedGameState(count), null, storage);
   }
 
   assert.equal(loadGameArchives(storage).length, 20);

@@ -6,6 +6,8 @@ import {
   deserializeGameState,
   saveGameState,
   loadGameState,
+  createPreviewTransferPayload,
+  validatePreviewTransferPayload,
 } from "../src/game-storage.js";
 
 function makeStorage() {

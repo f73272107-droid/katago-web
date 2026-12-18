@@ -128,8 +128,8 @@ function exportSgf() {
   for (let index = 0; index < engineMoves.length; index += 1) {
     const { color, vertex, refereeEvent } = engineMoves[index];
     if (refereeEvent) {
-      const note = `Referee ruling: ${refereeEvent.type}; warning=${refereeEvent.warningIssued}; turnForfeited=${refereeEvent.turnForfeited}`;
-      nodes.push(`;${color}[]C[${escapeSgfValue(note)}]`);
+      const payload = `KATAGO_REFEREE_EVENT:${JSON.stringify(refereeEvent)}`;
+      nodes.push(`;C[${escapeSgfValue(payload)}]`);
     } else if (vertex === "PASS") {
       nodes.push(`;${color}[]`);
     } else {

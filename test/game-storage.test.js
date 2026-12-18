@@ -140,3 +140,40 @@ test("archive storage write failures are reported without throwing", () => {
   };
   assert.equal(saveGameArchive(sampleState(), null, blockedStorage), false);
 });
+
+test("archive replay preserves a referee penalty instead of converting it to a pass", () => {
+  const storage = makeStorage();
+  const board = Array(361).fill(0);
+  const at = (x, y) => y * 19 + x;
+  board[at(1, 1)] = 2;
+  board[at(0, 2)] = 2;
+  board[at(2, 2)] = 2;
+  board[at(1, 3)] = 2;
+  board[at(0, 1)] = 1;
+  board[at(2, 1)] = 1;
+  board[at(1, 0)] = 1;
+  let match = createMatch({ board });
+  const engineMoves = [];
+  const capture = attemptMatchMove(match, 1, 2);
+  assert.equal(capture.accepted, true);
+  engineMoves.push({ color: "B", vertex: "D17" });
+  match = capture.game;
+  const recapture = attemptMatchMove(match, 1, 1);
+  assert.equal(recapture.accepted, false);
+  engineMoves.push({
+    color: "W",
+    vertex: "D18",
+    refereeEvent: { ...recapture.event },
+  });
+  match = recapture.game;
+  const state = {
+    match, selectedDead: [], lastMove: null, undoHistory: [], engineMoves,
+  };
+  assert.equal(saveGameArchive(state, null, storage), true);
+  const restored = loadGameArchive(loadGameArchives(storage)[0].id, storage);
+  assert.ok(restored);
+  assert.equal(restored.state.match.refereeWarnings[2], 1);
+  assert.equal(restored.state.match.refereeEvents.length, 1);
+  assert.equal(restored.state.match.refereeEvents[0].type, "immediate-ko-recapture");
+  assert.equal(restored.state.match.toPlay, 1);
+});

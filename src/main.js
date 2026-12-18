@@ -3,7 +3,7 @@ import {
 } from "./game.js";
 import { requestKataGoMove } from "./katago-client.js";
 import { requestKataGoReview } from "./katago-review-client.js";
-import { loadGameState, saveGameState, loadGameArchives, loadGameArchiveList, loadGameArchive, saveGameArchive, inspectGameArchiveStorage } from "./game-storage.js";
+import { loadGameState, saveGameState, loadGameArchives, loadGameArchiveList, loadGameArchive, saveGameArchive, inspectGameArchiveStorage, inspectCurrentGameStorage } from "./game-storage.js";
 import { recoverMovesFromUndoHistory } from "./game-history-recovery.js";
 import { buildImportedSgf } from "./sgf-import.js";
 import {
@@ -42,6 +42,8 @@ const restoreArchiveButton = document.querySelector("#restore-game-archive");
 const saveArchiveButton = document.querySelector("#save-game-archive");
 const inspectArchivesButton = document.querySelector("#inspect-game-archives");
 const archiveInspectionElement = document.querySelector("#archive-inspection");
+const inspectCurrentGameButton = document.querySelector("#inspect-current-game");
+const currentGameInspectionElement = document.querySelector("#current-game-inspection");
 
 // Independent capture-phase diagnostic: confirms whether the browser click reaches the page,
 // even if the restore button's own handler does not run.
@@ -657,6 +659,34 @@ inspectArchivesButton?.addEventListener("click", () => {
     "诊断只读；没有修改或删除任何存档。"
   ];
   archiveInspectionElement.textContent = lines.join("\n");
+});
+
+inspectCurrentGameButton?.addEventListener("click", () => {
+  if (!currentGameInspectionElement) return;
+  const report = inspectCurrentGameStorage();
+  currentGameInspectionElement.hidden = false;
+  if (!report.storageAvailable) {
+    currentGameInspectionElement.textContent = "无法读取浏览器本地存储；数据未作任何修改。";
+    return;
+  }
+  if (!report.rawPresent) {
+    currentGameInspectionElement.textContent = "当前棋局键不存在；当前存储空间中没有自动保存的当前棋局。数据未作任何修改。";
+    return;
+  }
+  if (report.parseError) {
+    currentGameInspectionElement.textContent = `当前棋局 JSON 或数据结构解析失败：${report.reason} 原始数据未修改或删除。`;
+    return;
+  }
+  currentGameInspectionElement.textContent = [
+    `当前棋局数据：存在`,
+    `棋谱手数：${report.moveCount}`,
+    `棋局内部手数：${report.moveNumber}`,
+    `当前行棋方：${report.toPlay === 1 ? "黑棋" : "白棋"}`,
+    `棋盘棋子数：${report.boardStoneCount}`,
+    `完整规则回放：${report.valid ? "通过" : "未通过"}`,
+    report.reason,
+    "诊断只读；没有修改或删除任何数据。"
+  ].join("\\n");
 });
 
 saveArchiveButton?.addEventListener("click", () => {

@@ -17,10 +17,12 @@ jobs:
     if: github.event.pull_request.number == 18
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout PR 18
+      - name: Checkout PR 18 merged test result
         uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.pull_request.head.sha }}
+          # Use GitHub's synthetic merge ref: PR 18 head merged with its base branch.
+          # This previews the integration result, not the PR source branch alone.
+          ref: refs/pull/18/merge
 
       - name: Prepare isolated static site
         run: |
@@ -62,7 +64,7 @@ jobs:
             exit 1
           fi
 
-      - name: Deploy PR 18 to its preview branch only
+      - name: Deploy merged PR 18 result to its isolated preview branch
         working-directory: preview-site
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -76,9 +78,9 @@ jobs:
       - name: Publish preview URL
         run: |
           {
-            echo "## PR #18 isolated preview"
+            echo "## PR #18 merged-result isolated preview"
             echo
             echo "https://pr-18.katago-web-pr18-preview.pages.dev"
             echo
-            echo "Separate Pages project and pr-18 branch; does not deploy GitHub Pages or modify the KataGo Worker."
+            echo "Built from refs/pull/18/merge (PR 18 merged with its base); separate Pages project and pr-18 branch. Does not deploy GitHub Pages or modify the KataGo Worker."
           } >> "$GITHUB_STEP_SUMMARY"

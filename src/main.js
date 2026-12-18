@@ -3,7 +3,7 @@ import {
 } from "./game.js";
 import { requestKataGoMove } from "./katago-client.js";
 import { requestKataGoReview } from "./katago-review-client.js";
-import { loadGameState, saveGameState, loadGameArchives, loadGameArchiveList, loadGameArchive, saveGameArchive } from "./game-storage.js";
+import { loadGameState, saveGameState, loadGameArchives, loadGameArchiveList, loadGameArchive, saveGameArchive, inspectGameArchiveStorage } from "./game-storage.js";
 import { recoverMovesFromUndoHistory } from "./game-history-recovery.js";
 import { buildImportedSgf } from "./sgf-import.js";
 import {
@@ -40,6 +40,8 @@ const importSgfInput = document.querySelector("#import-sgf");
 const archiveSelect = document.querySelector("#game-archive-select");
 const restoreArchiveButton = document.querySelector("#restore-game-archive");
 const saveArchiveButton = document.querySelector("#save-game-archive");
+const inspectArchivesButton = document.querySelector("#inspect-game-archives");
+const archiveInspectionElement = document.querySelector("#archive-inspection");
 
 // Independent capture-phase diagnostic: confirms whether the browser click reaches the page,
 // even if the restore button's own handler does not run.
@@ -627,6 +629,36 @@ reviewButton?.addEventListener("click", async () => {
 });
 
 exportSgfButton?.addEventListener("click", exportSgf);
+inspectArchivesButton?.addEventListener("click", () => {
+  if (!archiveInspectionElement) return;
+  const report = inspectGameArchiveStorage();
+  archiveInspectionElement.hidden = false;
+  if (!report.storageAvailable) {
+    archiveInspectionElement.textContent = "无法读取浏览器本地存储；数据未作任何修改。";
+    return;
+  }
+  if (!report.rawPresent) {
+    archiveInspectionElement.textContent = "存档键不存在：当前浏览器存储空间中没有存档数组。数据未作任何修改。";
+    return;
+  }
+  if (report.parseError) {
+    archiveInspectionElement.textContent = "存档数据存在 JSON 解析错误；原始数据未修改或删除。";
+    return;
+  }
+  if (report.rawEntryCount === null) {
+    archiveInspectionElement.textContent = "存档数据不是预期的数组格式；原始数据未修改或删除。";
+    return;
+  }
+  const lines = [
+    `原始存档条数：${report.rawEntryCount}`,
+    `有效存档：${report.rawEntryCount - report.invalidCount}`,
+    `无效或损坏：${report.invalidCount}`,
+    ...report.entries.map((entry) => `第 ${entry.index} 条：${entry.moveCount === null ? "无法读取手数" : entry.moveCount + " 手"}；${entry.valid ? "通过回放验证" : "未通过回放验证"}`),
+    "诊断只读；没有修改或删除任何存档。"
+  ];
+  archiveInspectionElement.textContent = lines.join("\\n");
+});
+
 saveArchiveButton?.addEventListener("click", () => {
   const saved = archiveCurrentGame();
   if (saved) {

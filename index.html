@@ -34,6 +34,18 @@
         <p id="archive-restore-diagnostic" class="message" aria-live="polite">恢复诊断：等待点击「恢复存档」。</p>
         <section id="score-result" class="score-result" hidden></section>
         <section id="referee-log" class="message referee-log" aria-live="polite">警告：黑 0 次 · 白 0 次</section>
+        <form id="referee-warning-form" class="referee-warning-form">
+          <strong>人工裁判记录</strong>
+          <p class="assistant-note">仅记录裁判已经作出的警告，不会自动判断违规。</p>
+          <label for="referee-warning-color">警告对象</label>
+          <select id="referee-warning-color" name="color">
+            <option value="black">黑方</option>
+            <option value="white">白方</option>
+          </select>
+          <label for="referee-warning-reason">警告原因</label>
+          <input id="referee-warning-reason" name="reason" maxlength="200" required placeholder="填写裁判判定的原因">
+          <button id="record-referee-warning" class="secondary" type="submit">记录一次警告</button>
+        </form>
       </aside>
     </section>
     <section id="review-panel" class="review-panel" hidden aria-labelledby="review-title">

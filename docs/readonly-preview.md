@@ -17,7 +17,7 @@ production \`katago-worker\`.
 
 The Worker reads the existing production KV namespace through the Cloudflare
 KV REST API using a separate runtime API token scoped to **Workers KV Storage:
-Read only**. Unlike a normal KV binding, this token cannot write to the
+Read** only. Unlike a normal KV binding, this token cannot write to the
 namespace. The existing production Worker and namespace are not redeployed or
 modified.
 
@@ -32,20 +32,20 @@ In Cloudflare, configure the \`katago-preview-readonly\` Worker:
 
 - Variable \`PREVIEW_ACCOUNT_ID\`: the Cloudflare account ID.
 - Variable \`PREVIEW_KV_NAMESPACE_ID\`: already set by \`wrangler.preview.jsonc\`.
-- Secret \`PREVIEW_KV_READ_TOKEN\`: a separate API token with **Workers KV
-  Storage: Read only** permission for the account.
+- Secret \`PREVIEW_KV_READ_TOKEN\`: a separate API token with the
+  **Workers KV Storage: Read** permission for the account.
 
 Do not reuse the production Worker callback secret or the deployment token as
 the runtime KV read token.
 
 ## Deployment
 
-The workflow runs \`npm test\` and checks Preview Worker syntax on every push to
-\`preview/pr13-readonly\`. Deployment is opt-in: set the repository variable
-\`PREVIEW_DEPLOY_ENABLED=true\`, add the two deployment secrets above, configure
-the Worker runtime variable and read-only token, then push a change to the
-preview branch. The workflow deploys only \`wrangler.preview.jsonc\`; it never
-invokes \`deploy-pages.yml\`.
+The workflow runs \`npm test\` and checks Preview Worker syntax on pushes to
+\`preview/pr13-readonly\` and \`fix/review-refresh-recovery\`. Deployment is
+opt-in: set the repository variable \`PREVIEW_DEPLOY_ENABLED=true\`, add the
+two deployment secrets above, configure the Worker runtime variable and
+read-only token, then push a change to either branch. The workflow deploys only
+\`wrangler.preview.jsonc\`; it never invokes \`deploy-pages.yml\`.
 
 The resulting URL is printed by Wrangler and normally has this shape:
 

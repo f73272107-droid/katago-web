@@ -50,6 +50,7 @@ let selectedDead = new Set();
 let lastMove = null;
 const undoHistory = [];
 const engineMoves = [];
+const refereeActions = [];
 const workerUrl = document.querySelector('meta[name="katago-worker-url"]')?.content ?? "";
 let recoveredMovesCount = 0;
 let engineBusy = false;
@@ -66,6 +67,7 @@ if (restoredGame) {
   lastMove = restoredGame.lastMove ?? null;
   undoHistory.push(...restoredGame.undoHistory);
   engineMoves.push(...restoredGame.engineMoves);
+  refereeActions.push(...(restoredGame.refereeActions ?? []));
   if (engineMoves.length === 0 && undoHistory.length > 0) {
     const recoveredMoves = recoverMovesFromUndoHistory(undoHistory, match);
     if (recoveredMoves) {
@@ -75,7 +77,7 @@ if (restoredGame) {
   }
 }
 
-function currentGameSnapshot() { return { match, selectedDead: [...selectedDead], lastMove, undoHistory, engineMoves }; }
+function currentGameSnapshot() { return { match, selectedDead: [...selectedDead], lastMove, undoHistory, engineMoves, refereeActions }; }
 
 function refreshArchiveControls() {
   if (!archiveSelect) return;
@@ -101,6 +103,7 @@ function persistCurrentGame() {
     lastMove,
     undoHistory,
     engineMoves,
+    refereeActions,
   });
 }
 
@@ -134,7 +137,7 @@ function toGtpVertex(index) {
 }
 
 function saveUndoState() {
-  undoHistory.push({ match, selectedDead: new Set(selectedDead), lastMove, engineMoves: [...engineMoves] });
+  undoHistory.push({ match, selectedDead: new Set(selectedDead), lastMove, engineMoves: [...engineMoves], refereeActions: [...refereeActions] });
   undoButton.disabled = false;
 }
 
@@ -145,6 +148,7 @@ function undoMove() {
   selectedDead = new Set(previous.selectedDead);
   lastMove = previous.lastMove;
   engineMoves.splice(0, engineMoves.length, ...previous.engineMoves);
+  refereeActions.splice(0, refereeActions.length, ...(previous.refereeActions ?? []));
   messageElement.textContent = "已悔棋，恢复到上一步之前的局面。";
   render();
   undoButton.disabled = undoHistory.length === 0;
@@ -320,6 +324,7 @@ importSgfInput?.addEventListener("change", async () => {
     lastMove = imported.lastMove;
     undoHistory.splice(0, undoHistory.length, ...imported.undoHistory);
     engineMoves.splice(0, engineMoves.length, ...imported.engineMoves);
+    refereeActions.length = 0;
     reviewResult = null;
     reviewedMovesKey = null;
     // Archive the newly imported game as well as protecting the game it replaced.
@@ -429,6 +434,7 @@ actionsElement.addEventListener("click", async (event) => {
       archiveCurrentGame();
       undoHistory.length = 0;
       engineMoves.length = 0;
+      refereeActions.length = 0;
       match = createMatch();
       selectedDead = new Set();
       lastMove = null;
@@ -552,6 +558,7 @@ document.querySelector("#new-game").addEventListener("click", () => {
   archiveCurrentGame();
   undoHistory.length = 0;
   engineMoves.length = 0;
+  refereeActions.length = 0;
   match = createMatch();
   selectedDead = new Set();
   lastMove = null;
@@ -571,6 +578,7 @@ restoreArchiveButton?.addEventListener("click", () => {
     lastMove = archived.state.lastMove ?? null;
     undoHistory.splice(0, undoHistory.length, ...archived.state.undoHistory);
     engineMoves.splice(0, engineMoves.length, ...archived.state.engineMoves);
+    refereeActions.splice(0, refereeActions.length, ...(archived.state.refereeActions ?? []));
     reviewResult = archived.reviewResult ?? null;
     reviewedMovesKey = reviewResult ? JSON.stringify(engineMoves) : null;
 

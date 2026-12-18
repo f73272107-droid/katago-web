@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { BLACK, WHITE } from "../src/game.js";
 import { buildImportedSgf } from "../src/sgf-import.js";
+import { createMatch, issueMatchWarning } from "../src/session.js";
 
 const run109Sgf = "(;FF[4]GM[1]CA[UTF-8]AP[KataGo Web]SZ[19]RU[Chinese]KM[7.5];B[qd];W[dp];B[dc];W[qp];B[df];W[op];B[od];W[nd];B[ne];W[oc];B[oe];W[pc];B[md];W[nc];B[qc];W[mc];B[cq];W[dq];B[cp];W[do];B[bn];W[jq])";
 
@@ -32,4 +33,44 @@ test("rejects non-19x19, non-Chinese, wrong-komi, and setup-position SGFs", () =
 test("rejects illegal SGF without returning a partially imported state", () => {
   const sgf = new TextEncoder().encode("(;FF[4]SZ[19]RU[Chinese]KM[7.5];B[aa];W[aa])");
   assert.throws(() => buildImportedSgf(sgf), /Illegal move/);
+});
+
+
+test("imports independent referee warning comments at their exact move boundary", () => {
+  const warned = issueMatchWarning(createMatch(), WHITE, "manual warning ] with \\ slash", {
+    source: "sgf-round-trip",
+  });
+  const event = warned.refereeEvents.at(-1);
+  const payload = `KATAGO_REFEREE_ACTION:${JSON.stringify(event)}`;
+  const escaped = payload.replace(/\\/g, "\\\\").replace(/\]/g, "\\]");
+  const sgf = `(;FF[4]GM[1]CA[UTF-8]SZ[19]RU[Chinese]KM[7.5];C[${escaped}];B[aa])`;
+  const imported = buildImportedSgf(new TextEncoder().encode(sgf));
+
+  assert.equal(imported.match.moveNumber, 1);
+  assert.equal(imported.match.refereeWarnings[WHITE], 1);
+  assert.deepEqual(imported.match.refereeEvents, [event]);
+  assert.deepEqual(imported.refereeActions, [{
+    afterMoveCount: 0,
+    event,
+  }]);
+  assert.equal(imported.engineMoves.length, 1);
+  assert.equal(imported.engineMoves[0].vertex, "A19");
+});
+
+test("imports multiple referee warnings in order and preserves a two-warning forfeit", () => {
+  let warned = issueMatchWarning(createMatch(), BLACK, "first warning", { source: "sgf" });
+  warned = issueMatchWarning(warned, BLACK, "second warning", { source: "sgf" });
+  const comments = warned.refereeEvents.map((event) => {
+    const payload = `KATAGO_REFEREE_ACTION:${JSON.stringify(event)}`;
+    return `;C[${payload.replace(/\\/g, "\\\\").replace(/\]/g, "\\]")}]`;
+  }).join("");
+  const sgf = `(;FF[4]GM[1]CA[UTF-8]SZ[19]RU[Chinese]KM[7.5]${comments})`;
+  const imported = buildImportedSgf(new TextEncoder().encode(sgf));
+
+  assert.equal(imported.match.phase, "finished");
+  assert.equal(imported.match.result.type, "forfeit");
+  assert.equal(imported.match.result.reason, "two-warnings");
+  assert.equal(imported.match.refereeWarnings[BLACK], 2);
+  assert.deepEqual(imported.match.refereeEvents, warned.refereeEvents);
+  assert.equal(imported.engineMoves.length, 0);
 });

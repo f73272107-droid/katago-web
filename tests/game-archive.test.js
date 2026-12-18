@@ -38,27 +38,23 @@ function playedGameState(moveCount) {
   let match = createMatch();
   const engineMoves = [];
   let lastMove = null;
+  // Keep stones well separated so this fixture tests archive round-tripping,
+  // not tactical captures or ko adjudication.
+  const points = [];
+  for (let y = 0; y < 19; y += 3) {
+    for (let x = 0; x < 19; x += 3) points.push([x, y]);
+  }
   for (let move = 0; move < moveCount; move += 1) {
-    let accepted = false;
-    for (let y = 0; y < 19 && !accepted; y += 1) {
-      for (let x = 0; x < 19 && !accepted; x += 1) {
-        try {
-          const color = match.toPlay;
-          const attempt = attemptMatchMove(match, x, y);
-          if (!attempt.accepted) continue;
-          match = attempt.game;
-          engineMoves.push({
-            color: color === BLACK ? "B" : "W",
-            vertex: String.fromCharCode(65 + x + (x >= 8 ? 1 : 0)) + (19 - y),
-          });
-          lastMove = y * 19 + x;
-          accepted = true;
-        } catch {
-          // Try the next intersection.
-        }
-      }
-    }
-    assert.equal(accepted, true, `could not generate legal move ${move + 1}`);
+    const [x, y] = points[move];
+    const color = match.toPlay;
+    const attempt = attemptMatchMove(match, x, y);
+    assert.equal(attempt.accepted, true, `move ${move + 1} should be legal`);
+    match = attempt.game;
+    engineMoves.push({
+      color: color === BLACK ? "B" : "W",
+      vertex: String.fromCharCode(65 + x + (x >= 8 ? 1 : 0)) + (19 - y),
+    });
+    lastMove = y * 19 + x;
   }
   return { match, selectedDead: [], lastMove, undoHistory: [], engineMoves };
 }

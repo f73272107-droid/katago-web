@@ -143,21 +143,26 @@ test("archive storage write failures are reported without throwing", () => {
 
 test("archive replay preserves a referee penalty instead of converting it to a pass", () => {
   const storage = makeStorage();
-  const board = Array(361).fill(0);
-  const at = (x, y) => y * 19 + x;
-  board[at(1, 1)] = 2;
-  board[at(0, 2)] = 2;
-  board[at(2, 2)] = 2;
-  board[at(1, 3)] = 2;
-  board[at(0, 1)] = 1;
-  board[at(2, 1)] = 1;
-  board[at(1, 0)] = 1;
-  let match = createMatch({ board });
+  let match = createMatch();
   const engineMoves = [];
-  const capture = attemptMatchMove(match, 1, 2);
-  assert.equal(capture.accepted, true);
-  engineMoves.push({ color: "B", vertex: "B17" });
-  match = capture.game;
+  const columns = "ABCDEFGHJKLMNOPQRST";
+  const play = (x, y) => {
+    const color = match.toPlay === BLACK ? "B" : "W";
+    const result = attemptMatchMove(match, x, y);
+    assert.equal(result.accepted, true);
+    match = result.game;
+    engineMoves.push({
+      color,
+      vertex: columns[x] + String(19 - y),
+    });
+  };
+
+  // Build the ko shape through ordinary legal moves from an empty board.
+  play(0, 1); play(1, 1);
+  play(2, 1); play(0, 2);
+  play(1, 0); play(2, 2);
+  play(10, 10); play(1, 3);
+  play(1, 2); // Black captures at B17.
   const recapture = attemptMatchMove(match, 1, 1);
   assert.equal(recapture.accepted, false);
   engineMoves.push({
@@ -166,6 +171,7 @@ test("archive replay preserves a referee penalty instead of converting it to a p
     refereeEvent: { ...recapture.event },
   });
   match = recapture.game;
+
   const state = {
     match, selectedDead: [], lastMove: null, undoHistory: [], engineMoves,
   };

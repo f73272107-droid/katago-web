@@ -493,9 +493,8 @@ const previewTransferStatus = document.querySelector("#preview-transfer-status")
 
 exportPreviewStateButton?.addEventListener("click", async () => {
   try {
-    const raw = localStorage.getItem(GAME_STORAGE_KEY);
-    if (!raw) throw new Error("当前浏览器没有已保存的棋局。");
-    const state = JSON.parse(raw);
+    const state = loadGameState();
+    if (!state) throw new Error("当前浏览器没有有效的已保存棋局。");
     const payload = createPreviewTransferPayload(state);
     await navigator.clipboard.writeText(payload);
     if (previewStateData) previewStateData.value = payload;

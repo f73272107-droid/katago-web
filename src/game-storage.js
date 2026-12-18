@@ -112,7 +112,7 @@ function replayArchiveMoves(moves) {
       continue;
     }
     const columns = "ABCDEFGHJKLMNOPQRST";
-    const found = /^([A-HJ-T])(\\d{1,2})$/.exec(move.vertex);
+    const found = /^([A-HJ-T])(\d{1,2})$/.exec(move.vertex);
     if (!found) throw new TypeError(`Archived move ${index + 1} has an invalid vertex.`);
     const x = columns.indexOf(found[1]);
     const y = 19 - Number(found[2]);

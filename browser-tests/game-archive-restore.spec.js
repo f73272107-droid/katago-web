@@ -151,3 +151,26 @@ test("manually saves a continued 25-move game and restores it from the archive l
   await expect(page.locator("#board .stone")).toHaveCount(25);
   await expect(page.locator("#turn")).toContainText("白棋行棋");
 });
+
+test("new game is cancelled and the current position is preserved when archive storage fails", async ({ page }) => {
+  await page.goto("/");
+  await page.locator('#board button[data-index="0"]').click();
+  await expect(page.locator("#move-number")).toHaveText("1");
+  await expect(page.locator("#board .stone")).toHaveCount(1);
+
+  await page.evaluate(() => {
+    const originalSetItem = Storage.prototype.setItem;
+    Storage.prototype.setItem = function (key, value) {
+      if (key === "katago-web:game-archives:v1") {
+        throw new DOMException("Quota exceeded", "QuotaExceededError");
+      }
+      return originalSetItem.call(this, key, value);
+    };
+  });
+
+  await page.locator("#new-game").click();
+  await expect(page.locator("#move-number")).toHaveText("1");
+  await expect(page.locator("#board .stone")).toHaveCount(1);
+  await expect(page.locator("#message")).toContainText("已取消新建");
+  await expect(page.locator("#message")).toContainText("原棋局保持不变");
+});

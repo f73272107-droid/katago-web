@@ -32,9 +32,13 @@ async function serveAsset(request, env, origin) {
   // Keep the production site untouched; the preview HTML points back to this
   // same-origin Worker for result reads.
   const html = await response.text();
-  const rewritten = html.replace(
+  const withPreviewWorker = html.replace(
     /(<meta\s+name=["']katago-worker-url["']\s+content=["'])[^"']*(["'][^>]*>)/i,
     (_match, prefix, suffix) => prefix + origin + suffix,
+  );
+  const rewritten = withPreviewWorker.replace(
+    /<\/head>/i,
+    '<meta name="katago-readonly-preview" content="true"></head>',
   );
   const headers = new Headers(response.headers);
   headers.delete("content-length");

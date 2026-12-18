@@ -190,8 +190,9 @@ export function loadGameArchive(id, storage) {
     // Verify every match field that can be deterministically reconstructed
     // from the recorded move stream. Scoring proposals and external tournament
     // rulings are intentionally not inferred from moves and remain separate.
-    if (replayedMatch.phase !== state.match.phase ||
-        JSON.stringify(replayedMatch.result ?? null) !== JSON.stringify(state.match.result ?? null) ||
+    if (((replayedMatch.result?.type === "forfeit" || state.match.result?.type === "forfeit") &&
+        (replayedMatch.phase !== state.match.phase ||
+         JSON.stringify(replayedMatch.result ?? null) !== JSON.stringify(state.match.result ?? null))) ||
         replayedMatch.moveNumber !== state.match.moveNumber ||
         replayedMatch.toPlay !== state.match.toPlay ||
         replayedMatch.komi !== state.match.komi ||

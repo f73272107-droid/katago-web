@@ -73,7 +73,7 @@ test("same move count with a different snapshot never queries the saved requestI
     ? { ...move, vertex: "Q16" } : move);
   const saved = serializeGameState({
     version: 1, match: createMatch(), selectedDead: [], lastMove: null,
-    undoHistory: [], engineMoves: moves, reviewRequestId,
+    undoHistory: [], engineMoves: moves, reviewRequestId: requestId,
     reviewRequestSnapshotKey: createReviewSnapshotKey({ nextPlayer: "B", moves: otherMoves }),
     reviewResult: null, reviewedMovesKey: null, selectedReviewTurn: 0,
   });

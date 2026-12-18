@@ -238,8 +238,7 @@ function render() {
     `警告：黑 ${match.refereeWarnings[BLACK] ?? 0} 次 · 白 ${match.refereeWarnings[WHITE] ?? 0} 次`,
     ...(match.refereeEvents ?? []).map((item) =>
       `#${item.eventNumber} 手数 ${item.atMoveNumber} · ${colorName(item.color)} · ${item.type === "warning" ? item.reason : item.type} · 警告累计 ${item.warningCountAfter}`),
-  ].join("
-");
+  ].join("\n");
   if (match.phase === "repetition-adjudication") {
     const shape = match.repetition.classification;
     const label = koShapeLabels[shape?.kind] ?? "未分类长循环";

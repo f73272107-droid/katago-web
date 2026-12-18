@@ -38,6 +38,7 @@ const reviewListElement = document.querySelector("#review-list");
 const importSgfInput = document.querySelector("#import-sgf");
 const archiveSelect = document.querySelector("#game-archive-select");
 const restoreArchiveButton = document.querySelector("#restore-game-archive");
+const saveArchiveButton = document.querySelector("#save-game-archive");
 
 // Independent capture-phase diagnostic: confirms whether the browser click reaches the page,
 // even if the restore button's own handler does not run.
@@ -610,6 +611,14 @@ reviewButton?.addEventListener("click", async () => {
 });
 
 exportSgfButton?.addEventListener("click", exportSgf);
+saveArchiveButton?.addEventListener("click", () => {
+  const saved = archiveCurrentGame();
+  if (saved) {
+    messageElement.textContent = `已保存当前棋局，共 ${engineMoves.length} 手；可在「已存档棋局」中选择恢复。`;
+  } else {
+    messageElement.textContent = "当前棋局存档失败；原有存档未主动删除。请检查浏览器存储空间或权限。";
+  }
+});
 
 document.querySelector("#undo").addEventListener("click", undoMove);
 

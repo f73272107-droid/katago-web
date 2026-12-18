@@ -306,3 +306,35 @@ function validateGameArchive(archive) {
 export function loadGameArchive(id, storage) {
   return loadGameArchives(storage).find((item) => item.id === id) ?? null;
 }
+
+
+// Inventory only this application's namespaced localStorage entries. Values are never returned.
+export function inspectRelatedStorageKeys(storage) {
+  try {
+    const targetStorage = storage ?? globalThis.localStorage;
+    const entries = [];
+    for (let index = 0; index < targetStorage.length; index += 1) {
+      const key = targetStorage.key(index);
+      if (typeof key !== "string" || !key.startsWith("katago-web:")) continue;
+      let raw;
+      try { raw = targetStorage.getItem(key); }
+      catch { entries.push({ key, readable: false, characterCount: null, jsonStatus: "unreadable", recordCount: null, moveCounts: [] }); continue; }
+      const entry = { key, readable: true, characterCount: typeof raw === "string" ? raw.length : 0, jsonStatus: "not-json", recordCount: null, moveCounts: [] };
+      if (typeof raw === "string") {
+        try {
+          const parsed = JSON.parse(raw);
+          entry.jsonStatus = "valid-json";
+          if (Array.isArray(parsed)) {
+            entry.recordCount = parsed.length;
+            entry.moveCounts = parsed.map((item) => Array.isArray(item?.state?.engineMoves) ? item.state.engineMoves.length : Array.isArray(item?.engineMoves) ? item.engineMoves.length : null);
+          } else if (Array.isArray(parsed?.engineMoves)) {
+            entry.recordCount = 1;
+            entry.moveCounts = [parsed.engineMoves.length];
+          }
+        } catch { entry.jsonStatus = "invalid-json"; }
+      }
+      entries.push(entry);
+    }
+    return { storageAvailable: true, entries };
+  } catch { return { storageAvailable: false, entries: [] }; }
+}

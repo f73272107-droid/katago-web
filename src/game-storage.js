@@ -1,5 +1,5 @@
 import { BLACK, WHITE } from "./game.js";
-import { createMatch, attemptMatchMove, passMatchTurn } from "./session.js";
+import { createMatch, attemptMatchMove, passMatchTurn, issueMatchWarning } from "./session.js";
 
 export const GAME_STORAGE_KEY = "katago-web:current-game:v1";
 
@@ -79,7 +79,8 @@ export function saveGameArchive(state, reviewResult = null, storage) {
     const targetStorage = storage ?? globalThis.localStorage;
     const archives = loadGameArchives(targetStorage);
     const moves = Array.isArray(state.engineMoves) ? state.engineMoves : [];
-    const signature = JSON.stringify(moves);
+    const refereeActions = Array.isArray(state.refereeActions) ? state.refereeActions : [];
+    const signature = JSON.stringify({ moves, refereeActions });
     const existing = archives.findIndex((item) => item.signature === signature);
     const archive = {
       id: existing >= 0 ? archives[existing].id : `game-${Date.now()}-${moves.length}`,
@@ -98,9 +99,40 @@ export function saveGameArchive(state, reviewResult = null, storage) {
   }
 }
 
-function replayArchiveMoves(moves) {
+function replayArchiveMoves(moves, refereeActions = []) {
   let match = createMatch();
+  let actionIndex = 0;
+  const applyActionsAt = (afterMoveCount) => {
+    while (actionIndex < refereeActions.length &&
+        refereeActions[actionIndex]?.afterMoveCount === afterMoveCount) {
+      const action = refereeActions[actionIndex];
+      const expected = action.event;
+      if (!expected || expected.type !== "warning" ||
+          !["B", "W"].includes(expected.color) ||
+          typeof expected.reason !== "string" || !expected.reason.trim() ||
+          expected.atMoveNumber !== match.moveNumber ||
+          expected.warningIssued !== true || expected.turnForfeited !== false) {
+        throw new TypeError(`Archived referee action ${actionIndex + 1} is invalid at this move boundary.`);
+      }
+      match = issueMatchWarning(
+        match,
+        expected.color === "B" ? BLACK : WHITE,
+        expected.reason,
+        expected.details ?? {},
+      );
+      const actual = match.refereeEvents.at(-1);
+      if (JSON.stringify(actual) !== JSON.stringify(expected)) {
+        throw new TypeError(`Archived referee action ${actionIndex + 1} does not match the referee engine.`);
+      }
+      actionIndex += 1;
+    }
+    if (actionIndex < refereeActions.length &&
+        refereeActions[actionIndex]?.afterMoveCount < afterMoveCount) {
+      throw new TypeError("Archived referee actions are not in chronological order.");
+    }
+  };
   for (let index = 0; index < moves.length; index += 1) {
+    applyActionsAt(index);
     const move = moves[index];
     const expectedColor = match.toPlay === BLACK ? "B" : "W";
     if (!move || move.color !== expectedColor ||
@@ -134,6 +166,11 @@ function replayArchiveMoves(moves) {
       throw new TypeError(`Archived move ${index + 1} is rejected by the rules engine.`);
     }
     match = result.game;
+    applyActionsAt(index + 1);
+  }
+  applyActionsAt(moves.length);
+  if (actionIndex !== refereeActions.length) {
+    throw new TypeError("Archived referee actions contain an invalid move boundary.");
   }
   return match;
 }
@@ -148,7 +185,8 @@ export function loadGameArchive(id, storage) {
   if (!archive) return null;
   try {
     const state = deserializeGameState(JSON.stringify(archive.state));
-    const replayedMatch = replayArchiveMoves(state.engineMoves);
+    const refereeActions = Array.isArray(state.refereeActions) ? state.refereeActions : [];
+    const replayedMatch = replayArchiveMoves(state.engineMoves, refereeActions);
     // Verify every match field that can be deterministically reconstructed
     // from the recorded move stream. Scoring proposals and external tournament
     // rulings are intentionally not inferred from moves and remain separate.

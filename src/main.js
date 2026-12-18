@@ -5,6 +5,7 @@ import { requestKataGoMove } from "./katago-client.js";
 import { requestKataGoReview } from "./katago-review-client.js";
 import { loadGameState, saveGameState } from "./game-storage.js";
 import { recoverMovesFromUndoHistory } from "./game-history-recovery.js";
+import { buildImportedSgf } from "./sgf-import.js";
 import {
   createMatch, attemptMatchMove, passMatchTurn, ruleOnMatchRepetition,
   submitDeadStoneProposal, resumeDisputedMatch, getMatchScore,
@@ -30,6 +31,7 @@ const reviewStatusElement = document.querySelector("#review-status");
 const reviewBoardElement = document.querySelector("#review-board");
 const reviewDetailsElement = document.querySelector("#review-details");
 const reviewListElement = document.querySelector("#review-list");
+const importSgfInput = document.querySelector("#import-sgf");
 
 let match = createMatch();
 let selectedDead = new Set();
@@ -268,6 +270,28 @@ function toggleDeadGroup(index) {
     else selectedDead.add(stone);
   }
 }
+
+importSgfInput?.addEventListener("change", async () => {
+  const file = importSgfInput.files?.[0];
+  if (!file) return;
+  try {
+    const imported = buildImportedSgf(new Uint8Array(await file.arrayBuffer()));
+    match = imported.match;
+    selectedDead = imported.selectedDead;
+    lastMove = imported.lastMove;
+    undoHistory.splice(0, undoHistory.length, ...imported.undoHistory);
+    engineMoves.splice(0, engineMoves.length, ...imported.engineMoves);
+    reviewResult = null;
+    reviewedMovesKey = null;
+    if (reviewPanel) reviewPanel.hidden = true;
+    render();
+    messageElement.textContent = `已导入 ${file.name}，共 ${engineMoves.length} 手；未启动 KataGo 分析。`;
+  } catch (error) {
+    messageElement.textContent = `SGF 导入失败：${error.message}`;
+  } finally {
+    importSgfInput.value = "";
+  }
+});
 
 boardElement.addEventListener("click", (event) => {
   const point = event.target.closest("button[data-index]");

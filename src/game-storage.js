@@ -150,8 +150,10 @@ export function loadGameArchive(id, storage) {
     const state = deserializeGameState(JSON.stringify(archive.state));
     const replayedMatch = replayArchiveMoves(state.engineMoves);
     if (replayedMatch.moveNumber !== state.match.moveNumber ||
-        !sameBoard(replayedMatch.board, state.match.board)) {
-      throw new TypeError("Archived board does not match its saved move record.");
+        !sameBoard(replayedMatch.board, state.match.board) ||
+        JSON.stringify(replayedMatch.refereeWarnings) !== JSON.stringify(state.match.refereeWarnings) ||
+        JSON.stringify(replayedMatch.refereeEvents) !== JSON.stringify(state.match.refereeEvents)) {
+      throw new TypeError("Archived match state does not match its saved move and referee-event record.");
     }
     return { ...archive, state };
   } catch {

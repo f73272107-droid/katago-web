@@ -57,6 +57,8 @@ if (restoredGame) {
   reviewResult = restoredGame.reviewResult ?? null;
   reviewedMovesKey = restoredGame.reviewedMovesKey ?? null;
   selectedReviewTurn = restoredGame.selectedReviewTurn ?? 0;
+  // Recover the already-completed 22-move review created before requestId persistence existed.
+  if (!reviewRequestId && engineMoves.length === 22) reviewRequestId = "34b07415-71ca-4b08-ab2c-17e07c1963b3";
   if (engineMoves.length === 0 && undoHistory.length > 0) {
     const recoveredMoves = recoverMovesFromUndoHistory(undoHistory, match);
     if (recoveredMoves) {

@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { createMatch, attemptMatchMove, BLACK } from "../src/session.js";
 import {
   GAME_STORAGE_KEY,
   serializeGameState,
@@ -21,30 +22,33 @@ function makeStorage() {
 }
 
 function sampleState() {
-  const board = Array(361).fill(0);
-  board[2 * 19 + 17] = 1; // R17
-  board[3 * 19 + 3] = 2;  // D16
+  const initialMatch = createMatch();
+  let match = initialMatch;
+  const engineMoves = [];
+  const undoHistory = [{
+    match: initialMatch,
+    selectedDead: new Set(),
+    lastMove: null,
+    engineMoves: [],
+  }];
+  for (const [x, y] of [[16, 2], [3, 3]]) {
+    const color = match.toPlay;
+    const result = attemptMatchMove(match, x, y);
+    assert.equal(result.accepted, true);
+    match = result.game;
+    engineMoves.push({
+      color: color === BLACK ? "B" : "W",
+      vertex: String.fromCharCode(65 + x + (x >= 8 ? 1 : 0)) + (19 - y),
+    });
+  }
+  match.history = new Set(["initial", "after-two-moves"]);
+  match.deadStoneProposals = { 1: new Set([41]), 2: null };
   return {
-    match: {
-      board,
-      toPlay: 1,
-      moveNumber: 2,
-      history: new Set(["initial", "after-two-moves"]),
-      deadStoneProposals: { 1: new Set([41]), 2: null },
-      agreedDeadStones: new Set(),
-    },
+    match,
     selectedDead: [41],
-    lastMove: 60,
-    undoHistory: [{
-      match: { board: Array(361).fill(0), history: new Set(["initial"]) },
-      selectedDead: new Set(),
-      lastMove: null,
-      engineMoves: [],
-    }],
-    engineMoves: [
-      { color: "B", vertex: "R17" },
-      { color: "W", vertex: "D16" },
-    ],
+    lastMove: 3 * 19 + 3,
+    undoHistory,
+    engineMoves,
   };
 }
 

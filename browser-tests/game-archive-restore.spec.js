@@ -169,3 +169,27 @@ test("failed imported-game archive write rolls back without leaving a partial ar
   await expect(page.locator("#game-archive-select option").filter({ hasText: /^22 手/ })).toHaveCount(1);
   await expect(page.locator("#game-archive-select option").filter({ hasText: /^1 手/ })).toHaveCount(0);
 });
+
+
+test("failed archive write cancels new game and preserves the live board", async ({ page }) => {
+  await import22MoveGame(page);
+  const archivesBefore = await page.evaluate(() => localStorage.getItem("katago-web:game-archives:v1"));
+
+  await page.evaluate(() => {
+    const originalSetItem = Storage.prototype.setItem;
+    Storage.prototype.setItem = function (key, value) {
+      if (key === "katago-web:game-archives:v1") {
+        throw new DOMException("Simulated archive storage failure", "QuotaExceededError");
+      }
+      return originalSetItem.call(this, key, value);
+    };
+  });
+
+  await page.locator("#new-game").click();
+  await expect(page.locator("#move-number")).toHaveText("22");
+  await expect(page.locator("#board .stone")).toHaveCount(22);
+  await expect(page.locator("#message")).toContainText("新建棋局已取消");
+  await expect(page.locator("#message")).toContainText("原棋局保持不变");
+  const archivesAfter = await page.evaluate(() => localStorage.getItem("katago-web:game-archives:v1"));
+  expect(archivesAfter).toBe(archivesBefore);
+});

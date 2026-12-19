@@ -30,6 +30,9 @@ export function deserializeGameState(raw) {
       !Array.isArray(saved.selectedDead)) {
     throw new TypeError("Saved Go game data is invalid.");
   }
+  if (!validateCurrentGameState(saved)) {
+    throw new TypeError("Saved Go game state does not match its move and undo history.");
+  }
   return saved;
 }
 
@@ -191,6 +194,22 @@ function validateUndoHistory(state) {
     }
   }
   return true;
+}
+
+function validateCurrentGameState(state) {
+  if (state.selectedDead.some((index) =>
+    !Number.isInteger(index) || index < 0 || index >= 361
+  )) return false;
+  if (!(state.lastMove === null || state.lastMove === undefined ||
+      Number.isInteger(state.lastMove) && state.lastMove >= 0 &&
+      state.lastMove < 361)) return false;
+  try {
+    const replayedMatch = replayArchiveMoves(state.engineMoves);
+    return sameReplayedMatch(replayedMatch, state.match) &&
+      validateUndoHistory(state);
+  } catch {
+    return false;
+  }
 }
 
 export function loadGameArchive(id, storage) {

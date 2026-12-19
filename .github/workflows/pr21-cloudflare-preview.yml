@@ -16,13 +16,13 @@ concurrency:
 
 jobs:
   deploy-preview:
-    if: github.event.pull_request.number == 21
+    if: github.event_name == 'push' || github.event.pull_request.number == 21
     runs-on: ubuntu-latest
     steps:
       - name: Checkout PR 21
         uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.pull_request.head.sha }}
+          ref: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.sha }}
 
       - name: Prepare isolated static site
         run: |

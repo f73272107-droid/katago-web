@@ -3,7 +3,7 @@ import {
 } from "./game.js";
 import { requestKataGoMove } from "./katago-client.js?v=2";
 import { requestKataGoReview } from "./katago-review-client.js";
-import { GAME_STORAGE_KEY, loadGameState, saveGameState, loadGameArchives, loadGameArchive, saveGameArchive } from "./game-storage.js";
+import { restoreGameStateSafely, saveGameState, loadGameArchives, loadGameArchive, saveGameArchive } from "./game-storage.js";
 import { recoverMovesFromUndoHistory } from "./game-history-recovery.js";
 import { buildImportedSgf } from "./sgf-import.js";
 import {
@@ -72,20 +72,14 @@ let selectedReviewTurn = 0;
 let reviewedMovesKey = null;
 
 // Restore the complete match, including Sets used by repetition and scoring rules.
-let storedRawState = null;
-let storageReadBlocked = false;
-try {
-  storedRawState = globalThis.localStorage?.getItem(GAME_STORAGE_KEY) ?? null;
-} catch {
-  storageReadBlocked = true;
-}
-const restoredGame = loadGameState();
-const storageRestoreBlocked = storageReadBlocked || Boolean(storedRawState && !restoredGame);
+const storageRestore = restoreGameStateSafely();
+const restoredGame = storageRestore.game;
+const storageRestoreBlocked = storageRestore.blocked;
 if (gameStorageDiagnostic) {
-  gameStorageDiagnostic.textContent = storageReadBlocked
+  gameStorageDiagnostic.textContent = storageRestore.reason === "storage-unavailable"
     ? "棋局存储诊断：浏览器存储不可读取；为保护数据，已暂停自动写入。"
-    : storedRawState && !restoredGame
-      ? `棋局存储诊断：发现原始数据（${storedRawState.length} 字符），但读取校验失败；原数据已保留，已暂停自动写入。请勿清理此网站数据。`
+    : storageRestore.reason === "invalid-data"
+      ? `棋局存储诊断：发现原始数据（${storageRestore.raw.length} 字符），但读取校验失败；原数据已保留，已暂停自动写入。请勿清理此网站数据。`
       : restoredGame
         ? `棋局存储诊断：已读取并恢复当前棋局（${restoredGame.engineMoves.length} 手）。`
         : "棋局存储诊断：未发现已保存的当前棋局；新对局可正常保存。";

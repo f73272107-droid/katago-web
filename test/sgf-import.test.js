@@ -192,3 +192,39 @@ test("imports the legacy tt pass encoding inside the selected SGF variation", ()
   assert.equal(imported.match.board[1 * 19 + 1], BLACK);
   assert.equal(imported.match.board[2 * 19 + 2], 0);
 });
+
+
+test("imported SGF undo history round-trips and restores every preceding move prefix", async () => {
+  const { serializeGameState, deserializeGameState } = await import("../src/game-storage.js");
+  const imported = buildImportedSgf(new TextEncoder().encode(run109Sgf));
+  const restored = deserializeGameState(serializeGameState({
+    version: 1,
+    ...imported,
+  }));
+
+  assert.equal(restored.match.moveNumber, 22);
+  assert.equal(restored.undoHistory.length, 22);
+  for (let index = 0; index < restored.undoHistory.length; index += 1) {
+    const snapshot = restored.undoHistory[index];
+    assert.equal(snapshot.match.moveNumber, index);
+    assert.equal(snapshot.engineMoves.length, index);
+    assert.deepEqual(snapshot.engineMoves, restored.engineMoves.slice(0, index));
+    assert.equal(
+      snapshot.match.board.filter((stone) => stone !== 0).length,
+      index,
+    );
+  }
+
+  // Undo is a LIFO walk over the imported pre-move snapshots.
+  for (let moveNumber = 21; moveNumber >= 0; moveNumber -= 1) {
+    const snapshot = restored.undoHistory.pop();
+    assert.equal(snapshot.match.moveNumber, moveNumber);
+    assert.equal(snapshot.engineMoves.length, moveNumber);
+    assert.deepEqual(snapshot.engineMoves, restored.engineMoves.slice(0, moveNumber));
+    assert.equal(
+      snapshot.match.board.filter((stone) => stone !== 0).length,
+      moveNumber,
+    );
+  }
+  assert.equal(restored.undoHistory.length, 0);
+});

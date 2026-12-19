@@ -275,3 +275,24 @@ test("rejects malformed SGF delimiters, dangling escapes, and trailing garbage",
     assert.throws(() => parseSgfCollection(source), SyntaxError, source);
   }
 });
+
+
+test("rejects move properties with multiple values on both main line and selected variation", () => {
+  for (const sgf of [
+    "(;FF[4]SZ[19];B[aa][bb])",
+    "(;FF[4]SZ[19];B[aa](;W[bb][cc]))",
+  ]) {
+    const [tree] = parseSgfCollection(sgf);
+    assert.throws(() => replaySgfMainLine(tree), /must have exactly one value/, sgf);
+  }
+});
+
+test("rejects SGF continuation after two consecutive passes on main line and variation", () => {
+  for (const sgf of [
+    "(;FF[4]SZ[19];B[];W[];B[aa])",
+    "(;FF[4]SZ[19];B[aa](;W[];B[];W[cc]))",
+  ]) {
+    const [tree] = parseSgfCollection(sgf);
+    assert.throws(() => replaySgfMainLine(tree), /Illegal move|not in the playing phase/, sgf);
+  }
+});

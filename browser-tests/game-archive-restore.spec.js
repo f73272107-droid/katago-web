@@ -78,3 +78,34 @@ test("read-only export produces all 22 moves without changing either stored arch
   }));
   expect(after).toEqual(before);
 });
+
+test("selected archive SGF export uses the selected record, not the live board", async ({ page }) => {
+  await import22MoveGame(page);
+
+  // Create a distinct 21-move archive while keeping the live board at 21 moves.
+  await page.locator("#undo").click();
+  await expect(page.locator("#move-number")).toHaveText("21");
+  await page.locator("#save-game-archive").click();
+  await expect(page.locator("#game-archive-select option").filter({ hasText: /^21 手/ })).toHaveCount(1);
+
+  const archive = page.locator("#game-archive-select");
+  const output = page.locator("#archive-sgf-output");
+  const exportSelected = page.locator("#export-archive-sgf");
+
+  const archive21 = await archive.locator("option").filter({ hasText: /^21 手/ }).getAttribute("value");
+  await archive.selectOption(archive21);
+  await exportSelected.click();
+  let sgf = await output.inputValue();
+  expect((sgf.match(/;[BW]\\[/g) || []).length).toBe(21);
+  await expect(page.locator("#message")).toContainText("共 21 手");
+
+  const archive22 = await archive.locator("option").filter({ hasText: /^22 手/ }).getAttribute("value");
+  await archive.selectOption(archive22);
+  await exportSelected.click();
+  sgf = await output.inputValue();
+  expect((sgf.match(/;[BW]\\[/g) || []).length).toBe(22);
+  await expect(page.locator("#message")).toContainText("共 22 手");
+
+  // Selecting/exporting an archive must not replace the live 21-move board.
+  await expect(page.locator("#move-number")).toHaveText("21");
+});

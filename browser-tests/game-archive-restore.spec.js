@@ -403,7 +403,8 @@ test("imported 22-move SGF undo restores the real board and move history after r
   await expect(page.locator("#board .stone")).toHaveCount(0);
   await expect(page.locator("#turn")).toHaveText("黑棋行棋");
   await expect(page.locator("#undo")).toBeDisabled();
-}  // The fully undone state must survive a reload, and a new move must
+
+  // The fully undone state must survive a reload, and a new move must
   // re-enable undo normally rather than retaining stale imported history.
   await page.reload();
   await expect(page.locator("#move-number")).toHaveText("0");

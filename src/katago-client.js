@@ -14,6 +14,7 @@ export async function requestKataGoMove(baseUrl, game, {
   fetchImpl = fetch,
   pollIntervalMs = 2500,
   timeoutMs = 180000,
+  onProgress = () => {},
 } = {}) {
   if (typeof baseUrl !== "string" || !/^https:\/\//.test(baseUrl)) {
     throw new TypeError("请先配置 HTTPS 版 KataGo Worker 地址。");
@@ -37,9 +38,11 @@ export async function requestKataGoMove(baseUrl, game, {
       cache: "no-store",
     });
     const result = await response.json();
+    onProgress({ stage: "polling", status: result.status || "unknown", requestId: queued.requestId, result });
     if (!response.ok) throw new Error(result.error || "查询 KataGo 任务失败。");
     if (result.status === "failed") throw new Error(result.error || "KataGo 计算失败。");
     if (result.status === "completed") {
+      if (typeof result.move !== "string") throw new Error("任务已完成，但 Worker 返回内容中没有有效的 move 字段。");
       return { requestId: queued.requestId, ...parseVertex(result.move), vertex: result.move, analysis: result.analysis };
     }
   }

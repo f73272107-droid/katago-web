@@ -24,9 +24,11 @@ const messageElement = document.querySelector("#message");
 const katagoDiagnosticStatus = document.querySelector("#katago-diagnostic-status");
 const katagoDiagnosticRequest = document.querySelector("#katago-diagnostic-request");
 const katagoDiagnosticResult = document.querySelector("#katago-diagnostic-result");
+let lastKataGoRequestId = "";
 function updateKataGoDiagnostic(stage, requestId = "", detail = "") {
+  if (requestId) lastKataGoRequestId = requestId;
   if (katagoDiagnosticStatus) katagoDiagnosticStatus.textContent = "状态：" + stage;
-  if (katagoDiagnosticRequest) katagoDiagnosticRequest.textContent = "Request ID：" + (requestId || "尚未取得");
+  if (katagoDiagnosticRequest) katagoDiagnosticRequest.textContent = "Request ID：" + (lastKataGoRequestId || "尚未取得");
   if (katagoDiagnosticResult) katagoDiagnosticResult.textContent = "返回结果：" + (detail || "等待中");
 }
 const scoreElement = document.querySelector("#score-result");

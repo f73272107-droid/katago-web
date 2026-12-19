@@ -365,7 +365,21 @@ importSgfInput?.addEventListener("change", async () => {
   if (!file) return;
   try {
     const imported = buildImportedSgf(new Uint8Array(await file.arrayBuffer()));
-    archiveCurrentGame();
+    // Keep a complete in-memory rollback point before changing the live game.
+    const previous = {
+      match,
+      selectedDead: new Set(selectedDead),
+      lastMove,
+      undoHistory: [...undoHistory],
+      engineMoves: [...engineMoves],
+      reviewResult,
+      reviewedMovesKey,
+    };
+    // Never replace the current game unless its archive was safely written first.
+    if (!archiveCurrentGame()) {
+      throw new Error("当前棋局存档失败；为保护原棋局，已取消导入。");
+    }
+
     match = imported.match;
     selectedDead = imported.selectedDead;
     lastMove = imported.lastMove;
@@ -373,14 +387,24 @@ importSgfInput?.addEventListener("change", async () => {
     engineMoves.splice(0, engineMoves.length, ...imported.engineMoves);
     reviewResult = null;
     reviewedMovesKey = null;
-    // Archive the newly imported game as well as protecting the game it replaced.
-    // This makes the imported SGF immediately available in the restore selector.
+
+    // The imported game must also be archived before it becomes the new persisted game.
     const importedArchiveSaved = archiveCurrentGame();
+    if (!importedArchiveSaved) {
+      match = previous.match;
+      selectedDead = previous.selectedDead;
+      lastMove = previous.lastMove;
+      undoHistory.splice(0, undoHistory.length, ...previous.undoHistory);
+      engineMoves.splice(0, engineMoves.length, ...previous.engineMoves);
+      reviewResult = previous.reviewResult;
+      reviewedMovesKey = previous.reviewedMovesKey;
+      render();
+      throw new Error("导入棋局存档失败；已恢复导入前的棋局。");
+    }
+
     if (reviewPanel) reviewPanel.hidden = true;
     render();
-    messageElement.textContent = importedArchiveSaved
-      ? `已导入并存档 ${file.name}，共 ${engineMoves.length} 手；未启动 KataGo 分析。`
-      : `已导入 ${file.name}，共 ${engineMoves.length} 手；但自动存档失败，请勿刷新页面。`;
+    messageElement.textContent = `已导入并存档 ${file.name}，共 ${engineMoves.length} 手；未启动 KataGo 分析。`;
   } catch (error) {
     messageElement.textContent = `SGF 导入失败：${error.message}`;
   } finally {

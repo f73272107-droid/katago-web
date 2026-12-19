@@ -77,3 +77,16 @@ footer{font-size:12px;color:#877e70;margin-top:22px}
 .review-turn{width:100%;text-align:left;background:#f4f1e9;color:#39342c;font-size:12px;line-height:1.45;padding:9px 10px;font-variant-numeric:tabular-nums}
 .review-turn.selected{outline:2px solid #6a5636;background:#eee4d2}
 @media(max-width:760px){.review-layout{grid-template-columns:1fr}.review-board{width:min(100%,420px);margin:auto}.review-list{max-height:360px}}
+
+.import-control{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:10px 14px;border-radius:8px;cursor:pointer;font-weight:650}
+.import-control:focus-within{outline:2px solid #1769aa;outline-offset:2px}
+
+
+/* Keep selected-archive SGF export outside the header action row. */
+.archive-export{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 12px;align-items:center;margin:0 0 20px;padding:12px;background:#fff;border:1px solid #e5dfd3;border-radius:10px;min-width:0}
+.archive-export label{font-size:13px;color:#62594e}
+.archive-export textarea{grid-column:1/-1;width:100%;max-width:100%;min-width:0;resize:vertical;border:1px solid #d8d1c5;border-radius:8px;padding:10px;font:12px/1.5 ui-monospace,monospace}
+.archive-export p{grid-column:1/-1;margin:0;font-size:12px;color:#776e62}
+
+
+.katago-diagnostic{background:#f7f8fa;border-color:#d8dfe8;overflow-wrap:anywhere}.katago-diagnostic strong{display:block;color:#393f49;margin-bottom:6px}.katago-diagnostic p{margin:4px 0;font-size:12px;line-height:1.5;font-family:ui-monospace,monospace}

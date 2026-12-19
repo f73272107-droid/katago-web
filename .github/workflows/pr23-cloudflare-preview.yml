@@ -1,0 +1,56 @@
+name: PR 23 Isolated Cloudflare Pages Preview
+
+on:
+  push:
+    branches:
+      - feature/sgf-import-run109-20261218
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pr23-isolated-cloudflare-preview
+  cancel-in-progress: true
+
+jobs:
+  deploy-preview:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout PR 23 preview code
+        uses: actions/checkout@v4
+        with:
+          ref: preview/pr16-isolated-worker-20261219
+
+      - name: Prepare isolated static site
+        run: |
+          set -euo pipefail
+          mkdir -p preview-site
+          cp index.html style.css preview-site/
+          cp -R src preview-site/
+          test -f preview-site/index.html
+          test -f preview-site/src/main.js
+          grep -q 'katago-worker-pr16-preview.f73272107.workers.dev' preview-site/index.html
+
+      - name: Deploy to the existing isolated Pages project only
+        working-directory: preview-site
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          set -euo pipefail
+          test -n "$CLOUDFLARE_API_TOKEN"
+          test -n "$CLOUDFLARE_ACCOUNT_ID"
+          npx --yes wrangler@4 pages deploy . \
+            --project-name=katago-web-pr16-preview \
+            --branch=pr-16
+
+      - name: Publish preview URL
+        run: |
+          {
+            echo "## PR #23 isolated preview"
+            echo
+            echo "https://pr-16.katago-web-pr16-preview.pages.dev"
+            echo
+            echo "Deploys the fixed PR 23 preview branch to the separate katago-web-pr16-preview Pages project, using its pr-16 branch. Does not deploy GitHub Pages or production Pages/Workers."
+          } >> "$GITHUB_STEP_SUMMARY"

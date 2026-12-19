@@ -549,3 +549,60 @@ test("illegal SGF import preserves the live board, undo history, and saved archi
   expect(currentAfterUndo.engineMoves).toHaveLength(21);
   expect(currentAfterUndo.undoHistory).toHaveLength(21);
 });
+
+
+test("empty and invalid UTF-8 SGF files preserve the live game, undo history, and archives", async ({ page }) => {
+  await import22MoveGame(page);
+
+  const readPersistedState = () => page.evaluate(() => ({
+    current: localStorage.getItem("katago-web:current-game:v1"),
+    archives: localStorage.getItem("katago-web:game-archives:v1"),
+    stones: [...document.querySelectorAll("#board .stone")].map((stone) => ({
+      color: stone.classList.contains("black") ? "black" : "white",
+      index: Number(stone.closest("button[data-index]").dataset.index),
+    })).sort((a, b) => a.index - b.index),
+  }));
+
+  const before = await readPersistedState();
+  const malformedFiles = [
+    {
+      name: "empty.sgf",
+      buffer: Buffer.alloc(0),
+    },
+    {
+      name: "invalid-utf8.sgf",
+      buffer: Buffer.concat([
+        Buffer.from("(;FF[4]CA[UTF-8]SZ[19]C[", "utf8"),
+        Buffer.from([0xff]),
+        Buffer.from("])", "utf8"),
+      ]),
+    },
+  ];
+
+  for (const file of malformedFiles) {
+    await page.locator("#import-sgf").setInputFiles({
+      name: file.name,
+      mimeType: "application/x-go-sgf",
+      buffer: file.buffer,
+    });
+    await expect(page.locator("#message")).toContainText("SGF 导入失败");
+    await expect(page.locator("#move-number")).toHaveText("22");
+    await expect(page.locator("#board .stone")).toHaveCount(before.stones.length);
+    expect(await readPersistedState()).toEqual(before);
+  }
+
+  // Rejected byte streams must not damage persisted state or the imported
+  // undo stack after a browser reload.
+  await page.reload();
+  await expect(page.locator("#move-number")).toHaveText("22");
+  await expect(page.locator("#board .stone")).toHaveCount(before.stones.length);
+  expect(await readPersistedState()).toEqual(before);
+
+  await page.locator("#undo").click();
+  await expect(page.locator("#move-number")).toHaveText("21");
+  const afterUndo = await page.evaluate(() =>
+    JSON.parse(localStorage.getItem("katago-web:current-game:v1"))
+  );
+  expect(afterUndo.engineMoves).toHaveLength(21);
+  expect(afterUndo.undoHistory).toHaveLength(21);
+});

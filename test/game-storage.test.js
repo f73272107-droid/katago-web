@@ -351,3 +351,24 @@ test("current-game restoration preserves referee warning metadata", () => {
   assert.equal(restored.game.match.refereeWarnings[WHITE], 1);
   assert.equal(restored.game.match.refereeEvents.length, 1);
 });
+
+test("current-game restoration rejects a move record that differs from the referee action log", () => {
+  const storage = makeStorage();
+  assert.equal(saveGameState(sampleState(), storage), true);
+  const saved = JSON.parse(storage.getItem(GAME_STORAGE_KEY));
+  saved.engineMoves[0].vertex = "T19";
+  storage.setItem(GAME_STORAGE_KEY, JSON.stringify(saved));
+  const restored = restoreGameStateSafely(storage);
+  assert.equal(restored.game, null);
+  assert.equal(restored.blocked, true);
+});
+
+test("referee action log replays warning and scoring transitions", () => {
+  const storage = makeStorage();
+  const state = stateAfterPassesAndProposals();
+  assert.ok(state.match.matchActions.some((action) => action.type === "dead-stones"));
+  assert.equal(saveGameState(state, storage), true);
+  const restored = restoreGameStateSafely(storage);
+  assert.equal(restored.blocked, false);
+  assert.deepEqual(restored.game.match.matchActions, state.match.matchActions);
+});

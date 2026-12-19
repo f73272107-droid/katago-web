@@ -4,7 +4,7 @@ on:
   push:
     branches: [main]
   pull_request:
-    branches: [main, feature/sgf-import-run109-20261218]
+    branches: [main, feature/sgf-import-run109-20261218, integration/pr21-main-check-20261219]
 
 jobs:
   browser:

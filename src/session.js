@@ -30,7 +30,13 @@ export function createMatch({
     refereeEvents: [],
     refereeWarnings: { [BLACK]: 0, [WHITE]: 0 },
     refereePenaltyPolicy: "chinese-2002",
+    matchInitial: { komi, toPlay, ...(board === undefined ? {} : { board: [...board] }), repetitionOutcomes: [...repetitionOutcomes] },
+    matchActions: [],
   };
+}
+
+function appendMatchAction(previous, next, action) {
+  return { ...next, matchInitial: previous.matchInitial, matchActions: [...(previous.matchActions ?? []), action] };
 }
 
 function assertMatch(game) {
@@ -41,7 +47,7 @@ function assertMatch(game) {
 
 export function playMatchMove(game, x, y) {
   assertMatch(game);
-  return playMove(game, x, y);
+  return appendMatchAction(game, playMove(game, x, y), { type: "move", x, y });
 }
 
 /**
@@ -89,7 +95,7 @@ export function issueMatchWarning(game, color, reason, details = {}) {
     turnForfeited: false,
     details: { ...details },
   };
-  return recordRefereeEvent(game, event);
+  return appendMatchAction(game, recordRefereeEvent(game, event), { type: "warning", color, reason, details: { ...details } });
 }
 
 export function attemptMatchMove(game, x, y) {
@@ -97,7 +103,7 @@ export function attemptMatchMove(game, x, y) {
   const color = game.toPlay;
   const reason = getMoveRejectionReason(game, x, y, color);
   if (reason === null) {
-    return { game: playMove(game, x, y), accepted: true, event: null };
+    return { game: appendMatchAction(game, playMove(game, x, y), { type: "move", x, y }), accepted: true, event: null };
   }
   if (!["immediate-ko-recapture", "forbidden-intersection"].includes(reason)) {
     throw new Error(`Move rejected: ${reason}.`);
@@ -118,12 +124,12 @@ export function attemptMatchMove(game, x, y) {
     moveNumber: game.moveNumber + 1,
     consecutivePasses: 0,
   }, event);
-  return { accepted: false, event, game: penalized };
+  return { accepted: false, event, game: appendMatchAction(game, penalized, { type: "move", x, y, penalized: true }) };
 }
 
 export function passMatchTurn(game) {
   assertMatch(game);
-  return passTurn(game);
+  return appendMatchAction(game, passTurn(game), { type: "pass" });
 }
 
 export function ruleOnMatchRepetition(game, ruling) {
@@ -131,12 +137,12 @@ export function ruleOnMatchRepetition(game, ruling) {
   if (!game.repetitionOutcomes?.includes(ruling)) {
     throw new Error("This repetition outcome is not enabled by the match's tournament rules.");
   }
-  return adjudicateRepetition(game, ruling);
+  return appendMatchAction(game, adjudicateRepetition(game, ruling), { type: "repetition", ruling });
 }
 
 export function submitDeadStoneProposal(game, color, points) {
   assertMatch(game);
-  return proposeDeadStones(game, color, points);
+  return appendMatchAction(game, proposeDeadStones(game, color, points), { type: "dead-stones", color, points: [...points] });
 }
 
 export function resumeDisputedMatch(game, options) {
@@ -144,7 +150,30 @@ export function resumeDisputedMatch(game, options) {
   if (!options || (options.toPlay !== BLACK && options.toPlay !== WHITE)) {
     throw new TypeError("The side to play first after a dead-stone dispute must be specified.");
   }
-  return resumePlayAfterDispute(game, options);
+  return appendMatchAction(game, resumePlayAfterDispute(game, options), { type: "resume-dispute", options: { ...options } });
+}
+
+export function replayMatchActions(actions, initial = {}) {
+  if (!Array.isArray(actions)) throw new TypeError("Match action log must be an array.");
+  let match = createMatch(initial);
+  for (const action of actions) {
+    if (!action || typeof action.type !== "string") throw new TypeError("Invalid match action.");
+    switch (action.type) {
+      case "move": {
+        const result = attemptMatchMove(match, action.x, action.y);
+        if (Boolean(action.penalized) === result.accepted) throw new TypeError("Match action acceptance mismatch.");
+        match = result.game;
+        break;
+      }
+      case "pass": match = passMatchTurn(match); break;
+      case "warning": match = issueMatchWarning(match, action.color, action.reason, action.details); break;
+      case "repetition": match = ruleOnMatchRepetition(match, action.ruling); break;
+      case "dead-stones": match = submitDeadStoneProposal(match, action.color, action.points); break;
+      case "resume-dispute": match = resumeDisputedMatch(match, action.options); break;
+      default: throw new TypeError("Unknown match action type.");
+    }
+  }
+  return match;
 }
 
 export function getMatchScore(game) {

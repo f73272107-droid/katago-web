@@ -144,20 +144,22 @@ function buildRootGame(root, { repetitionMode = "situational-superko" } = {}) {
   if (!Number.isFinite(komi)) throw new Error("SGF KM must be a finite number.");
 
   const board = Array(BOARD_SIZE * BOARD_SIZE).fill(EMPTY);
-  for (const [property, color] of [["AB", BLACK], ["AW", WHITE]]) {
+  const setupPoints = new Set();
+  const applySetup = (property, color) => {
     for (const value of root[property] ?? []) {
       const point = coordinate(value, BOARD_SIZE);
       if (!point) throw new Error(`Invalid setup point in ${property}: ${value}`);
       const index = pointToIndex(point.x, point.y);
-      if (board[index] !== EMPTY) throw new Error("Conflicting SGF root setup stones.");
+      if (setupPoints.has(index)) {
+        throw new Error("Conflicting SGF root setup points.");
+      }
+      setupPoints.add(index);
       board[index] = color;
     }
-  }
-  for (const value of root.AE ?? []) {
-    const point = coordinate(value, BOARD_SIZE);
-    if (!point) throw new Error(`Invalid empty setup point: ${value}`);
-    board[pointToIndex(point.x, point.y)] = EMPTY;
-  }
+  };
+  applySetup("AB", BLACK);
+  applySetup("AW", WHITE);
+  applySetup("AE", EMPTY);
   const player = one(root, "PL");
   const toPlay = player === undefined ? BLACK : COLOR[player];
   if (toPlay !== BLACK && toPlay !== WHITE) throw new Error(`Invalid SGF player to play: ${player}`);
@@ -184,7 +186,11 @@ export function decodeSgfBytes(input) {
     latin1 += String.fromCharCode(bytes[offset]);
   }
   const preliminaryTrees = parseSgfCollection(latin1);
-  const charset = one(preliminaryTrees[0].sequence[0], "CA") ?? "ISO-8859-1";
+  const declaredCharset = one(preliminaryTrees[0].sequence[0], "CA");
+  if (declaredCharset !== undefined && declaredCharset.trim() === "") {
+    throw new Error("SGF CA character encoding must not be empty.");
+  }
+  const charset = declaredCharset ?? "ISO-8859-1";
   const normalized = charset.trim().toLowerCase().replace(/_/g, "-");
   if (["iso-8859-1", "iso8859-1", "latin1", "latin-1", "l1", "cp819", "ibm819"].includes(normalized)) {
     return latin1;
@@ -210,6 +216,9 @@ export function replaySgfMainLine(tree, options = {}) {
     throw new TypeError("A parsed SGF game tree is required.");
   }
   const root = tree.sequence[0];
+  if (Object.hasOwn(root, "B") || Object.hasOwn(root, "W")) {
+    throw new Error("SGF root node cannot contain move properties.");
+  }
   const game = buildRootGame(root, options);
   let state = game;
   const moves = [];
@@ -281,9 +290,15 @@ export function replaySgfMainLine(tree, options = {}) {
   while (mainTree.variations?.length) {
     const variation = mainTree.variations[0];
     for (const node of variation.sequence) {
+      if (node.AB || node.AW || node.AE) {
+        throw new Error("Setup properties are currently supported only in the SGF root node.");
+      }
       const hasBlack = Object.hasOwn(node, "B");
       const hasWhite = Object.hasOwn(node, "W");
-      if (hasBlack === hasWhite) continue;
+      if (hasBlack && hasWhite) {
+        throw new Error("An SGF node cannot contain both B and W moves.");
+      }
+      if (!hasBlack && !hasWhite) continue; // comments, annotations, clocks, and other metadata
       const color = hasBlack ? BLACK : WHITE;
       if (state.toPlay !== color) throw new Error("SGF variation has an out-of-turn move.");
       const point = coordinate(one(node, hasBlack ? "B" : "W"), BOARD_SIZE);

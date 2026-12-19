@@ -393,3 +393,63 @@ test("referee action log replays warning and scoring transitions", () => {
   assert.equal(restored.blocked, false);
   assert.deepEqual(restored.game.match.matchActions, state.match.matchActions);
 });
+
+
+test("current-game restoration validates chronological undo snapshots across scoring dispute and resume actions", () => {
+  const storage = makeStorage();
+  const board = Array(361).fill(0);
+  board[5 * 19 + 5] = BLACK;
+  board[10 * 19 + 10] = WHITE;
+  let match = createMatch({ board });
+  const engineMoves = [];
+  const undoHistory = [];
+  const snapshot = () => undoHistory.push({
+    match,
+    selectedDead: new Set(),
+    lastMove: null,
+    engineMoves: [...engineMoves],
+  });
+
+  snapshot();
+  match = passMatchTurn(match);
+  engineMoves.push({ color: "B", vertex: "PASS" });
+  snapshot();
+  match = passMatchTurn(match);
+  engineMoves.push({ color: "W", vertex: "PASS" });
+
+  snapshot();
+  match = submitDeadStoneProposal(match, BLACK, [5 * 19 + 5]);
+  snapshot();
+  match = submitDeadStoneProposal(match, WHITE, []);
+  assert.equal(match.phase, "scoring");
+
+  snapshot();
+  match = resumeDisputedMatch(match, { toPlay: BLACK });
+  assert.equal(match.phase, "playing");
+  assert.equal(undoHistory.length, 5);
+  assert.deepEqual(
+    undoHistory.map((item) => item.match.matchActions.length),
+    [0, 1, 2, 3, 4],
+  );
+  assert.deepEqual(
+    undoHistory.map((item) => item.engineMoves.length),
+    [0, 1, 2, 2, 2],
+  );
+
+  const state = {
+    match,
+    selectedDead: [],
+    lastMove: null,
+    engineMoves,
+    undoHistory,
+  };
+  assert.equal(saveGameState(state, storage), true);
+  const restored = restoreGameStateSafely(storage);
+  assert.equal(restored.blocked, false);
+  assert.equal(restored.game.match.phase, "playing");
+  assert.deepEqual(restored.game.match.matchActions, match.matchActions);
+  assert.deepEqual(
+    restored.game.undoHistory.map((item) => item.match.matchActions.length),
+    [0, 1, 2, 3, 4],
+  );
+});

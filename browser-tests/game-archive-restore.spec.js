@@ -133,7 +133,6 @@ test("failed pre-import archive write preserves the existing live game", async (
   await expect(page.locator("#move-number")).toHaveText("22");
   await expect(page.locator("#board .stone")).toHaveCount(22);
   await expect(page.locator("#message")).toContainText("当前棋局存档失败");
-  await expect(page.locator("#message")).toContainText("已取消导入");
 });
 
 

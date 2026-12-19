@@ -34,6 +34,8 @@ const reviewListElement = document.querySelector("#review-list");
 const importSgfInput = document.querySelector("#import-sgf");
 const archiveSelect = document.querySelector("#game-archive-select");
 const restoreArchiveButton = document.querySelector("#restore-game-archive");
+const exportArchiveSgfButton = document.querySelector("#export-archive-sgf");
+const archiveSgfOutput = document.querySelector("#archive-sgf-output");
 
 // Independent capture-phase diagnostic: confirms whether the browser click reaches the page,
 // even if the restore button's own handler does not run.
@@ -122,6 +124,31 @@ function exportSgf() {
   link.remove();
   URL.revokeObjectURL(url);
   messageElement.textContent = `已导出 SGF 棋谱，共 ${engineMoves.length} 手。`;
+}
+
+function exportSelectedArchiveSgf() {
+  const archiveId = archiveSelect?.value;
+  if (!archiveId || !archiveSgfOutput) {
+    messageElement.textContent = "请先选择要导出的存档。";
+    return;
+  }
+  const archived = loadGameArchive(archiveId);
+  if (!archived) {
+    messageElement.textContent = "所选存档无法通过完整回放验证，未导出。";
+    archiveSgfOutput.value = "";
+    return;
+  }
+  const moves = archived.state.engineMoves.map(({ color, vertex }) => {
+    if (vertex === "PASS") return `;${color}[]`;
+    const x = "ABCDEFGHJKLMNOPQRST".indexOf(vertex[0]);
+    const y = 19 - Number(vertex.slice(1));
+    if (x < 0 || y < 0 || y >= 19) throw new TypeError("存档中存在无效坐标。");
+    return `;${color}[${String.fromCharCode(97 + x)}${String.fromCharCode(97 + y)}]`;
+  }).join("");
+  archiveSgfOutput.value = `(;FF[4]GM[1]CA[UTF-8]AP[KataGo Web]SZ[19]RU[Chinese]KM[7.5]${moves})`;
+  archiveSgfOutput.focus();
+  archiveSgfOutput.select();
+  messageElement.textContent = `已生成所选存档的 SGF 文本，共 ${archived.state.engineMoves.length} 手；存档未被修改。`;
 }
 
 function toGtpVertex(index) {
@@ -530,6 +557,7 @@ reviewButton?.addEventListener("click", async () => {
 });
 
 exportSgfButton?.addEventListener("click", exportSgf);
+exportArchiveSgfButton?.addEventListener("click", exportSelectedArchiveSgf);
 
 document.querySelector("#undo").addEventListener("click", undoMove);
 

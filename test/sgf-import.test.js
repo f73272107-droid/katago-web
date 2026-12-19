@@ -88,6 +88,34 @@ test("rejects move properties in the SGF root node instead of silently dropping 
   );
 });
 
+test("rejects empty SGF root metadata instead of treating it as omitted", () => {
+  const encode = (sgf) => new TextEncoder().encode(sgf);
+  assert.throws(
+    () => buildImportedSgf(encode("(;FF[]GM[1]SZ[19]RU[Chinese]KM[7.5])")),
+    /只支持 FF\\[4\\] 格式/
+  );
+  assert.throws(
+    () => buildImportedSgf(encode("(;FF[4]GM[]SZ[19]RU[Chinese]KM[7.5])")),
+    /只支持围棋/
+  );
+  assert.throws(
+    () => buildImportedSgf(encode("(;FF[4]GM[1]SZ[]RU[Chinese]KM[7.5])")),
+    /19 路/
+  );
+  assert.throws(
+    () => buildImportedSgf(encode("(;FF[4]GM[1]SZ[19]RU[]KM[7.5])")),
+    /中国规则/
+  );
+  assert.throws(
+    () => buildImportedSgf(encode("(;FF[4]GM[1]SZ[19]RU[Chinese]KM[])")),
+    /贴目 7.5/
+  );
+  assert.throws(
+    () => buildImportedSgf(encode("(;FF[4]GM[1]SZ[19]RU[Chinese]KM[7.5]PL[])")),
+    /白棋先行/
+  );
+});
+
 test("rejects unsupported or ambiguous SGF root metadata", () => {
   const encode = (sgf) => new TextEncoder().encode(sgf);
   assert.throws(

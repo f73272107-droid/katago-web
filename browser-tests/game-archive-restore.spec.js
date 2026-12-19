@@ -461,6 +461,21 @@ test("multi-game SGF import preserves the live board, undo history, and saved ar
   }));
   expect(after).toEqual(before);
 
+  // The rejected multi-game collection must remain rejected across a reload:
+  // verify the persisted live game, archive records, and rendered stones.
+  await page.reload();
+  await expect(page.locator("#move-number")).toHaveText("22");
+  await expect(page.locator("#board .stone")).toHaveCount(before.stones.length);
+  const afterReload = await page.evaluate(() => ({
+    current: localStorage.getItem("katago-web:current-game:v1"),
+    archives: localStorage.getItem("katago-web:game-archives:v1"),
+    stones: [...document.querySelectorAll("#board .stone")].map((stone) => ({
+      color: stone.classList.contains("black") ? "black" : "white",
+      index: Number(stone.closest("button[data-index]").dataset.index),
+    })).sort((a, b) => a.index - b.index),
+  }));
+  expect(afterReload).toEqual(before);
+
   // The prior undo history must remain functional after rejecting the collection.
   await page.locator("#undo").click();
   await expect(page.locator("#move-number")).toHaveText("21");

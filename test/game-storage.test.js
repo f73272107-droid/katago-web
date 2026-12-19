@@ -453,3 +453,24 @@ test("current-game restoration validates chronological undo snapshots across sco
     [0, 1, 2, 3, 4],
   );
 });
+
+
+test("archives with identical moves but different referee histories remain distinct", () => {
+  const storage = makeStorage();
+  const first = sampleState();
+  const second = sampleState();
+  second.match = issueMatchWarning(second.match, WHITE, "distinct-referee-history");
+
+  assert.deepEqual(first.engineMoves, second.engineMoves);
+  assert.equal(saveGameArchive(first, null, storage), true);
+  assert.equal(saveGameArchive(second, null, storage), true);
+
+  const archives = loadGameArchives(storage);
+  assert.equal(archives.length, 2);
+  const restored = archives.map((archive) => loadGameArchive(archive.id, storage));
+  assert.ok(restored.every(Boolean));
+  assert.notDeepEqual(
+    restored[0].state.match.matchActions,
+    restored[1].state.match.matchActions,
+  );
+});

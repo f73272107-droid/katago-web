@@ -194,16 +194,28 @@ function replaySavedMatch(savedMatch, moves) {
   return replayArchiveMoves(moves);
 }
 
+function canonicalMatchValue(value) {
+  if (value instanceof Set) {
+    const values = [...value].map(canonicalMatchValue);
+    values.sort((a, b) => JSON.stringify(a).localeCompare(JSON.stringify(b)));
+    return { __storedType: "Set", values };
+  }
+  if (Array.isArray(value)) return value.map(canonicalMatchValue);
+  if (value && typeof value === "object") {
+    return Object.fromEntries(Object.keys(value).sort().map((key) => [
+      key,
+      canonicalMatchValue(value[key]),
+    ]));
+  }
+  return value;
+}
+
 function sameReplayedMatch(replayedMatch, savedMatch) {
-  const matchFields = [
-    "toPlay", "komi", "phase", "consecutivePasses", "repetitionMode",
-    "captures", "refereeWarnings", "refereeEvents", "result", "matchInitial", "matchActions",
-  ];
-  return replayedMatch.moveNumber === savedMatch.moveNumber &&
-    sameBoard(replayedMatch.board, savedMatch.board) &&
-    matchFields.filter((field) => Object.hasOwn(savedMatch, field)).every((field) =>
-      JSON.stringify(replayedMatch[field]) === JSON.stringify(savedMatch[field])
-    );
+  // Compare the entire referee-aware match, not only the board and visible
+  // metadata. Repetition history, scoring proposals, and position history
+  // can all change future legal moves or the final result.
+  return JSON.stringify(canonicalMatchValue(replayedMatch)) ===
+    JSON.stringify(canonicalMatchValue(savedMatch));
 }
 
 function validateUndoHistory(state) {

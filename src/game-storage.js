@@ -199,6 +199,8 @@ function sameReplayedMatch(replayedMatch, savedMatch) {
 function validateUndoHistory(state) {
   if (!Array.isArray(state.undoHistory)) return false;
   let previousPrefixLength = -1;
+  let previousActionLength = -1;
+  const finalActions = state.match?.matchActions;
   for (const snapshot of state.undoHistory) {
     if (!snapshot || !snapshot.match ||
         !Array.isArray(snapshot.engineMoves) ||
@@ -212,11 +214,23 @@ function validateUndoHistory(state) {
       !Number.isInteger(index) || index < 0 || index >= 361
     )) return false;
     const prefixLength = snapshot.engineMoves.length;
-    if (prefixLength <= previousPrefixLength ||
+    if (prefixLength < previousPrefixLength ||
         prefixLength > state.engineMoves.length ||
         JSON.stringify(snapshot.engineMoves) !==
           JSON.stringify(state.engineMoves.slice(0, prefixLength))) return false;
     previousPrefixLength = prefixLength;
+
+    // Referee/scoring actions can change a match without adding an SGF/KataGo move.
+    // Validate their chronological prefix independently from the move-record prefix.
+    if (Array.isArray(finalActions)) {
+      const snapshotActions = snapshot.match.matchActions;
+      if (!Array.isArray(snapshotActions) ||
+          snapshotActions.length < previousActionLength ||
+          snapshotActions.length > finalActions.length ||
+          JSON.stringify(snapshotActions) !==
+            JSON.stringify(finalActions.slice(0, snapshotActions.length))) return false;
+      previousActionLength = snapshotActions.length;
+    }
     try {
       const replayed = replaySavedMatch(snapshot.match, snapshot.engineMoves);
       if (!sameReplayedMatch(replayed, snapshot.match)) return false;

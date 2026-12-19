@@ -150,23 +150,53 @@ function sameBoard(a, b) {
     b.length === 361 && a.every((stone, index) => stone === b[index]);
 }
 
+function sameReplayedMatch(replayedMatch, savedMatch) {
+  const matchFields = [
+    "toPlay", "komi", "phase", "consecutivePasses", "repetitionMode",
+    "captures", "refereeWarnings", "refereeEvents", "result",
+  ];
+  return replayedMatch.moveNumber === savedMatch.moveNumber &&
+    sameBoard(replayedMatch.board, savedMatch.board) &&
+    matchFields.every((field) =>
+      JSON.stringify(replayedMatch[field]) === JSON.stringify(savedMatch[field])
+    );
+}
+
+function validateUndoHistory(state) {
+  if (!Array.isArray(state.undoHistory)) return false;
+  for (const snapshot of state.undoHistory) {
+    if (!snapshot || !snapshot.match ||
+        !Array.isArray(snapshot.engineMoves) ||
+        !Array.isArray(snapshot.selectedDead) &&
+          !(snapshot.selectedDead instanceof Set) ||
+        !(snapshot.lastMove === null ||
+          Number.isInteger(snapshot.lastMove) && snapshot.lastMove >= 0 &&
+          snapshot.lastMove < 361)) return false;
+    const prefixLength = snapshot.engineMoves.length;
+    if (prefixLength > state.engineMoves.length ||
+        JSON.stringify(snapshot.engineMoves) !==
+          JSON.stringify(state.engineMoves.slice(0, prefixLength))) return false;
+    try {
+      const replayed = replayArchiveMoves(snapshot.engineMoves);
+      if (!sameReplayedMatch(replayed, snapshot.match)) return false;
+    } catch {
+      return false;
+    }
+  }
+  return true;
+}
+
 export function loadGameArchive(id, storage) {
   const archive = loadGameArchives(storage).find((item) => item.id === id);
   if (!archive) return null;
   try {
     const state = deserializeGameState(JSON.stringify(archive.state));
     const replayedMatch = replayArchiveMoves(state.engineMoves);
-    const matchFields = [
-      "toPlay", "komi", "phase", "consecutivePasses", "repetitionMode",
-      "captures", "refereeWarnings", "refereeEvents", "result",
-    ];
-    const matchMetadataMatches = matchFields.every((field) =>
-      JSON.stringify(replayedMatch[field]) === JSON.stringify(state.match[field])
-    );
-    if (replayedMatch.moveNumber !== state.match.moveNumber ||
-        !sameBoard(replayedMatch.board, state.match.board) ||
-        !matchMetadataMatches) {
+    if (!sameReplayedMatch(replayedMatch, state.match)) {
       throw new TypeError("Archived match state does not match its saved move record.");
+    }
+    if (!validateUndoHistory(state)) {
+      throw new TypeError("Archived undo history does not match its saved move record.");
     }
     return { ...archive, state };
   } catch {

@@ -424,6 +424,53 @@ test("imported 22-move SGF undo restores the real board and move history after r
 });
 
 
+
+test("multi-game SGF import preserves the live board, undo history, and saved archives", async ({ page }) => {
+  await import22MoveGame(page);
+
+  const before = await page.evaluate(() => ({
+    current: localStorage.getItem("katago-web:current-game:v1"),
+    archives: localStorage.getItem("katago-web:game-archives:v1"),
+    stones: [...document.querySelectorAll("#board .stone")].map((stone) => ({
+      color: stone.classList.contains("black") ? "black" : "white",
+      index: Number(stone.closest("button[data-index]").dataset.index),
+    })).sort((a, b) => a.index - b.index),
+  }));
+
+  // A collection with two game trees is unsupported and must be rejected
+  // transactionally instead of replacing the current game with either tree.
+  await page.locator("#import-sgf").setInputFiles({
+    name: "two-games.sgf",
+    mimeType: "application/x-go-sgf",
+    buffer: Buffer.from(
+      "(;FF[4]GM[1]SZ[19]RU[Chinese]KM[7.5];B[aa])(;FF[4]GM[1]SZ[19]RU[Chinese]KM[7.5];B[bb])",
+      "utf8",
+    ),
+  });
+
+  await expect(page.locator("#message")).toContainText("SGF 导入失败");
+  await expect(page.locator("#move-number")).toHaveText("22");
+  await expect(page.locator("#board .stone")).toHaveCount(before.stones.length);
+  const after = await page.evaluate(() => ({
+    current: localStorage.getItem("katago-web:current-game:v1"),
+    archives: localStorage.getItem("katago-web:game-archives:v1"),
+    stones: [...document.querySelectorAll("#board .stone")].map((stone) => ({
+      color: stone.classList.contains("black") ? "black" : "white",
+      index: Number(stone.closest("button[data-index]").dataset.index),
+    })).sort((a, b) => a.index - b.index),
+  }));
+  expect(after).toEqual(before);
+
+  // The prior undo history must remain functional after rejecting the collection.
+  await page.locator("#undo").click();
+  await expect(page.locator("#move-number")).toHaveText("21");
+  const currentAfterUndo = await page.evaluate(() =>
+    JSON.parse(localStorage.getItem("katago-web:current-game:v1"))
+  );
+  expect(currentAfterUndo.engineMoves).toHaveLength(21);
+  expect(currentAfterUndo.undoHistory).toHaveLength(21);
+});
+
 test("illegal SGF import preserves the live board, undo history, and saved archives", async ({ page }) => {
   await import22MoveGame(page);
 

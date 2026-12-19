@@ -153,8 +153,32 @@ function sameBoard(a, b) {
     b.length === 361 && a.every((stone, index) => stone === b[index]);
 }
 
+function deriveEngineMovesFromActions(actions, initial) {
+  const columns = "ABCDEFGHJKLMNOPQRST";
+  let toPlay = initial.toPlay ?? BLACK;
+  const moves = [];
+  for (const action of actions) {
+    if (action.type !== "move" && action.type !== "pass") continue;
+    let vertex = "PASS";
+    if (action.type === "move" && !action.penalized) {
+      if (!Number.isInteger(action.x) || !Number.isInteger(action.y) ||
+          action.x < 0 || action.x >= 19 || action.y < 0 || action.y >= 19) {
+        throw new TypeError("Match action contains an invalid board coordinate.");
+      }
+      vertex = columns[action.x] + (19 - action.y);
+    }
+    moves.push({ color: toPlay === BLACK ? "B" : "W", vertex });
+    toPlay = toPlay === BLACK ? WHITE : BLACK;
+  }
+  return moves;
+}
+
 function replaySavedMatch(savedMatch, moves) {
   if (Array.isArray(savedMatch.matchActions) && savedMatch.matchInitial) {
+    const derivedMoves = deriveEngineMovesFromActions(savedMatch.matchActions, savedMatch.matchInitial);
+    if (JSON.stringify(derivedMoves) !== JSON.stringify(moves)) {
+      throw new TypeError("Match action log does not match the saved SGF/KataGo move record.");
+    }
     return replayMatchActions(savedMatch.matchActions, savedMatch.matchInitial);
   }
   return replayArchiveMoves(moves);

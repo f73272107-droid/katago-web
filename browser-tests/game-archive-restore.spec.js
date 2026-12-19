@@ -298,7 +298,7 @@ test("archive restore survives refresh and preserves referee undo history", asyn
   await expect(page.locator("#move-number")).toHaveText("4");
   await expect(page.locator("#phase")).toHaveText("对局进行中");
   await expect(page.locator("#board .stone")).toHaveCount(2);
-  await expect(page.locator("#game-storage-diagnostic")).toContainText("已读取并恢复当前棋局");
+  await expect(page.locator("#game-storage-diagnostic")).toContainText("自动保存正常（4 手）");
 
   await page.locator("#undo").click();
   await expect(page.locator("#phase")).toHaveText("终局死子确认");

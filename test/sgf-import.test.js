@@ -92,7 +92,7 @@ test("rejects empty SGF root metadata instead of treating it as omitted", () => 
   const encode = (sgf) => new TextEncoder().encode(sgf);
   assert.throws(
     () => buildImportedSgf(encode("(;FF[]GM[1]SZ[19]RU[Chinese]KM[7.5])")),
-    /只支持 FF\\[4\\] 格式/
+    /只支持 FF\[4\] 格式/
   );
   assert.throws(
     () => buildImportedSgf(encode("(;FF[4]GM[]SZ[19]RU[Chinese]KM[7.5])")),

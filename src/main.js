@@ -44,6 +44,7 @@ const reviewListElement = document.querySelector("#review-list");
 const importSgfInput = document.querySelector("#import-sgf");
 const archiveSelect = document.querySelector("#game-archive-select");
 const restoreArchiveButton = document.querySelector("#restore-game-archive");
+const saveArchiveButton = document.querySelector("#save-game-archive");
 const exportArchiveSgfButton = document.querySelector("#export-archive-sgf");
 const archiveSgfOutput = document.querySelector("#archive-sgf-output");
 const gameStorageDiagnostic = document.querySelector("#game-storage-diagnostic");
@@ -310,6 +311,7 @@ function render() {
   scoreElement.hidden = true;
   undoButton.disabled = undoHistory.length === 0;
   if (exportSgfButton) exportSgfButton.disabled = engineMoves.length === 0;
+  if (saveArchiveButton) saveArchiveButton.disabled = engineMoves.length === 0;
   if (reviewButton) {
     reviewButton.disabled = engineMoves.length === 0 || reviewBusy || engineBusy;
     reviewButton.textContent = reviewBusy ? "复盘计算中…" : "完整复盘";
@@ -600,6 +602,23 @@ reviewButton?.addEventListener("click", async () => {
 
 exportSgfButton?.addEventListener("click", exportSgf);
 exportArchiveSgfButton?.addEventListener("click", exportSelectedArchiveSgf);
+saveArchiveButton?.addEventListener("click", () => {
+  if (engineMoves.length === 0) {
+    messageElement.textContent = "当前棋局没有落子，无需建立存档。";
+    return;
+  }
+  const saved = saveGameArchive(currentGameSnapshot(), reviewResult);
+  if (!saved) {
+    messageElement.textContent = "保存存档失败；当前棋局未更改，请勿清理浏览器数据。";
+    return;
+  }
+  const signature = JSON.stringify(engineMoves);
+  refreshArchiveControls();
+  const savedArchive = loadGameArchives().find((item) => item.signature === signature);
+  if (savedArchive && archiveSelect) archiveSelect.value = savedArchive.id;
+  if (restoreArchiveButton) restoreArchiveButton.disabled = !archiveSelect?.value;
+  messageElement.textContent = `已保存当前棋局为存档（${engineMoves.length} 手）；现在可以使用「恢复存档」。`;
+});
 
 document.querySelector("#undo").addEventListener("click", undoMove);
 

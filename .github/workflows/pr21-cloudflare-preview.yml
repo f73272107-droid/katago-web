@@ -1,6 +1,8 @@
 name: PR 21 Isolated Cloudflare Pages Preview
 
 on:
+  push:
+    branches: [feat/archive-sgf-readonly-clean-20261219]
   pull_request:
     types: [opened, synchronize, reopened]
     branches: [feature/sgf-import-run109-20261218]

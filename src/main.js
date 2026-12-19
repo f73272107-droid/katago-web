@@ -37,7 +37,22 @@ let selectedDead = new Set();
 let lastMove = null;
 const undoHistory = [];
 const engineMoves = [];
-const workerUrl = document.querySelector('meta[name="katago-worker-url"]')?.content ?? "";
+const configuredWorkerUrl = document.querySelector('meta[name="katago-worker-url"]')?.content ?? "";
+const mockWorkerOverride = typeof window === "undefined" ? null : new URLSearchParams(window.location.search).get("katagoMockWorker");
+const workerUrl = (() => {
+  if (!mockWorkerOverride) return configuredWorkerUrl;
+  try {
+    const candidate = new URL(mockWorkerOverride);
+    if (candidate.protocol !== "https:" || candidate.username || candidate.password
+      || candidate.pathname !== "/" || candidate.search || candidate.hash || candidate.port
+      || !/^katago-worker-mock\.f73272107\.workers\.dev$/i.test(candidate.hostname)) {
+      return configuredWorkerUrl;
+    }
+    return candidate.origin;
+  } catch {
+    return configuredWorkerUrl;
+  }
+})();
 let recoveredMovesCount = 0;
 let engineBusy = false;
 let reviewBusy = false;

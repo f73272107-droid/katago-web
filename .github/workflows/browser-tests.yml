@@ -2,7 +2,7 @@ name: Browser Tests
 
 on:
   push:
-    branches: [main]
+    branches: [main, test/isolated-mock-worker]
   pull_request:
     branches: [main]
 

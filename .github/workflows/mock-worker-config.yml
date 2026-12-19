@@ -1,0 +1,25 @@
+name: Mock Worker Config Check
+
+on:
+  push:
+    branches: [test/isolated-mock-worker]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  dry-run:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install Wrangler
+        run: npm install --no-save wrangler@4
+      - name: Validate mock Worker bundle without deploying
+        run: npx wrangler deploy --dry-run --config wrangler.mock.jsonc

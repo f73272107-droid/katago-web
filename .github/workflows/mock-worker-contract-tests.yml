@@ -1,0 +1,22 @@
+name: Mock Worker Contract Tests
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  mock-worker-contract:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Test deployed isolated Mock Worker
+        env:
+          MOCK_WORKER_URL: https://katago-worker-mock.f73272107.workers.dev
+        run: node --test test/mock-worker.integration.test.js

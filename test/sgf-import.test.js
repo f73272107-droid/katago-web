@@ -221,3 +221,11 @@ test("imported SGF undo history round-trips and restores every preceding move pr
   }
   assert.equal(restored.undoHistory.length, 0);
 });
+
+
+test("rejects SGF collections containing multiple game trees without returning a partial game", () => {
+  const sgf = new TextEncoder().encode(
+    "(;FF[4]GM[1]SZ[19]RU[Chinese]KM[7.5];B[aa])(;FF[4]GM[1]SZ[19]RU[Chinese]KM[7.5];B[bb])"
+  );
+  assert.throws(() => buildImportedSgf(sgf), /只包含一盘棋/);
+});

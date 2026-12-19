@@ -62,3 +62,17 @@ test("imports only the first SGF variation as the selected main line", () => {
   assert.equal(imported.match.board[1 * 19 + 1], WHITE);
   assert.equal(imported.match.board[2 * 19 + 2], 0);
 });
+
+test("rejects setup stones inside the selected SGF variation", () => {
+  const sgf = new TextEncoder().encode(
+    "(;FF[4]GM[1]SZ[19]RU[Chinese]KM[7.5];B[aa](;AB[bb];W[cc]))"
+  );
+  assert.throws(() => buildImportedSgf(sgf), /Setup properties are currently supported only in the SGF root node/);
+});
+
+test("rejects a selected SGF variation node containing both colors", () => {
+  const sgf = new TextEncoder().encode(
+    "(;FF[4]GM[1]SZ[19]RU[Chinese]KM[7.5];B[aa](;B[bb]W[cc]))"
+  );
+  assert.throws(() => buildImportedSgf(sgf), /cannot contain both B and W moves/);
+});

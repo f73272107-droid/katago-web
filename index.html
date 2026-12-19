@@ -4,16 +4,22 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#d8b77d">
-  <meta name="katago-worker-url" content="https://katago-worker.f73272107.workers.dev">
+  <meta name="katago-worker-url" content="https://katago-worker-pr16-preview.f73272107.workers.dev">
   <title>19路围棋 · KataGo Web</title>
-  <link rel="stylesheet" href="./style.css?v=4">
+  <link rel="stylesheet" href="./style.css?v=6">
 </head>
 <body>
   <main class="app">
     <header>
       <div><p class="eyebrow">KATAGO WEB · 19 × 19</p><h1>围棋对局</h1></div>
-      <div class="header-actions"><button id="review-game" class="primary" disabled>完整复盘</button><button id="export-sgf" class="secondary" disabled>导出棋谱 SGF</button><button id="undo" class="secondary" disabled>悔棋</button><button id="new-game" class="secondary">新对局</button></div>
+      <div class="header-actions"><label class="secondary import-control" for="import-sgf">导入 SGF<input id="import-sgf" class="sr-only" type="file" accept=".sgf,application/x-go-sgf"></label><button id="review-game" class="primary" disabled>完整复盘</button><button id="export-sgf" class="secondary" disabled>导出当前棋局 SGF</button><button id="undo" class="secondary" disabled>悔棋</button><button id="new-game" class="secondary">新对局</button><button id="save-game-archive" class="secondary" type="button" disabled>保存当前棋局为存档</button><select id="game-archive-select" aria-label="已存档棋局"><option value="">选择已存档棋局</option></select><button id="restore-game-archive" class="secondary" disabled>恢复存档</button></div>
     </header>
+    <section class="archive-export" aria-label="只读导出所选存档">
+      <button id="export-archive-sgf" class="secondary" type="button">导出已选存档 SGF（不改变当前棋盘）</button>
+      <label for="archive-sgf-output">所选存档 SGF 文本（只读，可复制）</label>
+      <textarea id="archive-sgf-output" readonly rows="5" aria-label="所选存档的 SGF 文本"></textarea>
+      <p id="archive-build-marker">只读存档导出版本：archive-sgf-readonly-v1</p>
+    </section>
     <section class="game-layout">
       <div class="board-wrap">
         <div class="board-frame"><div class="coordinate-grid">
@@ -23,6 +29,7 @@
           <div id="board" class="board" role="grid" aria-label="19路围棋棋盘"></div>
         </div></div>
         <p class="board-help">点击交叉点落子；进入数子阶段后，点击棋子选择需要提议移除的死子棋块。</p>
+        <p id="game-storage-diagnostic" class="message" aria-live="polite">棋局存储诊断：正在检查。</p>
       </div>
       <aside class="panel">
         <section class="status-card"><p class="eyebrow">当前对局</p><h2 id="phase">对局进行中</h2><p id="turn" class="turn">黑棋行棋</p>
@@ -30,6 +37,8 @@
         </section>
         <section id="actions" class="actions"><button id="pass" class="primary">停着</button></section>
         <section id="message" class="message" aria-live="polite">中国规则裁决模式已启用。</section>
+        <section id="katago-diagnostic" class="message katago-diagnostic" aria-live="polite" aria-label="KataGo 任务诊断"><strong>AI 任务诊断</strong><p id="katago-diagnostic-status">尚未提交 KataGo 任务。</p><p id="katago-diagnostic-request">Request ID：—</p><p id="katago-diagnostic-result">返回结果：—</p></section>
+        <p id="archive-restore-diagnostic" class="message" aria-live="polite">恢复诊断：等待点击「恢复存档」。</p>
         <section id="score-result" class="score-result" hidden></section>
         <section id="referee-log" class="message referee-log" aria-live="polite">警告：黑 0 次 · 白 0 次</section>
       </aside>
@@ -62,7 +71,7 @@
     </section>
     <footer>规则入口：src/session.js · 中国规则 · 贴目 7.5</footer>
   </main>
-  <script type="module" src="./src/main.js?v=3"></script>
+  <script type="module" src="./src/main.js?v=11"></script>
   <script type="module" src="./src/assistant-ui.js"></script>
 </body>
 </html>

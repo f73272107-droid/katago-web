@@ -144,20 +144,22 @@ function buildRootGame(root, { repetitionMode = "situational-superko" } = {}) {
   if (!Number.isFinite(komi)) throw new Error("SGF KM must be a finite number.");
 
   const board = Array(BOARD_SIZE * BOARD_SIZE).fill(EMPTY);
-  for (const [property, color] of [["AB", BLACK], ["AW", WHITE]]) {
+  const setupPoints = new Set();
+  const applySetup = (property, color) => {
     for (const value of root[property] ?? []) {
       const point = coordinate(value, BOARD_SIZE);
       if (!point) throw new Error(`Invalid setup point in ${property}: ${value}`);
       const index = pointToIndex(point.x, point.y);
-      if (board[index] !== EMPTY) throw new Error("Conflicting SGF root setup stones.");
+      if (setupPoints.has(index)) {
+        throw new Error("Conflicting SGF root setup points.");
+      }
+      setupPoints.add(index);
       board[index] = color;
     }
-  }
-  for (const value of root.AE ?? []) {
-    const point = coordinate(value, BOARD_SIZE);
-    if (!point) throw new Error(`Invalid empty setup point: ${value}`);
-    board[pointToIndex(point.x, point.y)] = EMPTY;
-  }
+  };
+  applySetup("AB", BLACK);
+  applySetup("AW", WHITE);
+  applySetup("AE", EMPTY);
   const player = one(root, "PL");
   const toPlay = player === undefined ? BLACK : COLOR[player];
   if (toPlay !== BLACK && toPlay !== WHITE) throw new Error(`Invalid SGF player to play: ${player}`);

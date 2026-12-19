@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { createMatch, attemptMatchMove, BLACK } from "../src/session.js";
+import { createMatch, attemptMatchMove, passMatchTurn, submitDeadStoneProposal, resumeDisputedMatch, issueMatchWarning, BLACK, WHITE } from "../src/session.js";
 import {
   GAME_STORAGE_KEY,
   serializeGameState,
@@ -265,4 +265,89 @@ test("current-game restoration rejects a tampered undo-history snapshot", () => 
   assert.equal(restored.blocked, true);
   assert.equal(restored.reason, "invalid-data");
   assert.equal(restored.raw, raw);
+});
+
+
+function stateAfterPassesAndProposals({ resume = false } = {}) {
+  let match = createMatch();
+  const engineMoves = [];
+  const undoHistory = [];
+  for (let index = 0; index < 2; index += 1) {
+    undoHistory.push({
+      match,
+      selectedDead: new Set(),
+      lastMove: null,
+      engineMoves: [...engineMoves],
+    });
+    const color = match.toPlay;
+    match = passMatchTurn(match);
+    engineMoves.push({ color: color === BLACK ? "B" : "W", vertex: "PASS" });
+  }
+  if (resume) {
+    match = submitDeadStoneProposal(match, BLACK, []);
+    match = submitDeadStoneProposal(match, WHITE, [/* deliberately empty board: no dead stones */]);
+    // On an empty board identical proposals finish the game; resume is tested
+    // separately below using an actual stone position.
+  } else {
+    match = submitDeadStoneProposal(match, BLACK, []);
+    match = submitDeadStoneProposal(match, WHITE, []);
+  }
+  return { match, engineMoves, undoHistory, selectedDead: [], lastMove: null };
+}
+
+test("current-game restoration preserves a mutually agreed scoring result", () => {
+  const storage = makeStorage();
+  const state = stateAfterPassesAndProposals();
+  assert.equal(state.match.phase, "finished");
+  assert.equal(saveGameState(state, storage), true);
+  const restored = restoreGameStateSafely(storage);
+  assert.equal(restored.blocked, false);
+  assert.equal(restored.game.match.phase, "finished");
+  assert.deepEqual(restored.game.match.agreedDeadStones, new Set());
+});
+
+test("current-game restoration preserves a resumed scoring dispute", () => {
+  const storage = makeStorage();
+  let match = createMatch({ board: (() => {
+    const board = Array(361).fill(0);
+    board[5 * 19 + 5] = BLACK;
+    board[10 * 19 + 10] = WHITE;
+    return board;
+  })() });
+  const engineMoves = [];
+  const undoHistory = [];
+  for (let index = 0; index < 2; index += 1) {
+    undoHistory.push({ match, selectedDead: new Set(), lastMove: null, engineMoves: [...engineMoves] });
+    const color = match.toPlay;
+    match = passMatchTurn(match);
+    engineMoves.push({ color: color === BLACK ? "B" : "W", vertex: "PASS" });
+  }
+  match = submitDeadStoneProposal(match, BLACK, [5 * 19 + 5]);
+  match = submitDeadStoneProposal(match, WHITE, []);
+  assert.equal(match.phase, "scoring");
+  match = resumeDisputedMatch(match, { toPlay: BLACK });
+  const state = { match, engineMoves, undoHistory, selectedDead: [], lastMove: null };
+  assert.equal(saveGameState(state, storage), true);
+  const restored = restoreGameStateSafely(storage);
+  assert.equal(restored.blocked, false);
+  assert.equal(restored.game.match.phase, "playing");
+  assert.equal(restored.game.match.toPlay, BLACK);
+});
+
+test("current-game restoration preserves referee warning metadata", () => {
+  const storage = makeStorage();
+  const initial = createMatch();
+  const match = issueMatchWarning(initial, WHITE, "test-warning");
+  const state = {
+    match,
+    engineMoves: [],
+    undoHistory: [],
+    selectedDead: [],
+    lastMove: null,
+  };
+  assert.equal(saveGameState(state, storage), true);
+  const restored = restoreGameStateSafely(storage);
+  assert.equal(restored.blocked, false);
+  assert.equal(restored.game.match.refereeWarnings[WHITE], 1);
+  assert.equal(restored.game.match.refereeEvents.length, 1);
 });

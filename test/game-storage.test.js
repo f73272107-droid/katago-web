@@ -208,6 +208,27 @@ test("archive restoration rejects tampered turn, phase, or capture metadata", ()
 });
 
 
+test("current-game restoration accepts consecutive referee snapshots without new moves", () => {
+  const initial = createMatch();
+  const afterBlackWarning = issueMatchWarning(initial, BLACK, "first warning");
+  const finalMatch = issueMatchWarning(afterBlackWarning, WHITE, "second warning");
+  const state = {
+    match: finalMatch,
+    selectedDead: [],
+    lastMove: null,
+    engineMoves: [],
+    undoHistory: [
+      { match: initial, selectedDead: new Set(), lastMove: null, engineMoves: [] },
+      { match: afterBlackWarning, selectedDead: new Set(), lastMove: null, engineMoves: [] },
+    ],
+  };
+
+  assert.doesNotThrow(() => deserializeGameState(serializeGameState({
+    version: 1,
+    ...state,
+  })));
+});
+
 test("archive restoration rejects undo snapshots stored out of chronological order", () => {
   const storage = makeStorage();
   const state = sampleState();

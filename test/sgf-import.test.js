@@ -186,7 +186,8 @@ test("imports the legacy tt pass encoding inside the selected SGF variation", ()
     { color: "W", vertex: "PASS" },
     { color: "B", vertex: "B18" },
   ]);
-  assert.equal(imported.match.consecutivePasses, 1);
+  assert.equal(imported.undoHistory[2].match.consecutivePasses, 1);
+  assert.equal(imported.match.consecutivePasses, 0);
   assert.equal(imported.match.phase, "playing");
   assert.equal(imported.match.board[1 * 19 + 1], BLACK);
   assert.equal(imported.match.board[2 * 19 + 2], 0);

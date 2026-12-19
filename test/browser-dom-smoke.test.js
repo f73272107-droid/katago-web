@@ -73,3 +73,49 @@ test("browser module mounts a 19x19 board and handles a real board click through
     delete globalThis.document;
   }
 });
+
+
+test("browser module completes pass, dead-stone agreement, and Chinese area scoring through UI actions", async () => {
+  const ids = ["board", "column-labels", "row-labels", "phase", "turn", "move-number", "black-captures", "white-captures", "actions", "message", "score-result", "referee-log", "undo", "new-game"];
+  const elements = new Map(ids.map((id) => [id, new FakeElement(id === "board" ? "div" : "section")]));
+  globalThis.document = {
+    querySelector(selector) { return elements.get(selector.slice(1)); },
+    createElement(tag) { return new FakeElement(tag); },
+  };
+  const clickAction = (name) => {
+    const button = elements.get("actions").children.find((child) => child.dataset.action === name);
+    assert.ok(button, `expected action button: ${name}`);
+    button.click();
+  };
+  try {
+    await import("../src/main.js?browser-dom-scoring");
+    const board = elements.get("board");
+
+    // Put one black stone on the board, then pass twice to enter scoring.
+    board.children[0].click();
+    clickAction("pass");
+    clickAction("pass");
+    assert.equal(elements.get("phase").textContent, "终局死子确认");
+    assert.ok(elements.get("actions").children.some((child) => child.dataset.action === "black-proposal"));
+
+    // Select the black group and have both sides agree that it is dead.
+    elements.get("board").children[0].click();
+    clickAction("black-proposal");
+    clickAction("white-proposal");
+    assert.equal(elements.get("phase").textContent, "对局已结束");
+    assert.ok(elements.get("actions").children.some((child) => child.dataset.action === "score"));
+
+    clickAction("score");
+    assert.equal(elements.get("score-result").hidden, false);
+    assert.match(elements.get("score-result").textContent, /贴目 7\.5/);
+    assert.match(elements.get("score-result").textContent, /白胜/);
+
+    // The new-game control must reset the board, move number, and phase.
+    elements.get("new-game").click();
+    assert.equal(elements.get("move-number").textContent, "0");
+    assert.equal(elements.get("phase").textContent, "对局进行中");
+    assert.equal(elements.get("board").children[0].children.length, 0);
+  } finally {
+    delete globalThis.document;
+  }
+});

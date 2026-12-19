@@ -1,6 +1,6 @@
 import {
   BOARD_SIZE, EMPTY, BLACK, WHITE, createGame, playMove, passTurn,
-  pointToIndex,
+  pointToIndex, getMoveRejectionReason,
 } from "./game.js";
 
 const COLOR = { B: BLACK, W: WHITE };
@@ -250,6 +250,38 @@ export function replaySgfMainLine(tree, options = {}) {
     const node = nodes[nodeIndex];
     if (node.AB || node.AW || node.AE) {
       throw new Error("Setup properties are currently supported only in the SGF root node.");
+    }
+    const refereePayloads = (node.C ?? []).filter((comment) =>
+      comment.startsWith("KATAGO_REFEREE_EVENT:"));
+    if (refereePayloads.length > 0) {
+      if (refereePayloads.length !== 1 || Object.hasOwn(node, "B") || Object.hasOwn(node, "W")) {
+        throw new Error("A referee event must occupy its own SGF comment node.");
+      }
+      let event;
+      try {
+        event = JSON.parse(refereePayloads[0].slice("KATAGO_REFEREE_EVENT:".length));
+      } catch {
+        throw new Error("Invalid referee event payload in SGF.");
+      }
+      if (!["immediate-ko-recapture", "forbidden-intersection"].includes(event?.type) ||
+          event.color !== state.toPlay || event.atMoveNumber !== state.moveNumber + 1 ||
+          !Number.isInteger(event.point) || event.point < 0 || event.point >= BOARD_SIZE * BOARD_SIZE) {
+        throw new Error("SGF referee event does not match the current move state.");
+      }
+      const x = event.point % BOARD_SIZE;
+      const y = Math.floor(event.point / BOARD_SIZE);
+      const reason = getMoveRejectionReason(state, x, y, state.toPlay);
+      const warningIssued = event.type === "immediate-ko-recapture";
+      if (reason !== event.type || event.warningIssued !== warningIssued || event.turnForfeited !== true) {
+        throw new Error("SGF referee event is not supported by the rules engine at this position.");
+      }
+      state = {
+        ...state,
+        toPlay: state.toPlay === BLACK ? WHITE : BLACK,
+        moveNumber: state.moveNumber + 1,
+        consecutivePasses: 0,
+      };
+      continue;
     }
     const hasBlack = Object.hasOwn(node, "B");
     const hasWhite = Object.hasOwn(node, "W");

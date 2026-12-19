@@ -77,3 +77,13 @@ footer{font-size:12px;color:#877e70;margin-top:22px}
 .review-turn{width:100%;text-align:left;background:#f4f1e9;color:#39342c;font-size:12px;line-height:1.45;padding:9px 10px;font-variant-numeric:tabular-nums}
 .review-turn.selected{outline:2px solid #6a5636;background:#eee4d2}
 @media(max-width:760px){.review-layout{grid-template-columns:1fr}.review-board{width:min(100%,420px);margin:auto}.review-list{max-height:360px}}
+
+.import-control{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:10px 14px;border-radius:8px;cursor:pointer;font-weight:650}
+.import-control:focus-within{outline:2px solid #1769aa;outline-offset:2px}
+
+.referee-warning-form{display:grid;gap:8px;background:#fff;border:1px solid #e5dfd3;border-radius:10px;padding:14px}
+.referee-warning-form strong{font-size:15px}
+.referee-warning-form label{font-size:13px;font-weight:650;color:#5e5549}
+.referee-warning-form input,.referee-warning-form select{width:100%;min-width:0;border:1px solid #d8d1c5;border-radius:8px;padding:10px;font:inherit;background:#fff}
+.referee-warning-form button{min-height:42px}
+.referee-warning-form button:disabled,.referee-warning-form input:disabled,.referee-warning-form select:disabled{opacity:.5}

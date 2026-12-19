@@ -45,7 +45,7 @@ const workerUrl = (() => {
     const candidate = new URL(mockWorkerOverride);
     if (candidate.protocol !== "https:" || candidate.username || candidate.password
       || candidate.pathname !== "/" || candidate.search || candidate.hash
-      || !/^katago-worker-mock\\.[a-z0-9-]+\\.workers\\.dev$/i.test(candidate.hostname)) {
+      || !/^katago-worker-mock\.[a-z0-9-]+\.workers\.dev$/i.test(candidate.hostname)) {
       return configuredWorkerUrl;
     }
     return candidate.origin;

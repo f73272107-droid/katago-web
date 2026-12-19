@@ -18,6 +18,7 @@ test("mock Worker is stateless and advertises no production integrations", async
     acceptsCallbacks: false,
   });
   assert.equal(response.headers.get("access-control-allow-origin"), origin);
+  assert.equal(response.headers.get("cache-control"), "no-store");
 });
 
 test("mock move request returns a synthetic job without external dispatch", async () => {
@@ -42,7 +43,45 @@ test("mock move request returns a synthetic job without external dispatch", asyn
   assert.match(result.analysis.source, /MOCK ONLY/);
 });
 
-test("mock Worker rejects review and unapproved origins", async () => {
+test("mock Worker rejects malformed and inconsistent game requests", async () => {
+  const cases = [
+    { body: "{", expected: 400 },
+    { body: JSON.stringify({ moves: [], nextPlayer: "X" }), expected: 400 },
+    { body: JSON.stringify({ moves: [{ color: "W", vertex: "Q16" }], nextPlayer: "B" }), expected: 400 },
+    { body: JSON.stringify({ moves: [{ color: "B", vertex: "A20" }], nextPlayer: "W" }), expected: 400 },
+    { body: JSON.stringify({ moves: Array(1001).fill({ color: "B", vertex: "Q16" }), nextPlayer: "B" }), expected: 400 },
+  ];
+  for (const item of cases) {
+    const response = await worker.fetch(new Request("https://mock.example/api/katago/request", {
+      method: "POST",
+      headers: { origin, "content-type": "application/json" },
+      body: item.body,
+    }));
+    assert.equal(response.status, item.expected);
+  }
+});
+
+test("mock Worker enforces CORS preflight and rejects unapproved origins", async () => {
+  const preflight = await worker.fetch(new Request("https://mock.example/api/katago/request", {
+    method: "OPTIONS",
+    headers: { origin, "access-control-request-method": "POST" },
+  }));
+  assert.equal(preflight.status, 204);
+  assert.equal(preflight.headers.get("access-control-allow-origin"), origin);
+
+  const deniedPreflight = await worker.fetch(new Request("https://mock.example/api/katago/request", {
+    method: "OPTIONS",
+    headers: { origin: "https://untrusted.example" },
+  }));
+  assert.equal(deniedPreflight.status, 403);
+
+  const denied = await worker.fetch(new Request("https://mock.example/health", {
+    headers: { origin: "https://untrusted.example" },
+  }));
+  assert.equal(denied.status, 403);
+});
+
+test("mock Worker rejects review and unsupported methods", async () => {
   const review = await worker.fetch(new Request("https://mock.example/api/katago/review", {
     method: "POST",
     headers: { origin, "content-type": "application/json" },
@@ -50,8 +89,9 @@ test("mock Worker rejects review and unapproved origins", async () => {
   }));
   assert.equal(review.status, 501);
 
-  const denied = await worker.fetch(new Request("https://mock.example/health", {
-    headers: { origin: "https://untrusted.example" },
+  const unsupported = await worker.fetch(new Request("https://mock.example/api/katago/request", {
+    method: "GET",
+    headers: { origin },
   }));
-  assert.equal(denied.status, 403);
+  assert.equal(unsupported.status, 404);
 });

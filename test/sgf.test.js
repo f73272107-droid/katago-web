@@ -147,6 +147,20 @@ test("SGF root setup stones cannot conflict", () => {
   assert.throws(() => replaySgfMainLine(tree), /Conflicting/);
 });
 
+test("SGF root setup points cannot be duplicated or overlap AB, AW, and AE", () => {
+  for (const sgf of [
+    "(;FF[4]SZ[19]AB[aa][aa])",
+    "(;FF[4]SZ[19]AW[bb][bb])",
+    "(;FF[4]SZ[19]AE[cc][cc])",
+    "(;FF[4]SZ[19]AB[dd]AE[dd])",
+    "(;FF[4]SZ[19]AW[ee]AE[ee])",
+    "(;FF[4]SZ[19]AB[ff]AW[ff])",
+  ]) {
+    const [tree] = parseSgfCollection(sgf);
+    assert.throws(() => replaySgfMainLine(tree), /Conflicting SGF root setup points/);
+  }
+});
+
 test("SGF replay preserves engine turn and board invariants", () => {
   const [tree] = parseSgfCollection("(;FF[4]SZ[19]AB[dd][ee]PL[W];W[ff];B[gg];W[];B[hh])");
   const { game } = replaySgfMainLine(tree);

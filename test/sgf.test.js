@@ -180,7 +180,7 @@ test("situational superko rejects a move that restores the exact prior board and
 test("rejects malformed SGF delimiters, dangling escapes, and trailing garbage", () => {
   const malformed = [
     "(;FF[4]SZ[19]",                 // unclosed game tree
-    "(;FF[4]SZ[19]C[unfinished\\\\)", // dangling escape / unclosed value
+    "(;FF[4]SZ[19]C[unfinished" + String.fromCharCode(92), // dangling escape
     "(;FF[4]SZ[19]))",               // unmatched closing delimiter
     "(;FF[4]SZ[19]) trailing",       // non-whitespace after collection
     "(;FF[4]SZ[19]( ))",             // empty nested game tree

@@ -1,7 +1,7 @@
 import {
   BOARD_SIZE, EMPTY, BLACK, WHITE, getGroup,
 } from "./game.js";
-import { requestKataGoMove } from "./katago-client.js";
+import { requestKataGoMove } from "./katago-client.js?v=2";
 import { requestKataGoReview } from "./katago-review-client.js";
 import { loadGameState, saveGameState, loadGameArchives, loadGameArchive, saveGameArchive } from "./game-storage.js";
 import { recoverMovesFromUndoHistory } from "./game-history-recovery.js";

@@ -87,3 +87,6 @@ footer{font-size:12px;color:#877e70;margin-top:22px}
 .archive-export label{font-size:13px;color:#62594e}
 .archive-export textarea{grid-column:1/-1;width:100%;max-width:100%;min-width:0;resize:vertical;border:1px solid #d8d1c5;border-radius:8px;padding:10px;font:12px/1.5 ui-monospace,monospace}
 .archive-export p{grid-column:1/-1;margin:0;font-size:12px;color:#776e62}
+
+
+.katago-diagnostic{background:#f7f8fa;border-color:#d8dfe8;overflow-wrap:anywhere}.katago-diagnostic strong{display:block;color:#393f49;margin-bottom:6px}.katago-diagnostic p{margin:4px 0;font-size:12px;line-height:1.5;font-family:ui-monospace,monospace}

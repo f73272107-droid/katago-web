@@ -92,7 +92,7 @@ test("rejects unsupported or ambiguous SGF root metadata", () => {
   const encode = (sgf) => new TextEncoder().encode(sgf);
   assert.throws(
     () => buildImportedSgf(encode("(;FF[3]GM[1]SZ[19]RU[Chinese]KM[7.5])")),
-    /只支持 FF\\[4\\] 格式/
+    /只支持 FF\[4\] 格式/
   );
   assert.throws(
     () => buildImportedSgf(encode("(;FF[4]GM[2]SZ[19]RU[Chinese]KM[7.5])")),

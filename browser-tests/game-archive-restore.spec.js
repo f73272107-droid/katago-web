@@ -274,7 +274,6 @@ test("archive restore survives refresh and preserves referee undo history", asyn
 
   await page.locator("#save-game-archive").click();
   await expect(page.locator("#message")).toContainText("已保存当前棋局为存档");
-  await expect(page.locator("#game-archive-select option")).not.toHaveCount(1);
 
   // Move away from the saved position, then reload so the archive must be
   // recovered from persistent storage rather than in-memory state.
@@ -282,7 +281,11 @@ test("archive restore survives refresh and preserves referee undo history", asyn
   await expect(page.locator("#move-number")).toHaveText("0");
   await page.reload();
   await expect(page.locator("#move-number")).toHaveText("0");
-  // The newest saved archive is listed first after the placeholder; earlier\n  // automatic snapshots may also be present, so do not assume a fixed count.\n  await page.locator("#game-archive-select").selectOption({ index: 1 });
+  // Select the saved four-move referee state by its visible move count. This
+  // avoids depending on archive ordering or on how many older archives exist.
+  const fourMoveArchive = page.locator("#game-archive-select option").filter({ hasText: /^4 手/ });
+  await expect(fourMoveArchive).not.toHaveCount(0);
+  await page.locator("#game-archive-select").selectOption(await fourMoveArchive.first().getAttribute("value"));
   await page.locator("#restore-game-archive").click();
   await expect(page.locator("#message")).toContainText("已恢复 4 手棋局");
   await expect(page.locator("#phase")).toHaveText("对局进行中");

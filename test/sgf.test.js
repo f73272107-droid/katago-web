@@ -68,29 +68,29 @@ test("rejects unsupported or malformed declared SGF character encodings", () => 
 });
 
 test("applies FF[4] Text and SimpleText whitespace and soft-linebreak semantics", () => {
-  const sgf = "(;FF[4]SZ[19]PB[Alpha\r\nBeta\\\nGamma]C[first\tsecond\r\nthird\\\nfourth])";
+  const sgf = "(;FF[4]SZ[19]PB[Alpha\\r\\nBeta\\\\\\nGamma]C[first\\tsecond\\r\\nthird\\\\\\nfourth])";
   const [tree] = parseSgfCollection(sgf);
   const root = tree.sequence[0];
   assert.equal(root.PB[0], "Alpha BetaGamma");
-  assert.equal(root.C[0], "first second\nthirdfourth");
+  assert.equal(root.C[0], "first second\\nthirdfourth");
 });
 
 test("preserves repeated spaces while normalizing Text and SimpleText line endings", () => {
   const tab = String.fromCharCode(9);
-  const crlf = "\r\n";
+  const crlf = "\\r\\n";
   const sgf = "(;FF[4]SZ[19]PB[Alpha  Beta" + tab + "Gamma" + crlf +
     "Delta]C[Alpha  Beta" + tab + "Gamma" + crlf + "Delta]XX[unknown][second])";
   const [tree] = parseSgfCollection(sgf);
   const root = tree.sequence[0];
   assert.equal(root.PB[0], "Alpha  Beta Gamma Delta");
-  assert.equal(root.C[0], "Alpha  Beta Gamma\nDelta");
+  assert.equal(root.C[0], "Alpha  Beta Gamma\\nDelta");
   assert.deepEqual(root.XX, ["unknown", "second"]);
 });
 
 test("unescapes closing brackets, backslashes, and composed-value colons", () => {
-  const sgf = "(;FF[4]SZ[19]C[escaped\\] bracket and \\\\ slash \\: colon])";
+  const sgf = "(;FF[4]SZ[19]C[escaped\\] bracket and \\\\\\ slash \\\\: colon])";
   const [tree] = parseSgfCollection(sgf);
-  assert.equal(tree.sequence[0].C[0], "escaped] bracket and \\ slash : colon");
+  assert.equal(tree.sequence[0].C[0], "escaped] bracket and \\\\ slash : colon");
 });
 
 test("normalizes historical mixed-case property identifiers without corrupting parser offsets", () => {
@@ -99,6 +99,11 @@ test("normalizes historical mixed-case property identifiers without corrupting p
   assert.equal(root.GM[0], "1");
   assert.equal(root.SZ[0], "19");
   assert.deepEqual(root.B, ["aa"]);
+});
+
+test("rejects property identifiers that contain no uppercase identifier letters", () => {
+  assert.throws(() => parseSgfCollection("(;ff[4]sz[19])"), /Invalid property identifier/);
+  assert.throws(() => parseSgfCollection("(;lowercase[1])"), /Invalid property identifier/);
 });
 
 test("loads root setup stones and player-to-move", () => {
@@ -198,4 +203,3 @@ test("rejects malformed SGF delimiters, dangling escapes, and trailing garbage",
     assert.throws(() => parseSgfCollection(source), SyntaxError, source);
   }
 });
-

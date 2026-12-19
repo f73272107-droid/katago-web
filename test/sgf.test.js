@@ -146,6 +146,27 @@ test("replays passes in the selected variation without entering sibling branches
   assert.deepEqual(result.moves[2], { color: BLACK, pass: false, x: 1, y: 1 });
 });
 
+test("rejects malformed moves and setup properties inside the selected SGF variation", () => {
+  const cases = [
+    {
+      sgf: "(;FF[4]SZ[19];B[aa](;W[bb]B[cc]))",
+      pattern: /cannot contain both B and W moves/,
+    },
+    {
+      sgf: "(;FF[4]SZ[19];B[aa](;B[bb]))",
+      pattern: /out-of-turn move/,
+    },
+    {
+      sgf: "(;FF[4]SZ[19];B[aa](;W[bb]AB[cc]))",
+      pattern: /Setup properties are currently supported only in the SGF root node/,
+    },
+  ];
+  for (const { sgf, pattern } of cases) {
+    const [tree] = parseSgfCollection(sgf);
+    assert.throws(() => replaySgfMainLine(tree), pattern, sgf);
+  }
+});
+
 test("metadata-only nodes do not alter move order or snapshot numbering across nested branches", () => {
   const [tree] = parseSgfCollection(
     "(;FF[4]SZ[19];C[root];B[aa];C[branch](;C[first];W[bb];C[after];B[cc](;C[nested];W[])(;W[dd]))(;W[ee]))"

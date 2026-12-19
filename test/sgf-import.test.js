@@ -173,3 +173,21 @@ test("replays a branch sequence before descending into its nested variation", ()
   assert.equal(imported.match.board[5 * 19 + 5], 0);
 });
 
+
+
+test("imports the legacy tt pass encoding inside the selected SGF variation", () => {
+  const sgf = new TextEncoder().encode(
+    "(;FF[4]GM[1]SZ[19]RU[Chinese]KM[7.5];B[aa](;W[tt];B[bb])(;W[cc]))"
+  );
+  const imported = buildImportedSgf(sgf);
+  assert.equal(imported.match.moveNumber, 3);
+  assert.deepEqual(imported.engineMoves, [
+    { color: "B", vertex: "A19" },
+    { color: "W", vertex: "PASS" },
+    { color: "B", vertex: "B18" },
+  ]);
+  assert.equal(imported.match.consecutivePasses, 1);
+  assert.equal(imported.match.phase, "playing");
+  assert.equal(imported.match.board[1 * 19 + 1], BLACK);
+  assert.equal(imported.match.board[2 * 19 + 2], 0);
+});

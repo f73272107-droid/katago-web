@@ -29,6 +29,7 @@
           <div id="board" class="board" role="grid" aria-label="19路围棋棋盘"></div>
         </div></div>
         <p class="board-help">点击交叉点落子；进入数子阶段后，点击棋子选择需要提议移除的死子棋块。</p>
+        <p id="game-storage-diagnostic" class="message" aria-live="polite">棋局存储诊断：正在检查。</p>
       </div>
       <aside class="panel">
         <section class="status-card"><p class="eyebrow">当前对局</p><h2 id="phase">对局进行中</h2><p id="turn" class="turn">黑棋行棋</p>
@@ -38,7 +39,6 @@
         <section id="message" class="message" aria-live="polite">中国规则裁决模式已启用。</section>
         <section id="katago-diagnostic" class="message katago-diagnostic" aria-live="polite" aria-label="KataGo 任务诊断"><strong>AI 任务诊断</strong><p id="katago-diagnostic-status">尚未提交 KataGo 任务。</p><p id="katago-diagnostic-request">Request ID：—</p><p id="katago-diagnostic-result">返回结果：—</p></section>
         <p id="archive-restore-diagnostic" class="message" aria-live="polite">恢复诊断：等待点击「恢复存档」。</p>
-        <p id="game-storage-diagnostic" class="message" aria-live="polite">棋局存储诊断：正在检查。</p>
         <section id="score-result" class="score-result" hidden></section>
         <section id="referee-log" class="message referee-log" aria-live="polite">警告：黑 0 次 · 白 0 次</section>
       </aside>

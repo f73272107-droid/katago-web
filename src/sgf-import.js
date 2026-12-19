@@ -31,6 +31,9 @@ export function buildImportedSgf(input) {
   if (root.AB || root.AW || root.AE || (root.PL && root.PL[0] !== "B")) {
     throw new Error("暂不支持带初始摆子或指定白棋先行的 SGF。");
   }
+  if (root.B || root.W) {
+    throw new Error("SGF 根节点不能包含对局落子；请使用后续节点记录第一手棋。");
+  }
 
   const replay = replaySgfMainLine(tree);
   let match = createMatch({ komi });

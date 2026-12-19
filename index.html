@@ -6,15 +6,20 @@
   <meta name="theme-color" content="#d8b77d">
   <meta name="katago-worker-url" content="https://9b7da3a9-katago-web.f73272107.workers.dev">
   <title>19路围棋 · KataGo Web</title>
-  <link rel="stylesheet" href="./style.css?v=4">
+  <link rel="stylesheet" href="./style.css?v=5">
 </head>
 <body>
   <main class="app">
     <header>
       <div><p class="eyebrow">KATAGO WEB · 19 × 19</p><h1>围棋对局</h1></div>
-      <div class="header-actions"><label class="secondary import-control" for="import-sgf">导入 SGF<input id="import-sgf" class="sr-only" type="file" accept=".sgf,application/x-go-sgf"></label><button id="review-game" class="primary" disabled>完整复盘</button><button id="export-sgf" class="secondary" disabled>导出棋谱 SGF</button><button id="undo" class="secondary" disabled>悔棋</button><button id="new-game" class="secondary">新对局</button><select id="game-archive-select" aria-label="已存档棋局"><option value="">选择已存档棋局</option></select><button id="restore-game-archive" class="secondary" disabled>恢复存档</button>
-          <p id="archive-build-marker">PR17页面版本标记：archive-restore-v7</p></div>
+      <div class="header-actions"><label class="secondary import-control" for="import-sgf">导入 SGF<input id="import-sgf" class="sr-only" type="file" accept=".sgf,application/x-go-sgf"></label><button id="review-game" class="primary" disabled>完整复盘</button><button id="export-sgf" class="secondary" disabled>导出棋谱 SGF</button><button id="undo" class="secondary" disabled>悔棋</button><button id="new-game" class="secondary">新对局</button><select id="game-archive-select" aria-label="已存档棋局"><option value="">选择已存档棋局</option></select><button id="restore-game-archive" class="secondary" disabled>恢复存档</button></div>
     </header>
+    <section class="archive-export" aria-label="只读导出所选存档">
+      <button id="export-archive-sgf" class="secondary" type="button">只读导出所选存档 SGF</button>
+      <label for="archive-sgf-output">所选存档 SGF 文本（只读，可复制）</label>
+      <textarea id="archive-sgf-output" readonly rows="5" aria-label="所选存档的 SGF 文本"></textarea>
+      <p id="archive-build-marker">只读存档导出版本：archive-sgf-readonly-v1</p>
+    </section>
     <section class="game-layout">
       <div class="board-wrap">
         <div class="board-frame"><div class="coordinate-grid">
@@ -64,7 +69,7 @@
     </section>
     <footer>规则入口：src/session.js · 中国规则 · 贴目 7.5</footer>
   </main>
-  <script type="module" src="./src/main.js?v=7"></script>
+  <script type="module" src="./src/main.js?v=8"></script>
   <script type="module" src="./src/assistant-ui.js"></script>
 </body>
 </html>

@@ -155,3 +155,21 @@ test("imports the first branch at every level of nested SGF variations", () => {
   assert.equal(imported.match.board[3 * 19 + 3], 0);
   assert.equal(imported.match.board[4 * 19 + 4], 0);
 });
+
+test("replays a branch sequence before descending into its nested variation", () => {
+  const sgf = new TextEncoder().encode(
+    "(;FF[4]GM[1]SZ[19]RU[Chinese]KM[7.5];B[aa](;W[bb];B[cc](;W[dd])(;W[ee]))(;W[ff]))"
+  );
+  const imported = buildImportedSgf(sgf);
+  assert.equal(imported.match.moveNumber, 4);
+  assert.deepEqual(imported.engineMoves, [
+    { color: "B", vertex: "A19" },
+    { color: "W", vertex: "B18" },
+    { color: "B", vertex: "C17" },
+    { color: "W", vertex: "D16" },
+  ]);
+  assert.equal(imported.match.board[3 * 19 + 3], WHITE);
+  assert.equal(imported.match.board[4 * 19 + 4], 0);
+  assert.equal(imported.match.board[5 * 19 + 5], 0);
+});
+

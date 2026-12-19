@@ -49,6 +49,33 @@ test("result endpoint returns an explicitly labelled mock result", { skip: !base
   assert.equal(body.analysis.source, "MOCK ONLY — not KataGo analysis");
 });
 
+test("queued request ID can be used to retrieve its mock result", { skip: !baseUrl }, async () => {
+  const submit = await request("/api/katago/request", {
+    method: "POST",
+    headers: { "content-type": "application/json", Origin: allowedOrigin },
+    body: JSON.stringify({
+      moves: [
+        { color: "B", vertex: "D4" },
+        { color: "W", vertex: "Q16" }
+      ],
+      nextPlayer: "B"
+    })
+  });
+
+  assert.equal(submit.status, 202);
+  const queued = await submit.json();
+  assert.equal(queued.status, "queued");
+  assert.match(queued.requestId, /^[0-9a-f-]{36}$/i);
+
+  const result = await request(`/api/katago/result/${queued.requestId}`);
+  assert.equal(result.status, 200);
+  const completed = await result.json();
+  assert.equal(completed.requestId, queued.requestId);
+  assert.equal(completed.status, "completed");
+  assert.equal(completed.analysis.source, "MOCK ONLY — not KataGo analysis");
+  assert.equal(completed.move, "Q16");
+});
+
 test("invalid move payload is rejected", { skip: !baseUrl }, async () => {
   const response = await request("/api/katago/request", {
     method: "POST",

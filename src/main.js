@@ -654,7 +654,11 @@ saveArchiveButton?.addEventListener("click", () => {
     messageElement.textContent = "保存存档失败；当前棋局未更改，请勿清理浏览器数据。";
     return;
   }
-  const signature = JSON.stringify(engineMoves);
+  const signature = JSON.stringify({
+    moves: engineMoves,
+    matchInitial: match.matchInitial ?? null,
+    matchActions: match.matchActions ?? null,
+  });
   refreshArchiveControls();
   const savedArchive = loadGameArchives().find((item) => item.signature === signature);
   if (savedArchive && archiveSelect) archiveSelect.value = savedArchive.id;

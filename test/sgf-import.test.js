@@ -87,3 +87,23 @@ test("rejects move properties in the SGF root node instead of silently dropping 
     /根节点不能包含对局落子/
   );
 });
+
+test("rejects unsupported or ambiguous SGF root metadata", () => {
+  const encode = (sgf) => new TextEncoder().encode(sgf);
+  assert.throws(
+    () => buildImportedSgf(encode("(;FF[4]GM[2]SZ[19]RU[Chinese]KM[7.5])")),
+    /只支持围棋/
+  );
+  assert.throws(
+    () => buildImportedSgf(encode("(;FF[4]GM[1]SZ[19]RU[Chinese]RU[Japanese]KM[7.5])")),
+    /根节点属性 RU 必须且只能有一个值/
+  );
+  assert.throws(
+    () => buildImportedSgf(encode("(;FF[4]GM[1]SZ[19]RU[Chinese]KM[7.5]KM[6.5])")),
+    /根节点属性 KM 必须且只能有一个值/
+  );
+  assert.throws(
+    () => buildImportedSgf(encode("(;FF[4]GM[1]SZ[19]RU[Chinese]KM[7.5]PL[W]PL[B])")),
+    /根节点属性 PL 必须且只能有一个值/
+  );
+});

@@ -184,7 +184,11 @@ export function decodeSgfBytes(input) {
     latin1 += String.fromCharCode(bytes[offset]);
   }
   const preliminaryTrees = parseSgfCollection(latin1);
-  const charset = one(preliminaryTrees[0].sequence[0], "CA") ?? "ISO-8859-1";
+  const declaredCharset = one(preliminaryTrees[0].sequence[0], "CA");
+  if (declaredCharset !== undefined && declaredCharset.trim() === "") {
+    throw new Error("SGF CA character encoding must not be empty.");
+  }
+  const charset = declaredCharset ?? "ISO-8859-1";
   const normalized = charset.trim().toLowerCase().replace(/_/g, "-");
   if (["iso-8859-1", "iso8859-1", "latin1", "latin-1", "l1", "cp819", "ibm819"].includes(normalized)) {
     return latin1;

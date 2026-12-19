@@ -186,6 +186,39 @@ test("uses an explicit mock Worker override without changing the production defa
   expect(observedUrls.every((url) => url.startsWith(mockWorker + "/"))).toBe(true);
 });
 
+test("rejects a mock Worker override using a non-default port", async ({ page }) => {
+  const invalidWorker = "https://katago-worker-mock.f73272107.workers.dev:8443";
+  const productionDefault = "https://katago-worker.f73272107.workers.dev";
+  const observedUrls = [];
+  await page.route("**/api/katago/**", async (route) => {
+    const request = route.request();
+    observedUrls.push(request.url());
+    if (request.method() === "OPTIONS") {
+      await route.fulfill({ status: 204, headers: {
+        "access-control-allow-origin": "http://127.0.0.1:4173",
+        "access-control-allow-methods": "GET, POST, OPTIONS",
+        "access-control-allow-headers": "content-type, accept",
+      } });
+      return;
+    }
+    if (request.url().endsWith("/api/katago/request")) {
+      await route.fulfill({ status: 202, contentType: "application/json",
+        body: JSON.stringify({ requestId: "00000000-0000-4000-8000-000000000003", status: "queued" }) });
+      return;
+    }
+    await route.fulfill({ status: 200, contentType: "application/json",
+      body: JSON.stringify({ status: "completed", move: "Q16",
+        analysis: { visits: 1, winrate: 0.5, scoreLead: 0, source: "INTERCEPTED TEST" } }) });
+  });
+
+  await page.goto("/?katagoMockWorker=" + encodeURIComponent(invalidWorker));
+  await page.locator('#actions [data-action="katago"]').click();
+  await expect(page.locator("#move-number")).toHaveText("1");
+  expect(observedUrls.length).toBeGreaterThanOrEqual(2);
+  expect(observedUrls.every((url) => url.startsWith(productionDefault + "/"))).toBe(true);
+  expect(observedUrls.every((url) => !url.startsWith(invalidWorker + "/"))).toBe(true);
+});
+
 test("rejects a mock Worker override outside the project Cloudflare account", async ({ page }) => {
   const rejectedWorker = "https://katago-worker-mock.attacker.workers.dev";
   const productionDefault = "https://katago-worker.f73272107.workers.dev";

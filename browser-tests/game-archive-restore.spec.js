@@ -54,3 +54,27 @@ test("restoring a zero-move archive does not destroy the saved 22-move archive",
   await expect(page.locator("#board .stone")).toHaveCount(22);
   await expect(page.locator("#message")).toHaveText("已恢复 22 手棋局。");
 });
+
+test("read-only export produces all 22 moves without changing either stored archive or live board", async ({ page }) => {
+  await import22MoveGame(page);
+  const before = await page.evaluate(() => ({
+    current: localStorage.getItem("katago-web:current-game:v1"),
+    archives: localStorage.getItem("katago-web:game-archives:v1"),
+  }));
+  const archive = page.locator("#game-archive-select");
+  const archive22 = await archive.locator("option").filter({ hasText: /^22 手/ }).getAttribute("value");
+  await archive.selectOption(archive22);
+  await page.locator("#export-archive-sgf").click();
+
+  const output = page.locator("#archive-sgf-output");
+  await expect(output).toHaveAttribute("readonly", "");
+  const sgf = await output.inputValue();
+  expect(sgf).toMatch(/^\(;FF\[4\]GM\[1\].*RU\[Chinese\]KM\[7\.5\]/);
+  expect((sgf.match(/;[BW]\[/g) || []).length).toBe(22);
+  await expect(page.locator("#move-number")).toHaveText("22");
+  const after = await page.evaluate(() => ({
+    current: localStorage.getItem("katago-web:current-game:v1"),
+    archives: localStorage.getItem("katago-web:game-archives:v1"),
+  }));
+  expect(after).toEqual(before);
+});

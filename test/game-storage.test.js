@@ -7,6 +7,7 @@ import {
   deserializeGameState,
   saveGameState,
   loadGameState,
+  restoreGameStateSafely,
   GAME_ARCHIVES_KEY,
   loadGameArchives,
   saveGameArchive,
@@ -106,6 +107,41 @@ test("storage write failures are reported without throwing", () => {
     setItem() { throw new Error("storage disabled"); },
   };
   assert.equal(saveGameState(sampleState(), blockedStorage), false);
+});
+
+test("corrupt current-game data is preserved and automatic writes are blocked", () => {
+  const storage = makeStorage();
+  const raw = "{broken";
+  storage.setItem(GAME_STORAGE_KEY, raw);
+
+  const restored = restoreGameStateSafely(storage);
+  assert.equal(restored.game, null);
+  assert.equal(restored.blocked, true);
+  assert.equal(restored.reason, "invalid-data");
+  assert.equal(restored.raw, raw);
+  assert.equal(storage.getItem(GAME_STORAGE_KEY), raw);
+});
+
+test("unavailable current-game storage is reported as blocked", () => {
+  const storage = {
+    getItem() { throw new Error("storage disabled"); },
+    setItem() { throw new Error("storage disabled"); },
+  };
+  const restored = restoreGameStateSafely(storage);
+  assert.equal(restored.game, null);
+  assert.equal(restored.blocked, true);
+  assert.equal(restored.reason, "storage-unavailable");
+  assert.equal(saveGameState(sampleState(), storage), false);
+});
+
+test("valid current-game data restores without blocking future saves", () => {
+  const storage = makeStorage();
+  const state = sampleState();
+  assert.equal(saveGameState(state, storage), true);
+  const restored = restoreGameStateSafely(storage);
+  assert.equal(restored.blocked, false);
+  assert.equal(restored.reason, "restored");
+  assert.deepEqual(restored.game.engineMoves, state.engineMoves);
 });
 
 

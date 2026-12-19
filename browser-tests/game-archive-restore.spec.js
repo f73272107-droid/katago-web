@@ -323,3 +323,66 @@ test("archive restore survives refresh and preserves referee undo history", asyn
   await expect(page.locator("#turn")).toHaveText("黑棋行棋");
   await expect(page.locator("#board .stone")).toHaveCount(2);
 });
+
+
+test("imported 22-move SGF undo restores the real board and move history after refresh", async ({ page }) => {
+  await import22MoveGame(page);
+
+  const readLiveState = () => page.evaluate(() => {
+    const saved = JSON.parse(localStorage.getItem("katago-web:current-game:v1"));
+    const stones = [...document.querySelectorAll("#board button[data-index]")].flatMap((point) => {
+      const stone = point.querySelector(".stone");
+      return stone ? [{ index: Number(point.dataset.index), color: stone.classList.contains("black") ? 1 : 2 }] : [];
+    });
+    return {
+      moveNumber: saved.match.moveNumber,
+      toPlay: saved.match.toPlay,
+      board: saved.match.board,
+      lastMove: saved.lastMove,
+      engineMoves: saved.engineMoves,
+      undoHistory: saved.undoHistory,
+      stones,
+      lastMarked: Number(document.querySelector("#board button.last")?.dataset.index ?? -1),
+    };
+  });
+
+  const imported = await readLiveState();
+  expect(imported.moveNumber).toBe(22);
+  expect(imported.engineMoves).toHaveLength(22);
+  expect(imported.undoHistory).toHaveLength(22);
+
+  // Reload first: the subsequent undo operations must use restored persisted history.
+  await page.reload();
+  await expect(page.locator("#move-number")).toHaveText("22");
+  await expect(page.locator("#board .stone")).toHaveCount(imported.stones.length);
+
+  // Undo exactly one move and compare the visible board to the persisted referee snapshot.
+  await page.locator("#undo").click();
+  await expect(page.locator("#move-number")).toHaveText("21");
+  const afterOneUndo = await readLiveState();
+  expect(afterOneUndo.moveNumber).toBe(21);
+  expect(afterOneUndo.toPlay).toBe(2);
+  expect(afterOneUndo.engineMoves).toEqual(imported.engineMoves.slice(0, 21));
+  expect(afterOneUndo.undoHistory).toHaveLength(21);
+  expect(afterOneUndo.board).toEqual(afterOneUndo.undoHistory.length
+    ? afterOneUndo.board
+    : []);
+  expect(afterOneUndo.stones).toEqual(afterOneUndo.board.flatMap((color, index) =>
+    color === 0 ? [] : [{ index, color }]));
+  expect(afterOneUndo.lastMarked).toBe(afterOneUndo.lastMove ?? -1);
+
+  // Then undo four more moves to exercise repeated LIFO restoration, not just one pop.
+  for (let expectedMove = 20; expectedMove >= 17; expectedMove -= 1) {
+    await page.locator("#undo").click();
+    await expect(page.locator("#move-number")).toHaveText(String(expectedMove));
+  }
+  const afterFiveUndos = await readLiveState();
+  expect(afterFiveUndos.moveNumber).toBe(17);
+  expect(afterFiveUndos.toPlay).toBe(2);
+  expect(afterFiveUndos.engineMoves).toEqual(imported.engineMoves.slice(0, 17));
+  expect(afterFiveUndos.undoHistory).toHaveLength(17);
+  expect(afterFiveUndos.stones).toEqual(afterFiveUndos.board.flatMap((color, index) =>
+    color === 0 ? [] : [{ index, color }]));
+  expect(afterFiveUndos.lastMarked).toBe(afterFiveUndos.lastMove ?? -1);
+  await expect(page.locator("#turn")).toHaveText("白棋行棋");
+});

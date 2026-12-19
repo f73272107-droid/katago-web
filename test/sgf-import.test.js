@@ -76,3 +76,14 @@ test("rejects a selected SGF variation node containing both colors", () => {
   );
   assert.throws(() => buildImportedSgf(sgf), /cannot contain both B and W moves/);
 });
+
+test("rejects move properties in the SGF root node instead of silently dropping them", () => {
+  assert.throws(
+    () => buildImportedSgf(new TextEncoder().encode("(;FF[4]GM[1]SZ[19]RU[Chinese]KM[7.5]B[aa])")),
+    /根节点不能包含对局落子/
+  );
+  assert.throws(
+    () => buildImportedSgf(new TextEncoder().encode("(;FF[4]GM[1]SZ[19]RU[Chinese]KM[7.5]B[aa]W[bb])")),
+    /根节点不能包含对局落子/
+  );
+});

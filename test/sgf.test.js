@@ -35,6 +35,17 @@ test("uses ISO-8859-1 as the default SGF charset when CA is absent", () => {
   assert.equal(tree.sequence[0].PB[0], "Café");
 });
 
+test("rejects empty declared SGF character encodings", () => {
+  assert.throws(
+    () => parseSgfBytes(new TextEncoder().encode("(;FF[4]CA[]SZ[19])")),
+    /CA character encoding must not be empty/
+  );
+  assert.throws(
+    () => parseSgfBytes(new TextEncoder().encode("(;FF[4]CA[   ]SZ[19])")),
+    /CA character encoding must not be empty/
+  );
+});
+
 test("rejects unsupported or malformed declared SGF character encodings", () => {
   assert.throws(
     () => parseSgfBytes(new TextEncoder().encode("(;FF[4]CA[not-a-real-charset]SZ[19])")),

@@ -135,3 +135,37 @@ test("failed pre-import archive write preserves the existing live game", async (
   await expect(page.locator("#message")).toContainText("当前棋局存档失败");
   await expect(page.locator("#message")).toContainText("已取消导入");
 });
+
+
+test("failed imported-game archive write rolls back without leaving a partial archive", async ({ page }) => {
+  await import22MoveGame(page);
+  await page.locator("#save-game-archive").click();
+  await expect(page.locator("#game-archive-select option").filter({ hasText: /^22 手/ })).toHaveCount(1);
+
+  await page.evaluate(() => {
+    const originalSetItem = Storage.prototype.setItem;
+    let archiveWrites = 0;
+    Storage.prototype.setItem = function (key, value) {
+      if (key === "katago-web:game-archives:v1") {
+        archiveWrites += 1;
+        if (archiveWrites === 2) {
+          throw new DOMException("Simulated imported archive failure", "QuotaExceededError");
+        }
+      }
+      return originalSetItem.call(this, key, value);
+    };
+  });
+
+  await page.locator("#import-sgf").setInputFiles({
+    name: "replacement-one-move.sgf",
+    mimeType: "application/x-go-sgf",
+    buffer: Buffer.from("(;FF[4]GM[1]CA[UTF-8]SZ[19]RU[Chinese]KM[7.5];B[qd])", "utf8"),
+  });
+
+  await expect(page.locator("#move-number")).toHaveText("22");
+  await expect(page.locator("#board .stone")).toHaveCount(22);
+  await expect(page.locator("#message")).toContainText("导入棋局存档失败");
+  await expect(page.locator("#message")).toContainText("已恢复导入前的棋局");
+  await expect(page.locator("#game-archive-select option").filter({ hasText: /^22 手/ })).toHaveCount(1);
+  await expect(page.locator("#game-archive-select option").filter({ hasText: /^1 手/ })).toHaveCount(0);
+});

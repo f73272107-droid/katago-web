@@ -171,6 +171,26 @@ test("archive restoration accepts a board that exactly matches replayed moves", 
 });
 
 
+test("archive restoration rejects a tampered undo-history snapshot", () => {
+  const storage = makeStorage();
+  assert.equal(saveGameArchive(sampleState(), null, storage), true);
+  const archives = JSON.parse(storage.getItem(GAME_ARCHIVES_KEY));
+  const archiveId = archives[0].id;
+  archives[0].state.undoHistory[0].match.board[0] = 2;
+  storage.setItem(GAME_ARCHIVES_KEY, JSON.stringify(archives));
+  assert.equal(loadGameArchive(archiveId, storage), null);
+});
+
+test("archive restoration rejects undo snapshots with a mismatched move prefix", () => {
+  const storage = makeStorage();
+  assert.equal(saveGameArchive(sampleState(), null, storage), true);
+  const archives = JSON.parse(storage.getItem(GAME_ARCHIVES_KEY));
+  const archiveId = archives[0].id;
+  archives[0].state.undoHistory[0].engineMoves.push({ color: "B", vertex: "T19" });
+  storage.setItem(GAME_ARCHIVES_KEY, JSON.stringify(archives));
+  assert.equal(loadGameArchive(archiveId, storage), null);
+});
+
 test("archive restoration rejects tampered turn, phase, or capture metadata", () => {
   for (const mutate of [
     (match) => { match.toPlay = match.toPlay === 1 ? 2 : 1; },

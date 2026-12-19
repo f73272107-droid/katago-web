@@ -139,3 +139,19 @@ test("rejects unsupported or ambiguous SGF root metadata", () => {
     /根节点属性 PL 必须且只能有一个值/
   );
 });
+
+test("imports the first branch at every level of nested SGF variations", () => {
+  const sgf = new TextEncoder().encode(
+    "(;FF[4]GM[1]SZ[19]RU[Chinese]KM[7.5];B[aa](;W[bb](;B[cc])(;B[dd]))(;W[ee]))"
+  );
+  const imported = buildImportedSgf(sgf);
+  assert.equal(imported.match.moveNumber, 3);
+  assert.deepEqual(imported.engineMoves, [
+    { color: "B", vertex: "A19" },
+    { color: "W", vertex: "B18" },
+    { color: "B", vertex: "C17" },
+  ]);
+  assert.equal(imported.match.board[2 * 19 + 2], BLACK);
+  assert.equal(imported.match.board[3 * 19 + 3], 0);
+  assert.equal(imported.match.board[4 * 19 + 4], 0);
+});

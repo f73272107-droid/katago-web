@@ -60,7 +60,7 @@ test("locks board and game controls while a KataGo move is pending", async ({ pa
   await expect(page.locator('#board button[data-index="0"]')).toBeEnabled();
 });
 
-test("restores game controls and keeps the board unchanged when a KataGo result fails", async ({ page }) => {
+test("restores previously available controls and preserves the board when a KataGo result fails", async ({ page }) => {
   let releaseResult;
   let notifyResultRequested;
   let requestCount = 0;
@@ -107,30 +107,36 @@ test("restores game controls and keeps the board unchanged when a KataGo result 
   });
 
   await page.goto("/");
+  // Create a real move first so undo and SGF export are initially available.
+  await page.locator('#board button[data-index="0"]').click();
+  await expect(page.locator("#move-number")).toHaveText("1");
+  await expect(page.locator("#undo")).toBeEnabled();
+  await expect(page.locator("#export-sgf")).toBeEnabled();
+
   await page.locator('#actions [data-action="katago"]').click();
   await resultRequested;
 
-  // The AI request has been accepted and its result is deliberately held pending.
-  await expect(page.locator('#board button[data-index="0"]')).toBeDisabled();
+  // All controls, including previously usable undo/export, must lock while pending.
+  await expect(page.locator('#board button[data-index="1"]')).toBeDisabled();
   await expect(page.locator('#actions [data-action="pass"]')).toBeDisabled();
   await expect(page.locator("#undo")).toBeDisabled();
   await expect(page.locator("#new-game")).toBeDisabled();
   await expect(page.locator("#export-sgf")).toBeDisabled();
-  await expect(page.locator("#move-number")).toHaveText("0");
+  await expect(page.locator("#move-number")).toHaveText("1");
 
   releaseResult();
 
   await expect(page.locator("#message")).toContainText("Mock KataGo failure for browser test");
-  await expect(page.locator("#move-number")).toHaveText("0");
-  await expect(page.locator("#board .stone")).toHaveCount(0);
+  await expect(page.locator("#move-number")).toHaveText("1");
+  await expect(page.locator("#board .stone")).toHaveCount(1);
+  await expect(page.locator('#board button[data-index="0"] .stone.black')).toBeVisible();
 
-  // Controls return to their pre-request state. Undo/export stay disabled because
-  // the game still has zero moves; board, pass, and new-game are usable again.
-  await expect(page.locator('#board button[data-index="0"]')).toBeEnabled();
+  // Restore the controls to their pre-request state after the failed result.
+  await expect(page.locator('#board button[data-index="1"]')).toBeEnabled();
   await expect(page.locator('#actions [data-action="pass"]')).toBeEnabled();
   await expect(page.locator("#new-game")).toBeEnabled();
-  await expect(page.locator("#undo")).toBeDisabled();
-  await expect(page.locator("#export-sgf")).toBeDisabled();
+  await expect(page.locator("#undo")).toBeEnabled();
+  await expect(page.locator("#export-sgf")).toBeEnabled();
   expect(requestCount).toBe(1);
   expect(resultCount).toBe(1);
 });

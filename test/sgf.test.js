@@ -90,7 +90,7 @@ test("preserves repeated spaces while normalizing Text and SimpleText line endin
 test("unescapes closing brackets, backslashes, and composed-value colons", () => {
   const sgf = "(;FF[4]SZ[19]C[escaped\\] bracket and \\\\ slash \\: colon])";
   const [tree] = parseSgfCollection(sgf);
-  assert.equal(tree.sequence[0].C[0], "escaped] bracket and \\\\ slash : colon");
+  assert.equal(tree.sequence[0].C[0], "escaped] bracket and \\ slash : colon");
 });
 
 test("normalizes historical mixed-case property identifiers without corrupting parser offsets", () => {

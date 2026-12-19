@@ -193,3 +193,57 @@ test("failed archive write cancels new game and preserves the live board", async
   const archivesAfter = await page.evaluate(() => localStorage.getItem("katago-web:game-archives:v1"));
   expect(archivesAfter).toBe(archivesBefore);
 });
+
+
+test("repeated undo restores referee dispute actions and pass history in reverse order", async ({ page }) => {
+  await page.goto("/");
+  await page.locator("#import-sgf").setInputFiles({
+    name: "two-stones.sgf",
+    mimeType: "application/x-go-sgf",
+    buffer: Buffer.from("(;FF[4]GM[1]CA[UTF-8]SZ[19]RU[Chinese]KM[7.5];B[qd];W[dp])", "utf8"),
+  });
+  await expect(page.locator("#move-number")).toHaveText("2");
+  await expect(page.locator("#board .stone")).toHaveCount(2);
+
+  // Two passes enter scoring. Proposals intentionally disagree because Black
+  // marks one stone dead while White accepts the empty dead-stone set.
+  await page.locator('#actions [data-action="pass"]').click();
+  await page.locator('#actions [data-action="pass"]').click();
+  await expect(page.locator("#move-number")).toHaveText("4");
+  await expect(page.locator("#phase")).toHaveText("终局死子确认");
+
+  await page.locator("#board button:has(.stone.black)").click();
+  await page.locator('#actions [data-action="black-proposal"]').click();
+  await page.locator('#actions [data-action="white-proposal"]').click();
+  await page.locator('#actions [data-action="resume-black"]').click();
+  await expect(page.locator("#phase")).toHaveText("对局进行中");
+  await expect(page.locator("#move-number")).toHaveText("4");
+
+  // Each undo must restore the exact preceding referee state, not merely the
+  // board and move count. The first three undos traverse resume/proposals.
+  await page.locator("#undo").click();
+  await expect(page.locator("#phase")).toHaveText("终局死子确认");
+  await expect(page.locator("#move-number")).toHaveText("4");
+
+  await page.locator("#undo").click();
+  await expect(page.locator("#phase")).toHaveText("终局死子确认");
+  await expect(page.locator("#move-number")).toHaveText("4");
+
+  await page.locator("#undo").click();
+  await expect(page.locator("#phase")).toHaveText("终局死子确认");
+  await expect(page.locator("#move-number")).toHaveText("4");
+  await expect(page.locator("#board .stone")).toHaveCount(2);
+
+  // The next two undos reverse the two passes and return to the imported
+  // two-move position with the original side to play.
+  await page.locator("#undo").click();
+  await expect(page.locator("#phase")).toHaveText("对局进行中");
+  await expect(page.locator("#move-number")).toHaveText("3");
+  await expect(page.locator("#turn")).toHaveText("白棋行棋");
+
+  await page.locator("#undo").click();
+  await expect(page.locator("#phase")).toHaveText("对局进行中");
+  await expect(page.locator("#move-number")).toHaveText("2");
+  await expect(page.locator("#turn")).toHaveText("黑棋行棋");
+  await expect(page.locator("#board .stone")).toHaveCount(2);
+});

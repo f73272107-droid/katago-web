@@ -169,3 +169,20 @@ test("archive restoration accepts a board that exactly matches replayed moves", 
   assert.equal(archive.state.match.moveNumber, 2);
   assert.deepEqual(archive.state.match.board, state.match.board);
 });
+
+
+test("archive restoration rejects tampered turn, phase, or capture metadata", () => {
+  for (const mutate of [
+    (match) => { match.toPlay = match.toPlay === 1 ? 2 : 1; },
+    (match) => { match.phase = "finished"; },
+    (match) => { match.captures[1] += 1; },
+  ]) {
+    const storage = makeStorage();
+    assert.equal(saveGameArchive(sampleState(), null, storage), true);
+    const archives = JSON.parse(storage.getItem(GAME_ARCHIVES_KEY));
+    const archiveId = archives[0].id;
+    mutate(archives[0].state.match);
+    storage.setItem(GAME_ARCHIVES_KEY, JSON.stringify(archives));
+    assert.equal(loadGameArchive(archiveId, storage), null);
+  }
+});

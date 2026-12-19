@@ -1,5 +1,5 @@
 import { BLACK, WHITE } from "./game.js";
-import { createMatch, attemptMatchMove, passMatchTurn } from "./session.js";
+import { createMatch, attemptMatchMove, passMatchTurn, replayMatchActions } from "./session.js";
 
 export const GAME_STORAGE_KEY = "katago-web:current-game:v1";
 
@@ -153,10 +153,17 @@ function sameBoard(a, b) {
     b.length === 361 && a.every((stone, index) => stone === b[index]);
 }
 
+function replaySavedMatch(savedMatch, moves) {
+  if (Array.isArray(savedMatch.matchActions) && savedMatch.matchInitial) {
+    return replayMatchActions(savedMatch.matchActions, savedMatch.matchInitial);
+  }
+  return replayArchiveMoves(moves);
+}
+
 function sameReplayedMatch(replayedMatch, savedMatch) {
   const matchFields = [
     "toPlay", "komi", "phase", "consecutivePasses", "repetitionMode",
-    "captures", "refereeWarnings", "refereeEvents", "result",
+    "captures", "refereeWarnings", "refereeEvents", "result", "matchInitial", "matchActions",
   ];
   return replayedMatch.moveNumber === savedMatch.moveNumber &&
     sameBoard(replayedMatch.board, savedMatch.board) &&
@@ -187,7 +194,7 @@ function validateUndoHistory(state) {
           JSON.stringify(state.engineMoves.slice(0, prefixLength))) return false;
     previousPrefixLength = prefixLength;
     try {
-      const replayed = replayArchiveMoves(snapshot.engineMoves);
+      const replayed = replaySavedMatch(snapshot.match, snapshot.engineMoves);
       if (!sameReplayedMatch(replayed, snapshot.match)) return false;
     } catch {
       return false;
@@ -204,7 +211,7 @@ function validateCurrentGameState(state) {
       Number.isInteger(state.lastMove) && state.lastMove >= 0 &&
       state.lastMove < 361)) return false;
   try {
-    const replayedMatch = replayArchiveMoves(state.engineMoves);
+    const replayedMatch = replaySavedMatch(state.match, state.engineMoves);
     return sameReplayedMatch(replayedMatch, state.match) &&
       validateUndoHistory(state);
   } catch {
@@ -217,7 +224,7 @@ export function loadGameArchive(id, storage) {
   if (!archive) return null;
   try {
     const state = deserializeGameState(JSON.stringify(archive.state));
-    const replayedMatch = replayArchiveMoves(state.engineMoves);
+    const replayedMatch = replaySavedMatch(state.match, state.engineMoves);
     if (!sameReplayedMatch(replayedMatch, state.match)) {
       throw new TypeError("Archived match state does not match its saved move record.");
     }

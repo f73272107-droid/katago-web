@@ -364,9 +364,7 @@ test("imported 22-move SGF undo restores the real board and move history after r
   expect(afterOneUndo.toPlay).toBe(2);
   expect(afterOneUndo.engineMoves).toEqual(imported.engineMoves.slice(0, 21));
   expect(afterOneUndo.undoHistory).toHaveLength(21);
-  expect(afterOneUndo.board).toEqual(afterOneUndo.undoHistory.length
-    ? afterOneUndo.board
-    : []);
+  expect(afterOneUndo.board).toEqual(afterOneUndo.undoHistory[20].match.board);
   expect(afterOneUndo.stones).toEqual(afterOneUndo.board.flatMap((color, index) =>
     color === 0 ? [] : [{ index, color }]));
   expect(afterOneUndo.lastMarked).toBe(afterOneUndo.lastMove ?? -1);
@@ -381,6 +379,7 @@ test("imported 22-move SGF undo restores the real board and move history after r
   expect(afterFiveUndos.toPlay).toBe(2);
   expect(afterFiveUndos.engineMoves).toEqual(imported.engineMoves.slice(0, 17));
   expect(afterFiveUndos.undoHistory).toHaveLength(17);
+  expect(afterFiveUndos.board).toEqual(afterFiveUndos.undoHistory[16].match.board);
   expect(afterFiveUndos.stones).toEqual(afterFiveUndos.board.flatMap((color, index) =>
     color === 0 ? [] : [{ index, color }]));
   expect(afterFiveUndos.lastMarked).toBe(afterFiveUndos.lastMove ?? -1);

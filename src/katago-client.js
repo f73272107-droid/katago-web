@@ -28,7 +28,7 @@ export async function requestKataGoMove(baseUrl, game, {
     body: JSON.stringify(game),
   });
   const queued = await submitted.json();
-  if (!submitted.ok || !queued.requestId) throw new Error(queued.error || "无法提交 KataGo 任务。");
+  if (!submitted.ok || !queued.requestId) throw new Error(queued.error || "无法提交 KataGo 任务。");\n  onProgress({ stage: "queued", status: queued.status || "queued", requestId: queued.requestId });
   const deadline = Date.now() + timeoutMs;
   while (Date.now() < deadline) {
     await sleep(pollIntervalMs);

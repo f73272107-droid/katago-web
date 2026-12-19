@@ -214,6 +214,9 @@ export function replaySgfMainLine(tree, options = {}) {
     throw new TypeError("A parsed SGF game tree is required.");
   }
   const root = tree.sequence[0];
+  if (Object.hasOwn(root, "B") || Object.hasOwn(root, "W")) {
+    throw new Error("SGF root node cannot contain move properties.");
+  }
   const game = buildRootGame(root, options);
   let state = game;
   const moves = [];

@@ -80,5 +80,5 @@ jobs:
             echo
             echo "https://pr-16.katago-web-pr16-preview.pages.dev"
             echo
-            echo "This deployment uses a separate Cloudflare Pages project and the `pr-16` preview branch. It does not deploy GitHub Pages or modify the KataGo Worker."
+            echo 'This deployment uses a separate Cloudflare Pages project and the `pr-16` preview branch. It does not deploy GitHub Pages or modify the KataGo Worker.'
           } >> "$GITHUB_STEP_SUMMARY"

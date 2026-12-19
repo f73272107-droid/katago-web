@@ -17,6 +17,13 @@ test("parses and replays a 19x19 SGF main line with captures and passes", () => 
   assert.equal(result.game.komi, 7.5);
 });
 
+test("rejects move properties in the SGF root node instead of silently dropping them", () => {
+  const [blackMove] = parseSgfCollection("(;FF[4]SZ[19]B[aa])");
+  const [bothMoves] = parseSgfCollection("(;FF[4]SZ[19]B[aa]W[bb])");
+  assert.throws(() => replaySgfMainLine(blackMove), /root node cannot contain move properties/);
+  assert.throws(() => replaySgfMainLine(bothMoves), /root node cannot contain move properties/);
+});
+
 test("decodes FF[4] SGF UTF-8 text using the root CA property", () => {
   const bytes = new TextEncoder().encode("(;FF[4]CA[UTF-8]SZ[19]PB[赵治勋]C[棋谱注释])");
   const [tree] = parseSgfBytes(bytes);

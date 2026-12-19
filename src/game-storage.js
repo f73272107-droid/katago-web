@@ -167,7 +167,7 @@ function sameReplayedMatch(replayedMatch, savedMatch) {
   ];
   return replayedMatch.moveNumber === savedMatch.moveNumber &&
     sameBoard(replayedMatch.board, savedMatch.board) &&
-    matchFields.every((field) =>
+    matchFields.filter((field) => Object.hasOwn(savedMatch, field)).every((field) =>
       JSON.stringify(replayedMatch[field]) === JSON.stringify(savedMatch[field])
     );
 }

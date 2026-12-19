@@ -206,3 +206,31 @@ test("archive restoration rejects tampered turn, phase, or capture metadata", ()
     assert.equal(loadGameArchive(archiveId, storage), null);
   }
 });
+
+
+test("archive restoration rejects undo snapshots stored out of chronological order", () => {
+  const storage = makeStorage();
+  const state = sampleState();
+  const firstMove = state.engineMoves[0];
+  const afterFirst = attemptMatchMove(createMatch(), 16, 2).game;
+  const firstSnapshot = {
+    match: afterFirst,
+    selectedDead: new Set(),
+    lastMove: 2 * 19 + 16,
+    engineMoves: [firstMove],
+  };
+  state.undoHistory.push(firstSnapshot);
+  state.undoHistory.reverse();
+  assert.equal(saveGameArchive(state, null, storage), true);
+  const archiveId = loadGameArchives(storage)[0].id;
+  assert.equal(loadGameArchive(archiveId, storage), null);
+});
+
+test("archive restoration rejects out-of-range dead selections in undo snapshots", () => {
+  const storage = makeStorage();
+  const state = sampleState();
+  state.undoHistory[0].selectedDead = [361];
+  assert.equal(saveGameArchive(state, null, storage), true);
+  const archiveId = loadGameArchives(storage)[0].id;
+  assert.equal(loadGameArchive(archiveId, storage), null);
+});

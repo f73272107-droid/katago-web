@@ -423,3 +423,53 @@ test("imported 22-move SGF undo restores the real board and move history after r
   await expect(page.locator("#board .stone")).toHaveCount(0);
   await expect(page.locator("#undo")).toBeDisabled();
 });
+
+
+test("illegal SGF import preserves the live board, undo history, and saved archives", async ({ page }) => {
+  await import22MoveGame(page);
+
+  const before = await page.evaluate(() => ({
+    current: localStorage.getItem("katago-web:current-game:v1"),
+    archives: localStorage.getItem("katago-web:game-archives:v1"),
+    stones: [...document.querySelectorAll("#board .stone")].map((stone) => ({
+      color: stone.classList.contains("black") ? "black" : "white",
+      index: Number(stone.closest("button[data-index]").dataset.index),
+    })).sort((a, b) => a.index - b.index),
+  }));
+
+  // The second move illegally repeats the occupied point. Parsing/replay must
+  // fail before the importer can replace or archive the current live game.
+  await page.locator("#import-sgf").setInputFiles({
+    name: "illegal-replacement.sgf",
+    mimeType: "application/x-go-sgf",
+    buffer: Buffer.from(
+      "(;FF[4]GM[1]CA[UTF-8]SZ[19]RU[Chinese]KM[7.5];B[aa];W[aa])",
+      "utf8",
+    ),
+  });
+
+  await expect(page.locator("#message")).toContainText("SGF 导入失败");
+  await expect(page.locator("#message")).toContainText("已取消导入");
+  await expect(page.locator("#move-number")).toHaveText("22");
+  await expect(page.locator("#board .stone")).toHaveCount(before.stones.length);
+
+  const after = await page.evaluate(() => ({
+    current: localStorage.getItem("katago-web:current-game:v1"),
+    archives: localStorage.getItem("katago-web:game-archives:v1"),
+    stones: [...document.querySelectorAll("#board .stone")].map((stone) => ({
+      color: stone.classList.contains("black") ? "black" : "white",
+      index: Number(stone.closest("button[data-index]").dataset.index),
+    })).sort((a, b) => a.index - b.index),
+  }));
+  expect(after).toEqual(before);
+
+  // A successful undo proves the original 22-step history remains usable.
+  await page.locator("#undo").click();
+  await expect(page.locator("#move-number")).toHaveText("21");
+  await expect(page.locator("#board .stone")).toHaveCount(before.stones.length - 1);
+  const currentAfterUndo = await page.evaluate(() =>
+    JSON.parse(localStorage.getItem("katago-web:current-game:v1"))
+  );
+  expect(currentAfterUndo.engineMoves).toHaveLength(21);
+  expect(currentAfterUndo.undoHistory).toHaveLength(21);
+});

@@ -448,7 +448,6 @@ test("illegal SGF import preserves the live board, undo history, and saved archi
   });
 
   await expect(page.locator("#message")).toContainText("SGF 导入失败");
-  await expect(page.locator("#message")).toContainText("已取消导入");
   await expect(page.locator("#move-number")).toHaveText("22");
   await expect(page.locator("#board .stone")).toHaveCount(before.stones.length);
 

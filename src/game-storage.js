@@ -164,6 +164,7 @@ function sameReplayedMatch(replayedMatch, savedMatch) {
 
 function validateUndoHistory(state) {
   if (!Array.isArray(state.undoHistory)) return false;
+  let previousPrefixLength = -1;
   for (const snapshot of state.undoHistory) {
     if (!snapshot || !snapshot.match ||
         !Array.isArray(snapshot.engineMoves) ||
@@ -172,10 +173,16 @@ function validateUndoHistory(state) {
         !(snapshot.lastMove === null ||
           Number.isInteger(snapshot.lastMove) && snapshot.lastMove >= 0 &&
           snapshot.lastMove < 361)) return false;
+    const selectedDead = [...snapshot.selectedDead];
+    if (selectedDead.some((index) =>
+      !Number.isInteger(index) || index < 0 || index >= 361
+    )) return false;
     const prefixLength = snapshot.engineMoves.length;
-    if (prefixLength > state.engineMoves.length ||
+    if (prefixLength <= previousPrefixLength ||
+        prefixLength > state.engineMoves.length ||
         JSON.stringify(snapshot.engineMoves) !==
           JSON.stringify(state.engineMoves.slice(0, prefixLength))) return false;
+    previousPrefixLength = prefixLength;
     try {
       const replayed = replayArchiveMoves(snapshot.engineMoves);
       if (!sameReplayedMatch(replayed, snapshot.match)) return false;

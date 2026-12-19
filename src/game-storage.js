@@ -56,6 +56,22 @@ export function loadGameState(storage) {
   }
 }
 
+export function restoreGameStateSafely(storage) {
+  const targetStorage = storage ?? globalThis.localStorage;
+  let raw = null;
+  try {
+    raw = targetStorage.getItem(GAME_STORAGE_KEY);
+  } catch {
+    return { game: null, blocked: true, reason: "storage-unavailable", raw: null };
+  }
+  if (!raw) return { game: null, blocked: false, reason: "empty", raw: null };
+  try {
+    return { game: deserializeGameState(raw), blocked: false, reason: "restored", raw };
+  } catch {
+    return { game: null, blocked: true, reason: "invalid-data", raw };
+  }
+}
+
 
 export const GAME_ARCHIVES_KEY = "katago-web:game-archives:v1";
 

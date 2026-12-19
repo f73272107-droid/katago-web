@@ -23,6 +23,7 @@ const messageElement = document.querySelector("#message");
 const scoreElement = document.querySelector("#score-result");
 const refereeLogElement = document.querySelector("#referee-log");
 const undoButton = document.querySelector("#undo");
+const newGameButton = document.querySelector("#new-game");
 const exportSgfButton = document.querySelector("#export-sgf");
 const reviewButton = document.querySelector("#review-game");
 const reviewPanel = document.querySelector("#review-panel");
@@ -102,6 +103,7 @@ function saveUndoState() {
 }
 
 function undoMove() {
+  if (engineBusy) return;
   const previous = undoHistory.pop();
   if (!previous) return;
   match = previous.match;
@@ -110,8 +112,9 @@ function undoMove() {
   engineMoves.splice(0, engineMoves.length, ...previous.engineMoves);
   messageElement.textContent = "已悔棋，恢复到上一步之前的局面。";
   render();
-  undoButton.disabled = undoHistory.length === 0;
-  if (exportSgfButton) exportSgfButton.disabled = engineMoves.length === 0;
+  undoButton.disabled = undoHistory.length === 0 || engineBusy;
+  if (exportSgfButton) exportSgfButton.disabled = engineMoves.length === 0 || engineBusy;
+  if (newGameButton) newGameButton.disabled = engineBusy;
 }
 
 const colorName = (color) => color === BLACK ? "黑棋" : "白棋";
@@ -127,6 +130,7 @@ const koShapeLabels = {
 function addAction(label, action, className = "secondary", wide = false) {
   const button = document.createElement("button");
   button.type = "button";
+  button.disabled = engineBusy;
   button.textContent = label;
   button.dataset.action = action;
   button.className = wide ? className + " wide" : className;
@@ -154,6 +158,7 @@ function renderBoard() {
     const { x, y } = indexToPoint(index);
     const button = document.createElement("button");
     button.type = "button";
+    button.disabled = engineBusy;
     button.className = "point";
     button.dataset.index = String(index);
     if ([3, 9, 15].includes(x) && [3, 9, 15].includes(y)) button.classList.add("hoshi");
@@ -180,7 +185,7 @@ function renderActions() {
   if (match.phase === "playing") {
     addAction("停着", "pass", "secondary");
     addAction(engineBusy ? "KataGo 计算中…" : "KataGo AI 落子", "katago", "primary", true);
-    actionsElement.querySelector('[data-action="katago"]').disabled = engineBusy;
+  
   } else if (match.phase === "repetition-adjudication") {
     const labels = { draw: "裁决为和棋", "no-result": "裁决为无胜负", "extra-game": "裁决为加赛", replay: "裁决为重赛" };
     for (const ruling of match.repetitionOutcomes) {
@@ -219,8 +224,9 @@ function render() {
     "replay-required": "需要加赛或重赛",
   })[match.phase] ?? match.phase;
   scoreElement.hidden = true;
-  undoButton.disabled = undoHistory.length === 0;
-  if (exportSgfButton) exportSgfButton.disabled = engineMoves.length === 0;
+  undoButton.disabled = undoHistory.length === 0 || engineBusy;
+  if (exportSgfButton) exportSgfButton.disabled = engineMoves.length === 0 || engineBusy;
+  if (newGameButton) newGameButton.disabled = engineBusy;
   if (reviewButton) {
     reviewButton.disabled = engineMoves.length === 0 || reviewBusy || engineBusy;
     reviewButton.textContent = reviewBusy ? "复盘计算中…" : "完整复盘";
@@ -273,6 +279,7 @@ boardElement.addEventListener("click", (event) => {
   const point = event.target.closest("button[data-index]");
   if (!point) return;
   const index = Number(point.dataset.index);
+  if (engineBusy) return;
   if (match.phase === "playing") {
     const { x, y } = indexToPoint(index);
     try {
@@ -308,13 +315,14 @@ boardElement.addEventListener("click", (event) => {
 
 actionsElement.addEventListener("click", async (event) => {
   const action = event.target.closest("button[data-action]")?.dataset.action;
-  if (!action) return;
+  if (!action || engineBusy) return;
+  let actionMessage = null;
   try {
     if (action === "katago") {
       if (engineBusy) return;
       if (!workerUrl) throw new Error("尚未配置 KataGo Worker 地址，请先完成部署配置。");
       engineBusy = true;
-      renderActions();
+      render();
       messageElement.textContent = "已提交 GitHub Actions，正在启动 KataGo 并分析当前局面…";
       try {
         const submittedMatch = match;
@@ -334,8 +342,8 @@ actionsElement.addEventListener("click", async (event) => {
         }
         engineMoves.push({ color: color === BLACK ? "B" : "W", vertex: result.vertex });
         const analysis = result.analysis ?? {};
-        messageElement.textContent = `KataGo 已落子 ${result.vertex}；访问量 ${analysis.visits ?? "未知"}；胜率字段 ${analysis.winrate ?? "未提供"}；领先目数 ${analysis.scoreLead ?? "未提供"}。`;
-      } finally { engineBusy = false; renderActions(); }
+        actionMessage = `KataGo 已落子 ${result.vertex}；访问量 ${analysis.visits ?? "未知"}；胜率字段 ${analysis.winrate ?? "未提供"}；领先目数 ${analysis.scoreLead ?? "未提供"}。`;
+      } finally { engineBusy = false; render(); }
     }
     else if (action === "pass") {
       const color = match.toPlay;
@@ -366,7 +374,9 @@ actionsElement.addEventListener("click", async (event) => {
       scoreElement.hidden = false;
       scoreElement.textContent = `黑：${result.black} 目；白：${result.white} 目（贴目 ${result.komi}）。${result.winner === BLACK ? "黑胜" : "白胜"}。`;
     }
+    if (actionMessage) messageElement.textContent = actionMessage;
   } catch (error) {
+    render();
     messageElement.textContent = error.message;
   }
 });
@@ -436,7 +446,7 @@ function renderReview() {
 
 
 reviewButton?.addEventListener("click", async () => {
-  if (reviewBusy || engineMoves.length === 0) return;
+  if (reviewBusy || engineBusy || engineMoves.length === 0) return;
   reviewBusy = true;
   reviewResult = null;
   if (reviewPanel) reviewPanel.hidden = false;
@@ -467,11 +477,14 @@ reviewButton?.addEventListener("click", async () => {
   }
 });
 
-exportSgfButton?.addEventListener("click", exportSgf);
+exportSgfButton?.addEventListener("click", () => {
+  if (!engineBusy) exportSgf();
+});
 
 document.querySelector("#undo").addEventListener("click", undoMove);
 
-document.querySelector("#new-game").addEventListener("click", () => {
+newGameButton.addEventListener("click", () => {
+  if (engineBusy) return;
   undoHistory.length = 0;
   engineMoves.length = 0;
   match = createMatch();

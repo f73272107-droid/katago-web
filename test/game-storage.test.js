@@ -234,3 +234,35 @@ test("archive restoration rejects out-of-range dead selections in undo snapshots
   const archiveId = loadGameArchives(storage)[0].id;
   assert.equal(loadGameArchive(archiveId, storage), null);
 });
+
+
+test("current-game restoration rejects a board that does not match its move record", () => {
+  const storage = makeStorage();
+  assert.equal(saveGameState(sampleState(), storage), true);
+  const saved = JSON.parse(storage.getItem(GAME_STORAGE_KEY));
+  saved.match.board[0] = 1;
+  const raw = JSON.stringify(saved);
+  storage.setItem(GAME_STORAGE_KEY, raw);
+
+  const restored = restoreGameStateSafely(storage);
+  assert.equal(restored.game, null);
+  assert.equal(restored.blocked, true);
+  assert.equal(restored.reason, "invalid-data");
+  assert.equal(restored.raw, raw);
+  assert.equal(storage.getItem(GAME_STORAGE_KEY), raw);
+});
+
+test("current-game restoration rejects a tampered undo-history snapshot", () => {
+  const storage = makeStorage();
+  assert.equal(saveGameState(sampleState(), storage), true);
+  const saved = JSON.parse(storage.getItem(GAME_STORAGE_KEY));
+  saved.undoHistory[0].match.board[0] = 2;
+  const raw = JSON.stringify(saved);
+  storage.setItem(GAME_STORAGE_KEY, raw);
+
+  const restored = restoreGameStateSafely(storage);
+  assert.equal(restored.game, null);
+  assert.equal(restored.blocked, true);
+  assert.equal(restored.reason, "invalid-data");
+  assert.equal(restored.raw, raw);
+});

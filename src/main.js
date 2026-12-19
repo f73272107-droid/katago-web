@@ -130,6 +130,7 @@ const koShapeLabels = {
 function addAction(label, action, className = "secondary", wide = false) {
   const button = document.createElement("button");
   button.type = "button";
+  button.disabled = engineBusy;
   button.textContent = label;
   button.dataset.action = action;
   button.className = wide ? className + " wide" : className;
@@ -184,9 +185,7 @@ function renderActions() {
   if (match.phase === "playing") {
     addAction("停着", "pass", "secondary");
     addAction(engineBusy ? "KataGo 计算中…" : "KataGo AI 落子", "katago", "primary", true);
-    actionsElement.querySelectorAll("button[data-action]").forEach((button) => {
-    button.disabled = engineBusy;
-  });
+  
   } else if (match.phase === "repetition-adjudication") {
     const labels = { draw: "裁决为和棋", "no-result": "裁决为无胜负", "extra-game": "裁决为加赛", replay: "裁决为重赛" };
     for (const ruling of match.repetitionOutcomes) {

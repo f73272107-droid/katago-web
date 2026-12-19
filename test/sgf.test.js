@@ -146,6 +146,22 @@ test("replays passes in the selected variation without entering sibling branches
   assert.deepEqual(result.moves[2], { color: BLACK, pass: false, x: 1, y: 1 });
 });
 
+test("metadata-only nodes do not alter move order or snapshot numbering across nested branches", () => {
+  const [tree] = parseSgfCollection(
+    "(;FF[4]SZ[19];C[root];B[aa];C[branch](;C[first];W[bb];C[after];B[cc](;C[nested];W[])(;W[dd]))(;W[ee]))"
+  );
+  const result = replaySgfMainLine(tree, { captureSnapshots: true });
+  assert.deepEqual(result.moves.map((move) => [move.color, move.pass, move.x, move.y]), [
+    [BLACK, false, 0, 0],
+    [WHITE, false, 1, 1],
+    [BLACK, false, 2, 2],
+    [WHITE, true, undefined, undefined],
+  ]);
+  assert.deepEqual(result.snapshots.map((snapshot) => snapshot.moveNumber), [1, 2, 3, 4]);
+  assert.equal(result.game.consecutivePasses, 1);
+  assert.equal(result.game.toPlay, BLACK);
+});
+
 test("supports escaped property values and multiple games in a collection", () => {
   const trees = parseSgfCollection("(;FF[4]SZ[19]C[one\\]two]) (;FF[4]SZ[19]C[second])");
   assert.equal(trees.length, 2);

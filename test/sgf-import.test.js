@@ -33,3 +33,32 @@ test("rejects illegal SGF without returning a partially imported state", () => {
   const sgf = new TextEncoder().encode("(;FF[4]SZ[19]RU[Chinese]KM[7.5];B[aa];W[aa])");
   assert.throws(() => buildImportedSgf(sgf), /Illegal move/);
 });
+
+test("imports consecutive SGF passes into the scoring phase without losing pass records", () => {
+  const sgf = new TextEncoder().encode(
+    "(;FF[4]GM[1]SZ[19]RU[Chinese]KM[7.5];B[aa];W[bb];B[];W[])"
+  );
+  const imported = buildImportedSgf(sgf);
+  assert.equal(imported.match.moveNumber, 4);
+  assert.equal(imported.match.phase, "scoring");
+  assert.deepEqual(imported.engineMoves.slice(-2), [
+    { color: "B", vertex: "PASS" },
+    { color: "W", vertex: "PASS" },
+  ]);
+  assert.equal(imported.match.consecutivePasses, 2);
+  assert.equal(imported.match.toPlay, BLACK);
+});
+
+test("imports only the first SGF variation as the selected main line", () => {
+  const sgf = new TextEncoder().encode(
+    "(;FF[4]GM[1]SZ[19]RU[Chinese]KM[7.5];B[aa](;W[bb])(;W[cc]))"
+  );
+  const imported = buildImportedSgf(sgf);
+  assert.equal(imported.match.moveNumber, 2);
+  assert.deepEqual(imported.engineMoves, [
+    { color: "B", vertex: "A19" },
+    { color: "W", vertex: "B18" },
+  ]);
+  assert.equal(imported.match.board[1 * 19 + 1], WHITE);
+  assert.equal(imported.match.board[2 * 19 + 2], 0);
+});

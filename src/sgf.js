@@ -281,9 +281,15 @@ export function replaySgfMainLine(tree, options = {}) {
   while (mainTree.variations?.length) {
     const variation = mainTree.variations[0];
     for (const node of variation.sequence) {
+      if (node.AB || node.AW || node.AE) {
+        throw new Error("Setup properties are currently supported only in the SGF root node.");
+      }
       const hasBlack = Object.hasOwn(node, "B");
       const hasWhite = Object.hasOwn(node, "W");
-      if (hasBlack === hasWhite) continue;
+      if (hasBlack && hasWhite) {
+        throw new Error("An SGF node cannot contain both B and W moves.");
+      }
+      if (!hasBlack && !hasWhite) continue; // comments, annotations, clocks, and other metadata
       const color = hasBlack ? BLACK : WHITE;
       if (state.toPlay !== color) throw new Error("SGF variation has an out-of-turn move.");
       const point = coordinate(one(node, hasBlack ? "B" : "W"), BOARD_SIZE);

@@ -214,6 +214,8 @@ test("repeated undo restores referee dispute actions and pass history in reverse
 
   await page.locator("#board button:has(.stone.black)").click();
   await page.locator('#actions [data-action="black-proposal"]').click();
+  // Clear the selection before White submits, so the two proposals differ.
+  await page.locator("#board button:has(.stone.black)").click();
   await page.locator('#actions [data-action="white-proposal"]').click();
   await page.locator('#actions [data-action="resume-black"]').click();
   await expect(page.locator("#phase")).toHaveText("对局进行中");

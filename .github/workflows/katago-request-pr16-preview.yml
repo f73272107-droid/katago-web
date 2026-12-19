@@ -277,7 +277,7 @@ jobs:
         env:
           REQUEST_ID: ${{ inputs.request_id }}
           CALLBACK_URL: ${{ secrets.KATAGO_PR16_CALLBACK_URL }}
-          CALLBACK_SECRET: ${{ secrets.KATAGO_PR16_CALLBACK_SECRET }}
+          CALLBACK_SECRET: ${{ secrets.KATAGO_WORKER_CALLBACK_SECRET }}
         run: |
           set -euo pipefail
           if [ -z "$CALLBACK_URL" ] || [ -z "$CALLBACK_SECRET" ]; then

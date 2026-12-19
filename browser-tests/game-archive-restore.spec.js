@@ -461,7 +461,23 @@ test("illegal SGF import preserves the live board, undo history, and saved archi
   }));
   expect(after).toEqual(before);
 
-  // A successful undo proves the original 22-step history remains usable.
+  // Reload after the failed import: the original live game and archive
+  // records must still be the persisted state, not just the in-memory DOM.
+  await page.reload();
+  await expect(page.locator("#move-number")).toHaveText("22");
+  await expect(page.locator("#board .stone")).toHaveCount(before.stones.length);
+  const afterReload = await page.evaluate(() => ({
+    current: localStorage.getItem("katago-web:current-game:v1"),
+    archives: localStorage.getItem("katago-web:game-archives:v1"),
+    stones: [...document.querySelectorAll("#board .stone")].map((stone) => ({
+      color: stone.classList.contains("black") ? "black" : "white",
+      index: Number(stone.closest("button[data-index]").dataset.index),
+    })).sort((a, b) => a.index - b.index),
+  }));
+  expect(afterReload).toEqual(before);
+
+  // A successful undo proves the original 22-step history remains usable
+  // after the failed import and subsequent reload.
   await page.locator("#undo").click();
   await expect(page.locator("#move-number")).toHaveText("21");
   await expect(page.locator("#board .stone")).toHaveCount(before.stones.length - 1);

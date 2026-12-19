@@ -26,6 +26,10 @@ export function buildImportedSgf(input) {
     }
     return values[0];
   };
+  const fileFormat = rootValue("FF");
+  if (fileFormat !== undefined && fileFormat !== "4") {
+    throw new Error("目前只支持 FF[4] 格式的 SGF 棋谱。");
+  }
   const gameType = rootValue("GM");
   if (gameType !== undefined && gameType !== "1") {
     throw new Error("目前只支持围棋（GM[1]）SGF 棋谱。");

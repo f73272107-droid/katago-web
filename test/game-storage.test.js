@@ -42,8 +42,6 @@ function sampleState() {
       vertex: String.fromCharCode(65 + x + (x >= 8 ? 1 : 0)) + (19 - y),
     });
   }
-  match.history = new Set(["initial", "after-two-moves"]);
-  match.deadStoneProposals = { 1: new Set([41]), 2: null };
   return {
     match,
     selectedDead: [41],
@@ -63,8 +61,8 @@ test("serialization round-trips match Sets and undo snapshots", () => {
   assert.deepEqual(restored.match.board, state.match.board);
   assert.ok(restored.match.history instanceof Set);
   assert.deepEqual([...restored.match.history], [...state.match.history]);
-  assert.ok(restored.match.deadStoneProposals[1] instanceof Set);
-  assert.deepEqual([...restored.match.deadStoneProposals[1]], [41]);
+  assert.ok(restored.match.agreedDeadStones instanceof Set);
+  assert.deepEqual([...restored.match.agreedDeadStones], [...state.match.agreedDeadStones]);
   assert.ok(restored.undoHistory[0].match.history instanceof Set);
   assert.ok(restored.undoHistory[0].selectedDead instanceof Set);
   assert.deepEqual(restored.engineMoves, state.engineMoves);
@@ -197,6 +195,28 @@ test("archive restoration rejects tampered turn, phase, or capture metadata", ()
     (match) => { match.phase = "finished"; },
     (match) => { match.captures[1] += 1; },
   ]) {
+    const storage = makeStorage();
+    assert.equal(saveGameArchive(sampleState(), null, storage), true);
+    const archives = JSON.parse(storage.getItem(GAME_ARCHIVES_KEY));
+    const archiveId = archives[0].id;
+    mutate(archives[0].state.match);
+    storage.setItem(GAME_ARCHIVES_KEY, JSON.stringify(archives));
+    assert.equal(loadGameArchive(archiveId, storage), null);
+  }
+});
+
+test("archive restoration rejects tampered repetition and scoring history", () => {
+  const mutations = [
+    (match) => { match.history.values.push("forged-superko-position"); },
+    (match) => { match.positionHistory.push("forged-position"); },
+    (match) => { match.repetition = { classification: "forged-cycle" }; },
+    (match) => { match.deadStoneProposals[BLACK] = { __katagoStoredType: "Set", values: [41] }; },
+    (match) => { match.agreedDeadStones.values.push(41); },
+    (match) => { match.repetitionOutcomes = ["draw"]; },
+    (match) => { match.refereePenaltyPolicy = "tampered-policy"; },
+  ];
+
+  for (const mutate of mutations) {
     const storage = makeStorage();
     assert.equal(saveGameArchive(sampleState(), null, storage), true);
     const archives = JSON.parse(storage.getItem(GAME_ARCHIVES_KEY));

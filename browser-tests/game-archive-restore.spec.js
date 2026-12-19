@@ -249,3 +249,73 @@ test("repeated undo restores referee dispute actions and pass history in reverse
   await expect(page.locator("#turn")).toHaveText("黑棋行棋");
   await expect(page.locator("#board .stone")).toHaveCount(2);
 });
+
+
+test("archive restore survives refresh and preserves referee undo history", async ({ page }) => {
+  await page.goto("/");
+  await page.locator("#import-sgf").setInputFiles({
+    name: "two-stones.sgf",
+    mimeType: "application/x-go-sgf",
+    buffer: Buffer.from("(;FF[4]GM[1]CA[UTF-8]SZ[19]RU[Chinese]KM[7.5];B[qd];W[dp])", "utf8"),
+  });
+  await expect(page.locator("#move-number")).toHaveText("2");
+
+  await page.locator('#actions [data-action="pass"]').click();
+  await page.locator('#actions [data-action="pass"]').click();
+  await expect(page.locator("#phase")).toHaveText("终局死子确认");
+
+  await page.locator("#board button:has(.stone.black)").click();
+  await page.locator('#actions [data-action="black-proposal"]').click();
+  await page.locator("#board button:has(.stone.black)").click();
+  await page.locator('#actions [data-action="white-proposal"]').click();
+  await expect(page.locator('#actions [data-action="resume-black"]')).toBeVisible();
+  await page.locator('#actions [data-action="resume-black"]').click();
+  await expect(page.locator("#phase")).toHaveText("对局进行中");
+
+  await page.locator("#save-game-archive").click();
+  await expect(page.locator("#message")).toContainText("已保存当前棋局为存档");
+  await expect(page.locator("#game-archive-select option")).toHaveCount(2);
+
+  // Move away from the saved position, then reload so the archive must be
+  // recovered from persistent storage rather than in-memory state.
+  await page.locator("#new-game").click();
+  await expect(page.locator("#move-number")).toHaveText("0");
+  await page.reload();
+  await expect(page.locator("#move-number")).toHaveText("0");
+  await page.locator("#game-archive-select").selectOption({ label: /4 手/ });
+  await page.locator("#restore-game-archive").click();
+  await expect(page.locator("#message")).toContainText("已恢复 4 手棋局");
+  await expect(page.locator("#phase")).toHaveText("对局进行中");
+  await expect(page.locator("#board .stone")).toHaveCount(2);
+
+  // A second refresh exercises startup deserialization of the restored live
+  // state before any undo operation is attempted.
+  await page.reload();
+  await expect(page.locator("#move-number")).toHaveText("4");
+  await expect(page.locator("#phase")).toHaveText("对局进行中");
+  await expect(page.locator("#board .stone")).toHaveCount(2);
+  await expect(page.locator("#game-storage-diagnostic")).toContainText("已读取并恢复当前棋局");
+
+  await page.locator("#undo").click();
+  await expect(page.locator("#phase")).toHaveText("终局死子确认");
+  await expect(page.locator("#move-number")).toHaveText("4");
+
+  await page.locator("#undo").click();
+  await expect(page.locator("#phase")).toHaveText("终局死子确认");
+  await expect(page.locator("#move-number")).toHaveText("4");
+
+  await page.locator("#undo").click();
+  await expect(page.locator("#phase")).toHaveText("终局死子确认");
+  await expect(page.locator("#move-number")).toHaveText("4");
+
+  await page.locator("#undo").click();
+  await expect(page.locator("#phase")).toHaveText("对局进行中");
+  await expect(page.locator("#move-number")).toHaveText("3");
+  await expect(page.locator("#turn")).toHaveText("白棋行棋");
+
+  await page.locator("#undo").click();
+  await expect(page.locator("#phase")).toHaveText("对局进行中");
+  await expect(page.locator("#move-number")).toHaveText("2");
+  await expect(page.locator("#turn")).toHaveText("黑棋行棋");
+  await expect(page.locator("#board .stone")).toHaveCount(2);
+});

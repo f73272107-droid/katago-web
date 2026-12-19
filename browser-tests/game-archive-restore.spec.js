@@ -403,4 +403,22 @@ test("imported 22-move SGF undo restores the real board and move history after r
   await expect(page.locator("#board .stone")).toHaveCount(0);
   await expect(page.locator("#turn")).toHaveText("黑棋行棋");
   await expect(page.locator("#undo")).toBeDisabled();
+}  // The fully undone state must survive a reload, and a new move must
+  // re-enable undo normally rather than retaining stale imported history.
+  await page.reload();
+  await expect(page.locator("#move-number")).toHaveText("0");
+  await expect(page.locator("#board .stone")).toHaveCount(0);
+  await expect(page.locator("#undo")).toBeDisabled();
+  const emptyStateAfterReload = await readLiveState();
+  expect(emptyStateAfterReload.board.every((color) => color === 0)).toBe(true);
+  expect(emptyStateAfterReload.engineMoves).toEqual([]);
+  expect(emptyStateAfterReload.undoHistory).toEqual([]);
+  await page.locator('#board button[data-index="0"]').click();
+  await expect(page.locator("#move-number")).toHaveText("1");
+  await expect(page.locator("#board .stone")).toHaveCount(1);
+  await expect(page.locator("#undo")).toBeEnabled();
+  await page.locator("#undo").click();
+  await expect(page.locator("#move-number")).toHaveText("0");
+  await expect(page.locator("#board .stone")).toHaveCount(0);
+  await expect(page.locator("#undo")).toBeDisabled();
 });

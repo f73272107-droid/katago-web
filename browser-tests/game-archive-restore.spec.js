@@ -96,14 +96,14 @@ test("selected archive SGF export uses the selected record, not the live board",
   await archive.selectOption(archive21);
   await exportSelected.click();
   let sgf = await output.inputValue();
-  expect((sgf.match(/;[BW]\\[/g) || []).length).toBe(21);
+  expect((sgf.match(/;[BW]\[/g) || []).length).toBe(21);
   await expect(page.locator("#message")).toContainText("共 21 手");
 
   const archive22 = await archive.locator("option").filter({ hasText: /^22 手/ }).getAttribute("value");
   await archive.selectOption(archive22);
   await exportSelected.click();
   sgf = await output.inputValue();
-  expect((sgf.match(/;[BW]\\[/g) || []).length).toBe(22);
+  expect((sgf.match(/;[BW]\[/g) || []).length).toBe(22);
   await expect(page.locator("#message")).toContainText("共 22 手");
 
   // Selecting/exporting an archive must not replace the live 21-move board.

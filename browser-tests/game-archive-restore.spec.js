@@ -384,7 +384,7 @@ test("imported 22-move SGF undo restores the real board and move history after r
     color === 0 ? [] : [{ index, color }]));
   expect(afterFiveUndos.lastMarked).toBe(afterFiveUndos.lastMove ?? -1);
   await expect(page.locator("#turn")).toHaveText("白棋行棋");
-}
+
   // Continue real UI undo from move 17 all the way to the empty starting board.
   for (let expectedMove = 16; expectedMove >= 0; expectedMove -= 1) {
     await page.locator("#undo").click();

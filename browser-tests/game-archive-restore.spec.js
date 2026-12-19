@@ -210,3 +210,43 @@ test("invalid archives are hidden after replay validation while valid archives r
   await expect(page.locator("#move-number")).toHaveText("0");
   await expect(page.locator("#message")).toHaveText("已恢复 0 手棋局。");
 });
+
+
+test("22-move imported game survives a real browser reload through current-game autosave", async ({ page }) => {
+  await import22MoveGame(page);
+
+  await page.reload();
+
+  await expect(page.locator("#move-number")).toHaveText("22");
+  await expect(page.locator("#board .stone")).toHaveCount(22);
+  await expect(page.locator("#turn")).toContainText("黑棋行棋");
+  await expect(page.locator("#game-archive-select option").filter({ hasText: /^22 手/ })).toHaveCount(1);
+});
+
+test("24-move archive remains restorable after starting a new game and reloading", async ({ page }) => {
+  const sgf24 = "(;FF[4]GM[1]CA[UTF-8]AP[KataGo Web]SZ[19]RU[Chinese]KM[7.5];B[qd];W[dp];B[dc];W[qp];B[df];W[op];B[od];W[nd];B[ne];W[oc];B[oe];W[pc];B[md];W[nc];B[qc];W[mc];B[cq];W[dq];B[cp];W[do];B[bn];W[jq];B[lc];W[cm])";
+  await page.goto("/");
+  await page.locator("#import-sgf").setInputFiles({
+    name: "game-24-moves.sgf",
+    mimeType: "application/x-go-sgf",
+    buffer: Buffer.from(sgf24, "utf8"),
+  });
+  await expect(page.locator("#move-number")).toHaveText("24");
+  await expect(page.locator("#message")).toContainText("已导入并存档");
+
+  await page.locator("#new-game").click();
+  await expect(page.locator("#move-number")).toHaveText("0");
+  await expect(page.locator("#game-archive-select option").filter({ hasText: /^24 手/ })).toHaveCount(1);
+
+  await page.reload();
+  await expect(page.locator("#move-number")).toHaveText("0");
+  const archive = page.locator("#game-archive-select");
+  const archive24 = await archive.locator("option").filter({ hasText: /^24 手/ }).getAttribute("value");
+  await archive.selectOption(archive24);
+  await page.locator("#restore-game-archive").click();
+
+  await expect(page.locator("#move-number")).toHaveText("24");
+  await expect(page.locator("#board .stone")).toHaveCount(24);
+  await expect(page.locator("#turn")).toContainText("黑棋行棋");
+  await expect(page.locator("#message")).toHaveText("已恢复 24 手棋局。");
+});

@@ -109,3 +109,29 @@ test("selected archive SGF export uses the selected record, not the live board",
   // Selecting/exporting an archive must not replace the live 21-move board.
   await expect(page.locator("#move-number")).toHaveText("21");
 });
+
+
+test("failed pre-import archive write preserves the existing live game", async ({ page }) => {
+  await import22MoveGame(page);
+
+  await page.evaluate(() => {
+    const originalSetItem = Storage.prototype.setItem;
+    Storage.prototype.setItem = function (key, value) {
+      if (key === "katago-web:game-archives:v1") {
+        throw new DOMException("Simulated archive storage failure", "QuotaExceededError");
+      }
+      return originalSetItem.call(this, key, value);
+    };
+  });
+
+  await page.locator("#import-sgf").setInputFiles({
+    name: "replacement-one-move.sgf",
+    mimeType: "application/x-go-sgf",
+    buffer: Buffer.from("(;FF[4]GM[1]CA[UTF-8]SZ[19]RU[Chinese]KM[7.5];B[qd])", "utf8"),
+  });
+
+  await expect(page.locator("#move-number")).toHaveText("22");
+  await expect(page.locator("#board .stone")).toHaveCount(22);
+  await expect(page.locator("#message")).toContainText("当前棋局存档失败");
+  await expect(page.locator("#message")).toContainText("已取消导入");
+});

@@ -125,6 +125,27 @@ test("parses SGF variations and replays the first branch", () => {
   ]);
 });
 
+test("replays the first nested variation after the shared sequence and ignores sibling branches", () => {
+  const [tree] = parseSgfCollection(
+    "(;FF[4]SZ[19];B[aa](;W[bb];B[cc](;W[dd])(;W[ee]))(;W[ff]))"
+  );
+  const result = replaySgfMainLine(tree);
+  assert.deepEqual(result.moves.map((move) => [move.color, move.x, move.y]), [
+    [BLACK, 0, 0], [WHITE, 1, 1], [BLACK, 2, 2], [WHITE, 3, 3],
+  ]);
+});
+
+test("replays passes in the selected variation without entering sibling branches", () => {
+  const [tree] = parseSgfCollection(
+    "(;FF[4]SZ[19];B[aa](;W[];B[bb])(;W[cc]))"
+  );
+  const result = replaySgfMainLine(tree);
+  assert.equal(result.moves.length, 3);
+  assert.deepEqual(result.moves[0], { color: BLACK, pass: false, x: 0, y: 0 });
+  assert.deepEqual(result.moves[1], { color: WHITE, pass: true });
+  assert.deepEqual(result.moves[2], { color: BLACK, pass: false, x: 1, y: 1 });
+});
+
 test("supports escaped property values and multiple games in a collection", () => {
   const trees = parseSgfCollection("(;FF[4]SZ[19]C[one\\]two]) (;FF[4]SZ[19]C[second])");
   assert.equal(trees.length, 2);

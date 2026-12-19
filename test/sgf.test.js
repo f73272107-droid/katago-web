@@ -176,3 +176,19 @@ test("situational superko rejects a move that restores the exact prior board and
   assert.equal(capture.captures[WHITE], 1);
   assert.equal(isLegalMove(capture, 9, 9), false);
 });
+
+test("rejects malformed SGF delimiters, dangling escapes, and trailing garbage", () => {
+  const malformed = [
+    "(;FF[4]SZ[19]",                 // unclosed game tree
+    "(;FF[4]SZ[19]C[unfinished\\\\)", // dangling escape / unclosed value
+    "(;FF[4]SZ[19]))",               // unmatched closing delimiter
+    "(;FF[4]SZ[19]) trailing",       // non-whitespace after collection
+    "(;FF[4]SZ[19]( ))",             // empty nested game tree
+    "(;FF[4]SZ[19];B[aa](;W[bb])",   // unclosed nested variation
+    "(;FF[4]SZ[19]CA)",              // property without a value
+  ];
+  for (const source of malformed) {
+    assert.throws(() => parseSgfCollection(source), SyntaxError, source);
+  }
+});
+

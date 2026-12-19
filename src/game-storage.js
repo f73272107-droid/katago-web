@@ -57,9 +57,10 @@ export function loadGameState(storage) {
 }
 
 export function restoreGameStateSafely(storage) {
-  const targetStorage = storage ?? globalThis.localStorage;
+  let targetStorage;
   let raw = null;
   try {
+    targetStorage = storage ?? globalThis.localStorage;
     raw = targetStorage.getItem(GAME_STORAGE_KEY);
   } catch {
     return { game: null, blocked: true, reason: "storage-unavailable", raw: null };

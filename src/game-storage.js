@@ -99,10 +99,20 @@ export function saveGameArchive(state, reviewResult = null, storage) {
     const targetStorage = storage ?? globalThis.localStorage;
     const archives = loadGameArchives(targetStorage);
     const moves = Array.isArray(state.engineMoves) ? state.engineMoves : [];
-    const signature = JSON.stringify(moves);
+    // A move sequence alone is not a complete game identity: referee warnings,
+    // scoring proposals, and dispute resumptions can differ without adding moves.
+    const signature = JSON.stringify({
+      moves,
+      matchInitial: state.match?.matchInitial ?? null,
+      matchActions: state.match?.matchActions ?? null,
+    });
     const existing = archives.findIndex((item) => item.signature === signature);
+    let archiveId = existing >= 0 ? archives[existing].id : `game-${Date.now()}-${moves.length}`;
+    while (existing < 0 && archives.some((item) => item.id === archiveId)) {
+      archiveId += "-copy";
+    }
     const archive = {
-      id: existing >= 0 ? archives[existing].id : `game-${Date.now()}-${moves.length}`,
+      id: archiveId,
       signature,
       savedAt: new Date().toISOString(),
       moveCount: moves.length,

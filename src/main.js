@@ -38,7 +38,7 @@ let lastMove = null;
 const undoHistory = [];
 const engineMoves = [];
 const configuredWorkerUrl = document.querySelector('meta[name="katago-worker-url"]')?.content ?? "";
-const mockWorkerOverride = new URLSearchParams(window.location.search).get("katagoMockWorker");
+const mockWorkerOverride = typeof window === "undefined" ? null : new URLSearchParams(window.location.search).get("katagoMockWorker");
 const workerUrl = (() => {
   if (!mockWorkerOverride) return configuredWorkerUrl;
   try {

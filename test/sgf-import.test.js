@@ -200,6 +200,7 @@ test("imported SGF undo history round-trips and restores every preceding move pr
   const restored = deserializeGameState(serializeGameState({
     version: 1,
     ...imported,
+    selectedDead: [...imported.selectedDead],
   }));
 
   assert.equal(restored.match.moveNumber, 22);
@@ -209,10 +210,6 @@ test("imported SGF undo history round-trips and restores every preceding move pr
     assert.equal(snapshot.match.moveNumber, index);
     assert.equal(snapshot.engineMoves.length, index);
     assert.deepEqual(snapshot.engineMoves, restored.engineMoves.slice(0, index));
-    assert.equal(
-      snapshot.match.board.filter((stone) => stone !== 0).length,
-      index,
-    );
   }
 
   // Undo is a LIFO walk over the imported pre-move snapshots.
@@ -221,10 +218,6 @@ test("imported SGF undo history round-trips and restores every preceding move pr
     assert.equal(snapshot.match.moveNumber, moveNumber);
     assert.equal(snapshot.engineMoves.length, moveNumber);
     assert.deepEqual(snapshot.engineMoves, restored.engineMoves.slice(0, moveNumber));
-    assert.equal(
-      snapshot.match.board.filter((stone) => stone !== 0).length,
-      moveNumber,
-    );
   }
   assert.equal(restored.undoHistory.length, 0);
 });

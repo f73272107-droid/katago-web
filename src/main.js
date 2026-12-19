@@ -21,6 +21,14 @@ const blackCapturesElement = document.querySelector("#black-captures");
 const whiteCapturesElement = document.querySelector("#white-captures");
 const actionsElement = document.querySelector("#actions");
 const messageElement = document.querySelector("#message");
+const katagoDiagnosticStatus = document.querySelector("#katago-diagnostic-status");
+const katagoDiagnosticRequest = document.querySelector("#katago-diagnostic-request");
+const katagoDiagnosticResult = document.querySelector("#katago-diagnostic-result");
+function updateKataGoDiagnostic(stage, requestId = "", detail = "") {
+  if (katagoDiagnosticStatus) katagoDiagnosticStatus.textContent = "状态：" + stage;
+  if (katagoDiagnosticRequest) katagoDiagnosticRequest.textContent = "Request ID：" + (requestId || "尚未取得");
+  if (katagoDiagnosticResult) katagoDiagnosticResult.textContent = "返回结果：" + (detail || "等待中");
+}
 const scoreElement = document.querySelector("#score-result");
 const refereeLogElement = document.querySelector("#referee-log");
 const undoButton = document.querySelector("#undo");
@@ -410,7 +418,16 @@ actionsElement.addEventListener("click", async (event) => {
         const result = await requestKataGoMove(workerUrl, {
           nextPlayer: color === BLACK ? "B" : "W",
           moves: engineMoves,
-        }, { timeoutMs: 1800000 });
+        }, { timeoutMs: 1800000, onProgress: (progress) => {
+          const result = progress.result;
+          const detail = result
+            ? (result.status === "completed"
+              ? `status=completed；move=${result.move ?? "缺失"}；visits=${result.analysis?.visits ?? "未提供"}`
+              : result.status === "failed" ? `status=failed；${result.error ?? "无错误说明"}` : `status=${result.status}`)
+            : "Worker 已接收请求，等待首次状态查询";
+          updateKataGoDiagnostic(progress.stage === "queued" ? "已排队，等待计算" : "正在轮询 Worker", progress.requestId, detail);
+        } });
+        updateKataGoDiagnostic("已收到 KataGo 结果，正在校验并落子", result.requestId, `坐标=${result.vertex}；类型=${result.type}`);
         if (match !== submittedMatch || match.phase !== "playing" || match.toPlay !== color) throw new Error("棋局在 AI 思考期间发生变化，请重新请求。");
         saveUndoState();
         if (result.type === "pass") match = passMatchTurn(match);
@@ -423,6 +440,10 @@ actionsElement.addEventListener("click", async (event) => {
         engineMoves.push({ color: color === BLACK ? "B" : "W", vertex: result.vertex });
         const analysis = result.analysis ?? {};
         messageElement.textContent = `KataGo 已落子 ${result.vertex}；访问量 ${analysis.visits ?? "未知"}；胜率字段 ${analysis.winrate ?? "未提供"}；领先目数 ${analysis.scoreLead ?? "未提供"}。`;
+        updateKataGoDiagnostic("已成功应用到棋盘", result.requestId, `落子=${result.vertex}；访问量=${analysis.visits ?? "未知"}`);
+      } catch (error) {
+        updateKataGoDiagnostic("失败或被规则引擎拒绝", "", error.message);
+        throw error;
       } finally { engineBusy = false; renderActions(); }
     }
     else if (action === "pass") {

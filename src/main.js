@@ -3,11 +3,12 @@ import {
 } from "./game.js";
 import { requestKataGoMove } from "./katago-client.js";
 import { requestKataGoReview } from "./katago-review-client.js";
-import { loadGameState, saveGameState } from "./game-storage.js";
+import { loadGameState, saveGameState, loadGameArchives, loadGameArchiveList, loadGameArchive, saveGameArchive, inspectGameArchiveStorage, inspectCurrentGameStorage, inspectRelatedStorageKeys } from "./game-storage.js";
 import { recoverMovesFromUndoHistory } from "./game-history-recovery.js";
+import { buildImportedSgf } from "./sgf-import.js";
 import {
   createMatch, attemptMatchMove, passMatchTurn, ruleOnMatchRepetition,
-  submitDeadStoneProposal, resumeDisputedMatch, getMatchScore,
+  submitDeadStoneProposal, resumeDisputedMatch, getMatchScore, issueMatchWarning,
 } from "./session.js";
 
 const boardElement = document.querySelector("#board");
@@ -20,8 +21,13 @@ const blackCapturesElement = document.querySelector("#black-captures");
 const whiteCapturesElement = document.querySelector("#white-captures");
 const actionsElement = document.querySelector("#actions");
 const messageElement = document.querySelector("#message");
+const archiveWarningElement = document.querySelector("#archive-warning");
 const scoreElement = document.querySelector("#score-result");
 const refereeLogElement = document.querySelector("#referee-log");
+const refereeWarningForm = document.querySelector("#referee-warning-form");
+const refereeWarningColor = document.querySelector("#referee-warning-color");
+const refereeWarningReason = document.querySelector("#referee-warning-reason");
+const refereeWarningSubmit = document.querySelector("#record-referee-warning");
 const undoButton = document.querySelector("#undo");
 const exportSgfButton = document.querySelector("#export-sgf");
 const reviewButton = document.querySelector("#review-game");
@@ -30,12 +36,33 @@ const reviewStatusElement = document.querySelector("#review-status");
 const reviewBoardElement = document.querySelector("#review-board");
 const reviewDetailsElement = document.querySelector("#review-details");
 const reviewListElement = document.querySelector("#review-list");
+const importSgfInput = document.querySelector("#import-sgf");
+const archiveSelect = document.querySelector("#game-archive-select");
+const restoreArchiveButton = document.querySelector("#restore-game-archive");
+const saveArchiveButton = document.querySelector("#save-game-archive");
+const inspectArchivesButton = document.querySelector("#inspect-game-archives");
+const archiveInspectionElement = document.querySelector("#archive-inspection");
+const inspectCurrentGameButton = document.querySelector("#inspect-current-game");
+const currentGameInspectionElement = document.querySelector("#current-game-inspection");
+const inspectRelatedStorageButton = document.querySelector("#inspect-related-storage");
+const relatedStorageInspectionElement = document.querySelector("#related-storage-inspection");
+
+// Independent capture-phase diagnostic: confirms whether the browser click reaches the page,
+// even if the restore button's own handler does not run.
+const archiveRestoreDiagnosticElement = document.querySelector("#archive-restore-diagnostic");
+document.addEventListener?.("click", (event) => {
+  if (!event.target?.closest?.("#restore-game-archive")) return;
+  if (archiveRestoreDiagnosticElement) {
+    archiveRestoreDiagnosticElement.textContent = "恢复诊断：页面已收到「恢复存档」点击事件。";
+  }
+}, true);
 
 let match = createMatch();
 let selectedDead = new Set();
 let lastMove = null;
 const undoHistory = [];
 const engineMoves = [];
+const refereeActions = [];
 const workerUrl = document.querySelector('meta[name="katago-worker-url"]')?.content ?? "";
 let recoveredMovesCount = 0;
 let engineBusy = false;
@@ -52,6 +79,7 @@ if (restoredGame) {
   lastMove = restoredGame.lastMove ?? null;
   undoHistory.push(...restoredGame.undoHistory);
   engineMoves.push(...restoredGame.engineMoves);
+  refereeActions.push(...(restoredGame.refereeActions ?? []));
   if (engineMoves.length === 0 && undoHistory.length > 0) {
     const recoveredMoves = recoverMovesFromUndoHistory(undoHistory, match);
     if (recoveredMoves) {
@@ -61,6 +89,46 @@ if (restoredGame) {
   }
 }
 
+function currentGameSnapshot() { return { match, selectedDead: [...selectedDead], lastMove, undoHistory, engineMoves, refereeActions }; }
+
+function refreshArchiveControls() {
+  if (!archiveSelect) return;
+  const selected = archiveSelect.value;
+  const { archives, invalidCount } = loadGameArchiveList();
+  archiveSelect.replaceChildren(new Option("选择已存档棋局", ""));
+  for (const item of archives) {
+    archiveSelect.add(new Option(`${item.moveCount} 手 · ${new Date(item.savedAt).toLocaleString()}`, item.id));
+  }
+  if (archives.some((item) => item.id === selected)) archiveSelect.value = selected;
+  if (restoreArchiveButton) restoreArchiveButton.disabled = !archiveSelect.value;
+  if (archiveWarningElement) {
+    archiveWarningElement.hidden = invalidCount === 0;
+    archiveWarningElement.textContent = invalidCount > 0
+      ? `已隐藏 ${invalidCount} 个无效或损坏的存档；有效存档仍保留，原始数据未自动删除。`
+      : "";
+  }
+}
+
+function archiveCurrentGame() {
+  const saved = saveGameArchive(currentGameSnapshot(), reviewResult);
+  refreshArchiveControls();
+  return saved;
+}
+
+function startNewGame() {
+  if (!archiveCurrentGame()) {
+    messageElement.textContent = "当前棋局自动存档失败，已取消新建；原棋局保持不变。请先检查浏览器存储空间或权限。";
+    return false;
+  }
+  undoHistory.length = 0;
+  engineMoves.length = 0;
+  refereeActions.length = 0;
+  match = createMatch();
+  selectedDead = new Set();
+  lastMove = null;
+  return true;
+}
+
 function persistCurrentGame() {
   saveGameState({
     match,
@@ -68,17 +136,39 @@ function persistCurrentGame() {
     lastMove,
     undoHistory,
     engineMoves,
+    refereeActions,
   });
 }
 
+function escapeSgfValue(value) {
+  return String(value).replace(/\\/g, "\\\\").replace(/\]/g, "\\]");
+}
+
 function exportSgf() {
-  const moves = engineMoves.map(({ color, vertex }) => {
-    if (vertex === "PASS") return `;${color}[]`;
-    const x = "ABCDEFGHJKLMNOPQRST".indexOf(vertex[0]);
-    const y = 19 - Number(vertex.slice(1));
-    return `;${color}[${String.fromCharCode(97 + x)}${String.fromCharCode(97 + y)}]`;
-  }).join("");
-  const sgf = `(;FF[4]GM[1]CA[UTF-8]AP[KataGo Web]SZ[19]RU[Chinese]KM[7.5]${moves})`;
+  const nodes = [];
+  const appendActionsAt = (afterMoveCount) => {
+    for (const action of refereeActions) {
+      if (action.afterMoveCount !== afterMoveCount) continue;
+      const payload = `KATAGO_REFEREE_ACTION:${JSON.stringify(action.event)}`;
+      nodes.push(`;C[${escapeSgfValue(payload)}]`);
+    }
+  };
+  appendActionsAt(0);
+  for (let index = 0; index < engineMoves.length; index += 1) {
+    const { color, vertex, refereeEvent } = engineMoves[index];
+    if (refereeEvent) {
+      const payload = `KATAGO_REFEREE_EVENT:${JSON.stringify(refereeEvent)}`;
+      nodes.push(`;C[${escapeSgfValue(payload)}]`);
+    } else if (vertex === "PASS") {
+      nodes.push(`;${color}[]`);
+    } else {
+      const x = "ABCDEFGHJKLMNOPQRST".indexOf(vertex[0]);
+      const y = 19 - Number(vertex.slice(1));
+      nodes.push(`;${color}[${String.fromCharCode(97 + x)}${String.fromCharCode(97 + y)}]`);
+    }
+    appendActionsAt(index + 1);
+  }
+  const sgf = `(;FF[4]GM[1]CA[UTF-8]AP[KataGo Web]SZ[19]RU[Chinese]KM[7.5]${nodes.join("")})`;
   const blob = new Blob([sgf], { type: "application/x-go-sgf;charset=utf-8" });
   const url = URL.createObjectURL(blob);
   const link = document.createElement("a");
@@ -88,7 +178,7 @@ function exportSgf() {
   link.click();
   link.remove();
   URL.revokeObjectURL(url);
-  messageElement.textContent = `已导出 SGF 棋谱，共 ${engineMoves.length} 手。`;
+  messageElement.textContent = `已导出 SGF 棋谱，共 ${engineMoves.length} 手、${refereeActions.length} 条人工裁判事件。`;
 }
 
 function toGtpVertex(index) {
@@ -97,7 +187,7 @@ function toGtpVertex(index) {
 }
 
 function saveUndoState() {
-  undoHistory.push({ match, selectedDead: new Set(selectedDead), lastMove, engineMoves: [...engineMoves] });
+  undoHistory.push({ match, selectedDead: new Set(selectedDead), lastMove, engineMoves: [...engineMoves], refereeActions: [...refereeActions] });
   undoButton.disabled = false;
 }
 
@@ -108,10 +198,11 @@ function undoMove() {
   selectedDead = new Set(previous.selectedDead);
   lastMove = previous.lastMove;
   engineMoves.splice(0, engineMoves.length, ...previous.engineMoves);
+  refereeActions.splice(0, refereeActions.length, ...(previous.refereeActions ?? []));
   messageElement.textContent = "已悔棋，恢复到上一步之前的局面。";
   render();
   undoButton.disabled = undoHistory.length === 0;
-  if (exportSgfButton) exportSgfButton.disabled = engineMoves.length === 0;
+  if (exportSgfButton) exportSgfButton.disabled = engineMoves.length === 0 && refereeActions.length === 0;
 }
 
 const colorName = (color) => color === BLACK ? "黑棋" : "白棋";
@@ -220,11 +311,15 @@ function render() {
   })[match.phase] ?? match.phase;
   scoreElement.hidden = true;
   undoButton.disabled = undoHistory.length === 0;
-  if (exportSgfButton) exportSgfButton.disabled = engineMoves.length === 0;
+  if (exportSgfButton) exportSgfButton.disabled = engineMoves.length === 0 && refereeActions.length === 0;
   if (reviewButton) {
     reviewButton.disabled = engineMoves.length === 0 || reviewBusy || engineBusy;
     reviewButton.textContent = reviewBusy ? "复盘计算中…" : "完整复盘";
   }
+  const canRecordRefereeWarning = match.phase === "playing" || match.phase === "scoring";
+  if (refereeWarningColor) refereeWarningColor.disabled = !canRecordRefereeWarning;
+  if (refereeWarningReason) refereeWarningReason.disabled = !canRecordRefereeWarning;
+  if (refereeWarningSubmit) refereeWarningSubmit.disabled = !canRecordRefereeWarning;
   refereeLogElement.textContent = [
     `警告：黑 ${match.refereeWarnings[BLACK] ?? 0} 次 · 白 ${match.refereeWarnings[WHITE] ?? 0} 次`,
     ...(match.refereeEvents ?? []).map((item) =>
@@ -269,6 +364,71 @@ function toggleDeadGroup(index) {
   }
 }
 
+importSgfInput?.addEventListener("change", async () => {
+  const file = importSgfInput.files?.[0];
+  if (!file) return;
+  try {
+    const imported = buildImportedSgf(new Uint8Array(await file.arrayBuffer()));
+    // Never replace the live game unless its archive was safely persisted.
+    if ((engineMoves.length > 0 || refereeActions.length > 0) && !archiveCurrentGame()) {
+      throw new Error("当前棋局自动存档失败，已取消导入；原棋局保持不变。请先检查浏览器存储空间或权限。");
+    }
+    match = imported.match;
+    selectedDead = imported.selectedDead;
+    lastMove = imported.lastMove;
+    undoHistory.splice(0, undoHistory.length, ...imported.undoHistory);
+    engineMoves.splice(0, engineMoves.length, ...imported.engineMoves);
+    refereeActions.splice(0, refereeActions.length, ...(imported.refereeActions ?? []));
+    reviewResult = null;
+    reviewedMovesKey = null;
+    // Archive the newly imported game as well as protecting the game it replaced.
+    // This makes the imported SGF immediately available in the restore selector.
+    const importedArchiveSaved = archiveCurrentGame();
+    if (reviewPanel) reviewPanel.hidden = true;
+    render();
+    messageElement.textContent = importedArchiveSaved
+      ? `已导入并存档 ${file.name}，共 ${engineMoves.length} 手；未启动 KataGo 分析。`
+      : `已导入 ${file.name}，共 ${engineMoves.length} 手；但自动存档失败，请勿刷新页面。`;
+  } catch (error) {
+    messageElement.textContent = `SGF 导入失败：${error.message}`;
+  } finally {
+    importSgfInput.value = "";
+  }
+});
+
+
+refereeWarningForm?.addEventListener("submit", (event) => {
+  event.preventDefault();
+  if (match.phase !== "playing" && match.phase !== "scoring") {
+    messageElement.textContent = "当前对局阶段不能记录人工警告。";
+    return;
+  }
+  const reason = refereeWarningReason?.value.trim() ?? "";
+  if (!reason) {
+    messageElement.textContent = "请填写警告原因。";
+    refereeWarningReason?.focus();
+    return;
+  }
+  const color = refereeWarningColor?.value === "white" ? WHITE : BLACK;
+  try {
+    const nextMatch = issueMatchWarning(match, color, reason, { source: "manual-ui" });
+    const recordedEvent = nextMatch.refereeEvents.at(-1);
+    saveUndoState();
+    refereeActions.push({
+      afterMoveCount: engineMoves.length,
+      event: { ...recordedEvent, details: { ...recordedEvent.details } },
+    });
+    match = nextMatch;
+    refereeWarningReason.value = "";
+    render();
+    if (match.phase !== "finished") {
+      messageElement.textContent = `已记录${colorName(color)}一次裁判警告。`;
+    }
+  } catch (error) {
+    messageElement.textContent = error.message;
+  }
+});
+
 boardElement.addEventListener("click", (event) => {
   const point = event.target.closest("button[data-index]");
   if (!point) return;
@@ -283,7 +443,12 @@ boardElement.addEventListener("click", (event) => {
         engineMoves.push({ color: color === BLACK ? "B" : "W", vertex: toGtpVertex(index) });
       } else if (attempt.event?.turnForfeited) {
         saveUndoState();
-        engineMoves.push({ color: color === BLACK ? "B" : "W", vertex: "PASS" });
+        // Keep the rejected point and referee ruling; this is not an ordinary pass.
+        engineMoves.push({
+          color: color === BLACK ? "B" : "W",
+          vertex: toGtpVertex(index),
+          refereeEvent: { ...attempt.event },
+        });
       }
       match = attempt.game;
       if (attempt.accepted) {
@@ -353,11 +518,7 @@ actionsElement.addEventListener("click", async (event) => {
       scoreElement.hidden = false;
       scoreElement.textContent = `黑：${result.black} 目；白：${result.white} 目（贴目 ${result.komi}）；警告扣分：黑 ${result.warningPenalties[BLACK]}、白 ${result.warningPenalties[WHITE]}。 ${result.winner === BLACK ? "黑胜" : result.winner === WHITE ? "白胜" : "和棋"}。`;
     } else if (action === "new") {
-      undoHistory.length = 0;
-      engineMoves.length = 0;
-      match = createMatch();
-      selectedDead = new Set();
-      lastMove = null;
+      if (!startNewGame()) return;
     }
     if (match.phase !== "scoring") selectedDead.clear();
     render();
@@ -447,10 +608,14 @@ reviewButton?.addEventListener("click", async () => {
   try {
     const snapshot = {
       nextPlayer: match.toPlay === BLACK ? "B" : "W",
-      moves: engineMoves.map(({ color, vertex }) => ({ color, vertex })),
+      // KataGo's SGF/GTP move stream represents an ineffective referee attempt as a pass.
+      moves: engineMoves.map(({ color, vertex, refereeEvent }) => ({
+        color, vertex: refereeEvent ? "PASS" : vertex,
+      })),
     };
+    const submittedMovesKey = JSON.stringify(engineMoves);
     reviewResult = await requestKataGoReview(workerUrl, snapshot, { timeoutMs: 12600000 });
-    if (JSON.stringify(engineMoves) !== JSON.stringify(snapshot.moves)) {
+    if (JSON.stringify(engineMoves) !== submittedMovesKey) {
       reviewResult = null;
       throw new Error("复盘期间棋谱发生变化，本次结果未显示。");
     }
@@ -468,18 +633,136 @@ reviewButton?.addEventListener("click", async () => {
 });
 
 exportSgfButton?.addEventListener("click", exportSgf);
+inspectArchivesButton?.addEventListener("click", () => {
+  if (!archiveInspectionElement) return;
+  const report = inspectGameArchiveStorage();
+  archiveInspectionElement.hidden = false;
+  if (!report.storageAvailable) {
+    archiveInspectionElement.textContent = "无法读取浏览器本地存储；数据未作任何修改。";
+    return;
+  }
+  if (!report.rawPresent) {
+    archiveInspectionElement.textContent = "存档键不存在：当前浏览器存储空间中没有存档数组。数据未作任何修改。";
+    return;
+  }
+  if (report.parseError) {
+    archiveInspectionElement.textContent = "存档数据存在 JSON 解析错误；原始数据未修改或删除。";
+    return;
+  }
+  if (report.rawEntryCount === null) {
+    archiveInspectionElement.textContent = "存档数据不是预期的数组格式；原始数据未修改或删除。";
+    return;
+  }
+  const lines = [
+    `原始存档条数：${report.rawEntryCount}`,
+    `有效存档：${report.rawEntryCount - report.invalidCount}`,
+    `无效或损坏：${report.invalidCount}`,
+    ...report.entries.map((entry) => `第 ${entry.index} 条：${entry.moveCount === null ? "无法读取手数" : entry.moveCount + " 手"}；${entry.valid ? "通过回放验证" : "未通过回放验证"}`),
+    "诊断只读；没有修改或删除任何存档。"
+  ];
+  archiveInspectionElement.textContent = lines.join("\n");
+});
+
+
+inspectRelatedStorageButton?.addEventListener("click", () => {
+  if (!relatedStorageInspectionElement) return;
+  const report = inspectRelatedStorageKeys();
+  relatedStorageInspectionElement.hidden = false;
+  if (!report.storageAvailable) { relatedStorageInspectionElement.textContent = "无法读取浏览器本地存储；没有修改或删除任何数据。"; return; }
+  if (report.entries.length === 0) { relatedStorageInspectionElement.textContent = "没有发现 katago-web: 前缀的本地存储键。没有读取其他应用的数据，也没有修改或删除任何数据。"; return; }
+  const lines = ["发现本系统相关存储键：" + report.entries.length + " 个"];
+  for (const entry of report.entries) {
+    const size = entry.characterCount === null ? "大小未知" : entry.characterCount + " 个字符";
+    const records = entry.recordCount === null ? "记录数未识别" : entry.recordCount + " 条记录";
+    const moves = entry.moveCounts.length ? "；棋谱手数：" + entry.moveCounts.map((count) => count === null ? "未知" : count + "手").join("、") : "";
+    lines.push(entry.key + "｜" + (entry.readable ? size : "无法读取") + "｜" + entry.jsonStatus + "｜" + records + moves);
+  }
+  lines.push("安全范围：只检查 katago-web: 前缀键名及必要的结构摘要，不显示存储内容。", "诊断只读；没有修改或删除任何数据。");
+  relatedStorageInspectionElement.textContent = lines.join("\n");
+});
+
+inspectCurrentGameButton?.addEventListener("click", () => {
+  if (!currentGameInspectionElement) return;
+  const report = inspectCurrentGameStorage();
+  currentGameInspectionElement.hidden = false;
+  if (!report.storageAvailable) {
+    currentGameInspectionElement.textContent = "无法读取浏览器本地存储；数据未作任何修改。";
+    return;
+  }
+  if (!report.rawPresent) {
+    currentGameInspectionElement.textContent = "当前棋局键不存在；当前存储空间中没有自动保存的当前棋局。数据未作任何修改。";
+    return;
+  }
+  if (report.parseError) {
+    currentGameInspectionElement.textContent = `当前棋局 JSON 或数据结构解析失败：${report.reason} 原始数据未修改或删除。`;
+    return;
+  }
+  currentGameInspectionElement.textContent = [
+    `当前棋局数据：存在`,
+    `棋谱手数：${report.moveCount}`,
+    `棋局内部手数：${report.moveNumber}`,
+    `当前行棋方：${report.toPlay === 1 ? "黑棋" : "白棋"}`,
+    `棋盘棋子数：${report.boardStoneCount}`,
+    `完整规则回放：${report.valid ? "通过" : "未通过"}`,
+    report.reason,
+    "诊断只读；没有修改或删除任何数据。"
+  ].join("\\n");
+});
+
+saveArchiveButton?.addEventListener("click", () => {
+  const saved = archiveCurrentGame();
+  if (saved) {
+    messageElement.textContent = `已保存当前棋局，共 ${engineMoves.length} 手；可在「已存档棋局」中选择恢复。`;
+  } else {
+    messageElement.textContent = "当前棋局存档失败；原有存档未主动删除。请检查浏览器存储空间或权限。";
+  }
+});
 
 document.querySelector("#undo").addEventListener("click", undoMove);
 
 document.querySelector("#new-game").addEventListener("click", () => {
-  undoHistory.length = 0;
-  engineMoves.length = 0;
-  match = createMatch();
-  selectedDead = new Set();
-  lastMove = null;
-  render();
+  if (startNewGame()) render();
 });
 
+restoreArchiveButton?.addEventListener("click", () => {
+  messageElement.textContent = "已触发恢复操作，正在读取所选存档…";
+  try {
+    const archived = loadGameArchive(archiveSelect?.value);
+    if (!archived) {
+      messageElement.textContent = "找不到有效的棋局存档；原棋局未更改。";
+      return;
+    }
+    match = archived.state.match;
+    selectedDead = new Set(archived.state.selectedDead);
+    lastMove = archived.state.lastMove ?? null;
+    undoHistory.splice(0, undoHistory.length, ...archived.state.undoHistory);
+    engineMoves.splice(0, engineMoves.length, ...archived.state.engineMoves);
+    refereeActions.splice(0, refereeActions.length, ...(archived.state.refereeActions ?? []));
+    reviewResult = archived.reviewResult ?? null;
+    reviewedMovesKey = reviewResult ? JSON.stringify(engineMoves) : null;
+
+    // Render the restored game before attempting to render optional review data.
+    render();
+    if (reviewResult && Array.isArray(reviewResult.review) && reviewResult.review.length > 0) {
+      selectedReviewTurn = 0;
+      try {
+        renderReview();
+      } catch {
+        reviewPanel.hidden = true;
+        reviewStatusElement.textContent = "棋局已恢复，但存档中的复盘数据无法显示。";
+      }
+    } else {
+      if (reviewPanel) reviewPanel.hidden = true;
+      if (reviewStatusElement) reviewStatusElement.textContent = "棋局已恢复；此存档没有可显示的完整复盘数据。";
+    }
+    refreshArchiveControls();
+    messageElement.textContent = `已恢复 ${engineMoves.length} 手棋局。`;
+  } catch (error) {
+    messageElement.textContent = `恢复存档失败：${error.message}。当前页面状态可能未完全恢复。`;
+  }
+});
+archiveSelect?.addEventListener("change", () => { if (restoreArchiveButton) restoreArchiveButton.disabled = !archiveSelect.value; });
+refreshArchiveControls();
 renderCoordinates();
 render();
 if (recoveredMovesCount > 0) {

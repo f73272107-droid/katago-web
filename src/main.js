@@ -2,7 +2,7 @@ import {
   BOARD_SIZE, EMPTY, BLACK, WHITE, getGroup,
 } from "./game.js";
 import { requestKataGoMove } from "./katago-client.js";
-import { requestKataGoReview } from "./katago-review-client.js";
+import { requestKataGoReview, recoverKataGoReview, createReviewSnapshotKey, matchesReviewSnapshot } from "./katago-review-client.js";
 import { loadGameState, saveGameState } from "./game-storage.js";
 import { recoverMovesFromUndoHistory } from "./game-history-recovery.js";
 import {
@@ -43,6 +43,8 @@ let reviewBusy = false;
 let reviewResult = null;
 let selectedReviewTurn = 0;
 let reviewedMovesKey = null;
+let reviewRequestId = null;
+let reviewRequestSnapshotKey = null;
 
 // Restore the complete match, including Sets used by repetition and scoring rules.
 const restoredGame = loadGameState();
@@ -52,6 +54,11 @@ if (restoredGame) {
   lastMove = restoredGame.lastMove ?? null;
   undoHistory.push(...restoredGame.undoHistory);
   engineMoves.push(...restoredGame.engineMoves);
+  reviewRequestId = restoredGame.reviewRequestId ?? null;
+  reviewRequestSnapshotKey = restoredGame.reviewRequestSnapshotKey ?? null;
+  reviewResult = restoredGame.reviewResult ?? null;
+  reviewedMovesKey = restoredGame.reviewedMovesKey ?? null;
+  selectedReviewTurn = restoredGame.selectedReviewTurn ?? 0;
   if (engineMoves.length === 0 && undoHistory.length > 0) {
     const recoveredMoves = recoverMovesFromUndoHistory(undoHistory, match);
     if (recoveredMoves) {
@@ -68,6 +75,11 @@ function persistCurrentGame() {
     lastMove,
     undoHistory,
     engineMoves,
+    reviewRequestId,
+    reviewRequestSnapshotKey,
+    reviewResult,
+    reviewedMovesKey,
+    selectedReviewTurn,
   });
 }
 
@@ -449,12 +461,19 @@ reviewButton?.addEventListener("click", async () => {
       nextPlayer: match.toPlay === BLACK ? "B" : "W",
       moves: engineMoves.map(({ color, vertex }) => ({ color, vertex })),
     };
-    reviewResult = await requestKataGoReview(workerUrl, snapshot, { timeoutMs: 12600000 });
+    reviewRequestId = null;
+    reviewRequestSnapshotKey = createReviewSnapshotKey(snapshot);
+    persistCurrentGame();
+    reviewResult = await requestKataGoReview(workerUrl, snapshot, {
+      timeoutMs: 12600000,
+      onRequestId: (id) => { reviewRequestId = id; persistCurrentGame(); },
+    });
     if (JSON.stringify(engineMoves) !== JSON.stringify(snapshot.moves)) {
       reviewResult = null;
       throw new Error("复盘期间棋谱发生变化，本次结果未显示。");
     }
     reviewedMovesKey = JSON.stringify(engineMoves);
+    persistCurrentGame();
     selectedReviewTurn = 0;
     if (reviewStatusElement) reviewStatusElement.textContent =
       `复盘完成：共 ${reviewResult.review.length} 个局面，统一采用黑方视角。点击下方局面可查看对应棋盘。`;
@@ -480,8 +499,63 @@ document.querySelector("#new-game").addEventListener("click", () => {
   render();
 });
 
+function initializeReviewState() {
+  const currentMovesKey = JSON.stringify(engineMoves);
+
+  // Prefer a saved result only when it belongs to the exact current move list.
+  if (reviewResult && reviewedMovesKey === currentMovesKey) {
+    renderReview();
+    return;
+  }
+  if (reviewResult) {
+    reviewResult = null;
+    reviewedMovesKey = null;
+    persistCurrentGame();
+  }
+
+  if (!reviewRequestId || engineMoves.length === 0 || !workerUrl) return;
+
+  // Make the review area visible before starting the asynchronous result lookup.
+  if (reviewPanel) reviewPanel.hidden = false;
+  if (reviewStatusElement) reviewStatusElement.textContent =
+    `正在恢复原复盘任务：${reviewRequestId}`;
+
+  const currentSnapshot = {
+    nextPlayer: match.toPlay === BLACK ? "B" : "W",
+    moves: engineMoves.map(({ color, vertex }) => ({ color, vertex })),
+  };
+  if (!matchesReviewSnapshot(reviewRequestSnapshotKey, currentSnapshot)) {
+    if (reviewStatusElement) reviewStatusElement.textContent =
+      "已保存的复盘任务与当前棋谱快照不完全一致，已停止自动恢复，未发送任何分析请求。";
+    return;
+  }
+
+  const recoveryKey = currentMovesKey;
+  reviewBusy = true;
+  render();
+  recoverKataGoReview(workerUrl, reviewRequestId, engineMoves.length + 1, { timeoutMs: 30000 })
+    .then((result) => {
+      if (JSON.stringify(engineMoves) !== recoveryKey) return;
+      reviewResult = result;
+      reviewedMovesKey = recoveryKey;
+      selectedReviewTurn = Math.min(selectedReviewTurn, result.review.length - 1);
+      if (reviewStatusElement) reviewStatusElement.textContent =
+        `复盘完成：共 ${result.review.length} 个局面，统一采用黑方视角。点击下方局面可查看对应棋盘。`;
+      renderReview();
+      persistCurrentGame();
+    })
+    .catch((error) => {
+      if (reviewStatusElement) reviewStatusElement.textContent = "原复盘任务恢复失败：" + error.message;
+    })
+    .finally(() => {
+      reviewBusy = false;
+      render();
+    });
+}
+
 renderCoordinates();
 render();
+initializeReviewState();
 if (recoveredMovesCount > 0) {
   messageElement.textContent = `已从悔棋历史中恢复 ${recoveredMovesCount} 手棋谱；请导出 SGF 保存。`;
 }
